@@ -13,6 +13,7 @@ WEB      := apps/web
 API_HOST ?= 127.0.0.1
 API_PORT ?= 8000
 PROFILE  ?=
+DOC      ?=
 Q        ?=
 URL      ?=
 HOST     ?=
@@ -29,10 +30,11 @@ help: ## List targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
 
 # ------------------------------------------------------------------ setup and services
-setup: ## uv sync + pnpm install (+ model pre-download from Phase 02)
+setup: ## uv sync + pnpm install + model pre-download (bge-m3 tokenizer; models in Phase 03)
 	$(UV) sync --all-packages
 	$(PNPM) --dir $(WEB) install
-	@echo "Model pre-download (bge-m3, reranker) is added in Phase 02/03."
+	$(UV) run python -c "from brace_rag.ingest.tokens import hf_counter; hf_counter()"
+	@echo "Tesseract 5 with the 'tam' language pack is a system package: see docs/03-TECH-STACK.md."
 
 up: ## docker compose up: qdrant (PROFILE=full adds the api)
 	docker compose $(if $(PROFILE),--profile $(PROFILE)) up -d
@@ -104,8 +106,8 @@ corpus-fetch: ## Download the corpus politely (skips unchanged files)
 corpus-audit: ## Audit the corpus -> docs/reports/CORPUS_AUDIT.md
 	$(UV) run brace corpus audit
 
-ingest: ## Extract + chunk
-	$(call todo,02)
+ingest: ## Extract + chunk -> data/processed/ (make ingest DOC=<doc_id> for one document)
+	$(UV) run brace ingest run $(if $(DOC),--doc $(DOC))
 
 index: ## Build + export the index artifact
 	$(call todo,03)

@@ -1,0 +1,28 @@
+# Ingestion tunables (Phase 02; docs/05-RAG-PIPELINE.md §3–5). Thresholds are data, not code.
+# Bump `version` whenever a value changes: the extraction cache key and INGESTION_SUMMARY.md record it.
+version: 1
+detectors:
+  tamil_ratio_min: 0.30        # on pages expected to be Tamil
+  invalid_seq_max: 0.5         # dependent signs without a consonant, per 100 Tamil chars
+  min_page_chars: 50           # fewer non-space chars on a page with images -> empty_text -> OCR
+  garbage_max: 0.01            # U+FFFD, control, private-use and Latin-1 glyph codes inside Tamil words
+  min_validity: 0.95           # share of well-formed Tamil words to accept text / a legacy conversion
+  integrity_max: 0.1           # DoD 2: invalid_seq_rate after repair must be below this per 100 chars
+  ocr_page_share: 0.30         # bad Tamil lines >= this share of page letters -> OCR the whole page
+ocr:
+  dpi: 300
+  lang: tam+eng
+  min_conf: 70                 # pages below this mean confidence are flagged for human review
+  workers: 0                   # 0 = auto (cpu_count - 2, max 12)
+layout:
+  header_footer_page_share: 0.6   # a line on more than this share of ingested pages is a header/footer
+  header_footer_band: 0.1         # ... and only if it sits in the top or bottom 10% of the page
+  heading_size_delta: 1.5         # pt above the document's body size
+  heading_max_chars: 120          # "bold + short line"
+chunk:
+  tokenizer: BAAI/bge-m3
+  target_min: 350
+  target_max: 500
+  hard_max: 700
+  overlap: 60
+  context_pages: 3             # registry-referenced pages +- this many are ingested (ADR-021)

@@ -13,7 +13,7 @@ from typing import Annotated, TextIO
 
 import typer
 
-from brace_cli import __version__, corpus_cmd, golden_cmd, rules_cmd
+from brace_cli import __version__, corpus_cmd, golden_cmd, ingest_cmd, rules_cmd
 from brace_cli.schemas import schemas
 
 
@@ -31,7 +31,7 @@ STUB_GROUPS: dict[str, tuple[str, tuple[Stub, ...]]] = {
     "corpus": ("Corpus manifest, polite downloads and audit.", ()),
     "ingest": (
         "Tamil-aware extraction, normalization and chunking.",
-        (Stub("run", "02", "Extract, repair, normalize and chunk documents (--doc <id>)."),),
+        (),
     ),
     "index": (
         "Embedding, Qdrant collections and the index artifact.",
@@ -105,6 +105,12 @@ COMMANDS: dict[str, tuple[tuple[str, Callable[..., None]], ...]] = {
         ("validate", corpus_cmd.validate),
         ("fetch", corpus_cmd.fetch),
         ("audit", corpus_cmd.audit),
+        ("scope", ingest_cmd.scope),
+    ),
+    "ingest": (
+        ("run", ingest_cmd.run),
+        ("sections-sample", ingest_cmd.sections_sample),
+        ("sections-score", ingest_cmd.sections_score),
     ),
     "rules": (("validate", rules_cmd.validate),),
     "golden": (("validate", golden_cmd.validate), ("stats", golden_cmd.stats)),

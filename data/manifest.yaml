@@ -29,6 +29,8 @@ documents:
   status: active
   supersedes: []
   notes: '§2.11 Social Security Schemes: eligibility Tables 2.2-2.4 (PDF pp. 27-30).'
+  ingest_pages:
+  - 22-33
 - doc_id: tn-pn-2026-27-revenue-ta
   scheme_ids:
   - ignoaps
@@ -55,6 +57,8 @@ documents:
   status: active
   supersedes: []
   notes: Tamil text layer uses the TAU-Marutham legacy font (see CORPUS_AUDIT.md).
+  ingest_pages:
+  - 25-33
 - doc_id: tn-pn-2026-27-spi-en
   scheme_ids:
   - magalir-urimai-thittam
@@ -73,6 +77,8 @@ documents:
   status: active
   supersedes: []
   notes: 'Part III Magalir Urimai Thittam: eligibility criteria (PDF pp. 51-54).'
+  ingest_pages:
+  - 48-56
 - doc_id: tn-pn-2026-27-spi-ta
   scheme_ids:
   - magalir-urimai-thittam
@@ -91,6 +97,8 @@ documents:
   status: active
   supersedes: []
   notes: ''
+  ingest_pages:
+  - 63-70
 - doc_id: tn-pn-2026-27-swwe-en
   scheme_ids:
   - pudhumai-penn
@@ -111,6 +119,9 @@ documents:
   status: active
   supersedes: []
   notes: §1.1.5 higher education assistance (PDF p. 22); sewing machines (p. 27); transgender students (p. 56).
+  ingest_pages:
+  - 19-30
+  - 53-59
 - doc_id: tn-pn-2026-27-swwe-ta
   scheme_ids:
   - pudhumai-penn
@@ -131,6 +142,8 @@ documents:
   status: active
   supersedes: []
   notes: ''
+  ingest_pages:
+  - 22-35
 - doc_id: tn-pn-2026-27-wdap-en
   scheme_ids:
   - da-maintenance-grant
@@ -150,6 +163,8 @@ documents:
   status: active
   supersedes: []
   notes: §13.1 Maintenance Grant (PDF pp. 58-60); §14 Unemployment Relief Assistance (p. 61).
+  ingest_pages:
+  - 55-65
 - doc_id: tn-pn-2026-27-wdap-ta
   scheme_ids:
   - da-maintenance-grant
@@ -169,6 +184,8 @@ documents:
   status: active
   supersedes: []
   notes: ''
+  ingest_pages:
+  - 71-80
 - doc_id: tn-pn-2026-27-hfw-en
   scheme_ids:
   - cmchis
@@ -188,6 +205,10 @@ documents:
   status: active
   supersedes: []
   notes: 640 pages. CMCHIS (PDF p. 21); MRMBS-PMMVY 2.0 (pp. 96, 334).
+  ingest_pages:
+  - 18-24
+  - 93-99
+  - 331-338
 - doc_id: tn-pn-2026-27-hfw-ta
   scheme_ids:
   - cmchis
@@ -207,6 +228,9 @@ documents:
   status: active
   supersedes: []
   notes: ''
+  ingest_pages:
+  - 21-27
+  - 367-373
 - doc_id: tn-pn-2026-27-bcmbc-en
   scheme_ids:
   - bc-mbc-scholarships
@@ -226,6 +250,8 @@ documents:
   status: active
   supersedes: []
   notes: §3 Education / scholarship schemes (PDF p. 14 onwards).
+  ingest_pages:
+  - 11-17
 - doc_id: tn-pn-2026-27-bcmbc-ta
   scheme_ids:
   - bc-mbc-scholarships
@@ -245,6 +271,8 @@ documents:
   status: active
   supersedes: []
   notes: ''
+  ingest_pages:
+  - 12-18
 - doc_id: tn-pn-2026-27-agri-en
   scheme_ids:
   - pm-kisan
@@ -263,6 +291,8 @@ documents:
   status: active
   supersedes: []
   notes: §1.14 PM-KISAN (PDF p. 78).
+  ingest_pages:
+  - 75-81
 - doc_id: tn-pn-2026-27-agri-ta
   scheme_ids:
   - pm-kisan
@@ -281,6 +311,8 @@ documents:
   status: active
   supersedes: []
   notes: ''
+  ingest_pages:
+  - 101-107
 - doc_id: pmkisan-revised-operational-guidelines-en
   scheme_ids:
   - pm-kisan
@@ -300,6 +332,8 @@ documents:
   supersedes: []
   notes: 'English only. Printed on p1: ''REVISED AS ON 29.03.2020''. Farmer family definition and exclusions: pp.
     2-3 (§3-4).'
+  ingest_pages:
+  - 1-6
 - doc_id: tn-pn-2026-27-fisheries-en
   scheme_ids:
   - fishing-ban-relief
@@ -319,6 +353,8 @@ documents:
   status: active
   supersedes: []
   notes: §6.1.2 Fishing Ban Period Relief (PDF p. 25); §6.1.3 Savings-cum-Relief (p. 27).
+  ingest_pages:
+  - 22-30
 - doc_id: tn-pn-2026-27-fisheries-ta
   scheme_ids:
   - fishing-ban-relief
@@ -338,6 +374,8 @@ documents:
   status: active
   supersedes: []
   notes: ''
+  ingest_pages:
+  - 23-30
 - doc_id: tn-pn-2026-27-rd-en
   scheme_ids:
   - pmay-g
@@ -356,6 +394,8 @@ documents:
   status: active
   supersedes: []
   notes: §7.5 PMAY-G (PDF p. 209). Also published at tnrd.tn.gov.in/policynotes/.
+  ingest_pages:
+  - 206-212
 - doc_id: tn-pn-2026-27-rd-ta
   scheme_ids:
   - pmay-g
@@ -374,3 +414,5 @@ documents:
   status: active
   supersedes: []
   notes: ''
+  ingest_pages:
+  - 291-298

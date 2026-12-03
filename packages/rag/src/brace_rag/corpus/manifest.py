@@ -19,6 +19,7 @@ from brace_rag.yamlio import YamlFileError, read_yaml, write_yaml
 
 KEBAB_ID = r"^[a-z0-9]+(?:-[a-z0-9]+)*$"
 SHA256_HEX = r"^[0-9a-f]{64}$"
+PAGE_RANGE = r"(\d+)(?:-(\d+))?"
 
 # Official government hosts only (docs/01-PRD.md §8, docs/05 §2). Matching is on the host suffix.
 OFFICIAL_HOST_SUFFIXES: tuple[str, ...] = (".gov.in", ".nic.in")
@@ -45,6 +46,29 @@ class DocTitle(_Strict):
 
     en: str = Field(min_length=1)
     ta: str | None = Field(default=None, min_length=1)
+
+
+def expand_ranges(ranges: list[str]) -> list[int]:
+    """``['22-24', '30']`` -> ``[22, 23, 24, 30]`` (sorted, unique)."""
+    pages: set[int] = set()
+    for r in ranges:
+        m = re.fullmatch(PAGE_RANGE, r)
+        if m is None:
+            raise ValueError(f"bad page range {r!r}")
+        start = int(m.group(1))
+        pages.update(range(start, int(m.group(2) or start) + 1))
+    return sorted(pages)
+
+
+def compress_ranges(pages: list[int]) -> list[str]:
+    """``[22, 23, 24, 30]`` -> ``['22-24', '30']``."""
+    out: list[list[int]] = []
+    for p in sorted(set(pages)):
+        if out and p == out[-1][1] + 1:
+            out[-1][1] = p
+        else:
+            out.append([p, p])
+    return [f"{a}-{b}" if a != b else str(a) for a, b in out]
 
 
 def is_official_url(url: str) -> bool:
@@ -78,6 +102,38 @@ class Document(_Strict):
     status: DocStatus = "active"
     supersedes: list[str] = Field(default_factory=list)
     notes: str = ""
+    ingest_pages: list[str] | None = Field(
+        default=None,
+        description=(
+            "1-based PDF page ranges to ingest, e.g. ['22-33', '56']; null = every page. "
+            "Written by `brace corpus scope` from rules/registry.yaml (ADR-021)."
+        ),
+    )
+
+    @field_validator("ingest_pages")
+    @classmethod
+    def _page_ranges(cls, ranges: list[str] | None) -> list[str] | None:
+        if ranges is None:
+            return None
+        for r in ranges:
+            m = re.fullmatch(PAGE_RANGE, r)
+            if not m or int(m.group(1)) < 1 or int(m.group(2) or m.group(1)) < int(m.group(1)):
+                raise ValueError(f"bad page range {r!r} (use 'N' or 'N-M' with 1 <= N <= M)")
+        return ranges
+
+    @model_validator(mode="after")
+    def _ranges_within_pages(self) -> Self:
+        if self.ingest_pages and self.pages is not None:
+            over = [p for p in expand_ranges(self.ingest_pages) if p > self.pages]
+            if over:
+                raise ValueError(f"ingest_pages beyond the {self.pages}-page document: {over[:5]}")
+        return self
+
+    def pages_to_ingest(self) -> list[int]:
+        """Sorted 1-based pages to ingest (every page when ``ingest_pages`` is null)."""
+        if self.ingest_pages is None:
+            return list(range(1, (self.pages or 0) + 1))
+        return expand_ranges(self.ingest_pages)
 
     @field_validator("scheme_ids", "supersedes")
     @classmethod

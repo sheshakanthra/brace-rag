@@ -169,3 +169,61 @@ end up in `data/raw/MANUAL_DOWNLOADS.md`, which is the intended fallback.
 `--tables full` and `--tables off` exist. The report states the mode and pages checked. All other metrics
 (text coverage, Tamil ratio, invalid sequences, fonts, image-only pages) use every page.
 **Consequences:** table counts are a lower bound; Phase 02's table-aware chunking must not rely on them.
+
+### ADR-020 · TAU-Marutham Tamil is OCR'd, not converted; OCR is reconciled with the text layer · Accepted · 2026-12-03
+**Context:** every Tamil Policy Note uses TAU-Marutham subset fonts. Their text layer is unusable:
+- the ToUnicode CMap is broken, so unmapped ligature glyphs come out as Latin-1/C1 codes (Þ, Ü, ä);
+- pre-base vowels are in visual order;
+- worst of all, many words map to *wrong but well-formed* letters (சபண்களின் for பெண்களின்), which no
+  sequence detector can catch.
+
+The subset fonts carry no cmap, no GSUB and no glyph names, so there is no table to rebuild a mapping
+from. The converter attempt was time-boxed to 30 min (took about 15). Results on 54 pages / 3,768 Tamil
+words:
+- word validity: raw 0.720, after reorder 0.747;
+- best open-tamil converter: anjal 0.792 (tscii 0.787, tab 0.778). No converter covers TAU-*.
+
+All of these are below the 0.95 acceptance bar, and a "valid" word can still be wrong.
+
+**Decision:**
+1. A legacy conversion runs only for font families with a faithful open-tamil converter (Bamini,
+   Vanavil, …). TAU-* and LT-TM fonts go to Tesseract (`tam+eng`, 300 dpi).
+2. A page is OCR'd whole when ≥ 30% of its letters are bad or its Tamil ratio is too low; otherwise only
+   the bad lines/cells are OCR'd. This is a new `extraction_method` value, `text+ocr_lines`, added to the
+   four in `.claude/rules/rag.md`.
+3. OCR output is reconciled with the text layer at the same position. Digit runs restore a dropped `.`/`,`
+   (ரூ.25 → ரூ.2.5). Bullets and enumerators come from the layer only where the OCR token has no Tamil.
+   Numbers the layer cannot confirm are counted per page (`number_mismatches`) and listed for review.
+   Purely numeric table cells keep the layer text.
+4. Tables are OCR'd cell by cell. Cell edges are snapped to the visible ruling lines (one TAU page had a
+   detected edge inside the text). Landscape tables with rotated text get a grid from the drawn rules and
+   per-cell upright OCR.
+5. A line that still has invalid sequences is re-OCR'd alone (line mode at 300, then 400 dpi). The new
+   reading is kept only if it has fewer invalid sequences. Combining marks are never stripped.
+
+**Consequences:**
+- About 12 s of CPU per Tamil page; ADR-021 keeps the page count small.
+- Tamil integrity (DoD 2) measures *invalid sequences* only. A wrong-but-valid OCR word (டுசயல்படுத்த for
+  செயல்படுத்த) passes it, so the human Tamil review of `INGESTION_SAMPLES.md` stays essential.
+- The extractor carries `EXTRACTOR_VERSION` in the page cache key, so code changes re-extract.
+
+### ADR-021 · v1 ingests only scheme-relevant page ranges (registry pages ± 3), recorded in the manifest · Accepted · 2026-12-03
+**Context:** the corpus has 4,390 pages, mostly departmental budget narrative unrelated to the 22 schemes.
+2,376 of them are TAU-Marutham Tamil pages, which need OCR (ADR-020). At the measured ~11.5 s of CPU per
+page, OCR of every Tamil page costs about 7.6 CPU-hours (about 40 min wall on 12 workers), and it would
+fill the index with off-topic text.
+**Decision:** `brace corpus scope --write` derives per-document `ingest_pages` from
+`rules/registry.yaml`:
+- every `eligibility_pages` and `status_evidence` page, ± 3 pages of context (`chunk.context_pages`);
+- clipped to the document and merged;
+- stored in `data/manifest.yaml`, so a run is reproducible.
+
+`ingest_pages: null` still means every page, and `brace ingest run --all-pages` ignores the scope.
+**Consequences:**
+- 194 of 4,390 pages are ingested, 85 of them Tamil OCR pages: about 16 CPU-minutes of OCR. A full forced
+  run takes about 3.5 min wall.
+- Facts outside the ranges are not retrievable. Golden quotes on such pages are reported as unchecked
+  (e.g. PM-KISAN p8).
+- Parity gaps: the EN ranges `swwe-en` 53–59 and `hfw-en` 93–99 have no registry page in the TA
+  counterpart, so TA coverage there is missing until a human adds those pages to the registry and
+  re-runs `brace corpus scope --write`.

@@ -8,8 +8,6 @@ The statistics are pure functions over :class:`PageInfo`; only :func:`read_pdf_p
 PyMuPDF.
 """
 
-import re
-import unicodedata
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field, replace
@@ -19,6 +17,31 @@ from typing import Literal
 
 from brace_rag.corpus.manifest import Document, Manifest
 
+# The detectors live in brace_rag.ingest.tamil (one implementation for audit and ingestion).
+from brace_rag.ingest.tamil import (
+    base_font,
+    garbage_chars,
+    invalid_sequences,
+    is_legacy_font,
+    letter_counts,
+)
+
+__all__ = [
+    "DocAudit",
+    "PageInfo",
+    "TablesMode",
+    "audit_pages",
+    "base_font",
+    "garbage_chars",
+    "has_text",
+    "invalid_sequences",
+    "is_legacy_font",
+    "letter_counts",
+    "read_pdf_pages",
+    "render_report",
+    "sample_pages",
+]
+
 TablesMode = Literal["full", "sample", "off"]
 
 # docs/05 §3 thresholds.
@@ -26,22 +49,6 @@ TAMIL_RATIO_MIN = 0.30
 INVALID_SEQ_MAX = 0.5  # per 100 Tamil characters
 MIN_PAGE_CHARS = 50
 GARBAGE_MAX = 0.01
-
-TAMIL_BLOCK = (0x0B80, 0x0BFF)
-TAMIL_CONSONANTS = (0x0B95, 0x0BB9)
-TAMIL_DEPENDENT_SIGNS = (0x0BBE, 0x0BCD)
-
-# Known legacy (non-Unicode) Tamil font families, matched case-insensitively against the base font
-# name
-# (subset prefixes like "ABCDEF+" are stripped first). TAU-* (e.g. TAU-Marutham) is the TN Govt TAU
-# encoding; TSCu/TAM/TAB are TSCII-era; the rest are common publisher encodings.
-LEGACY_FONT_PATTERN = re.compile(
-    r"^(TAU[-_]|TSC|TAM[-_]|TAB[-_]|Bamini|Vanavil|Elango|Shree|LT[-_]?TM|Kalaimagal|Amudham|Mylai|"
-    r"Senthamil|Sun[-_]?Tommy|Kavi|Valluvar|Tamil[-_]?Bible|Murasoli|Diamond)",
-    re.IGNORECASE,
-)
-SUBSET_PREFIX = re.compile(r"^(?:[A-Z]{6}\+)+")  # re-subsetted PDFs stack prefixes
-NAME_ESCAPE = re.compile(r"#([0-9A-Fa-f]{2})")  # PDF name escapes, e.g. #20 = space
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,58 +87,7 @@ class DocAudit:
         return self.text_pages / self.pages if self.pages else 0.0
 
 
-# --------------------------------------------------------------------------- pure detectors
-def _in(cp: int, bounds: tuple[int, int]) -> bool:
-    return bounds[0] <= cp <= bounds[1]
-
-
-def letter_counts(text: str) -> tuple[int, int]:
-    """(Tamil letters incl. vowel signs, all letters incl. marks)."""
-    tamil = total = 0
-    for ch in text:
-        if unicodedata.category(ch)[0] in "LM":
-            total += 1
-            if _in(ord(ch), TAMIL_BLOCK):
-                tamil += 1
-    return tamil, total
-
-
-def invalid_sequences(text: str) -> tuple[int, int]:
-    """(dependent vowel signs not preceded by a consonant, Tamil characters).
-
-    docs/05 §3: a dependent sign U+0BBE..U+0BCD must follow a consonant U+0B95..U+0BB9. Valid
-    Unicode Tamil never breaks this; visual-order or legacy-mapped text does.
-    """
-    bad = tamil = 0
-    prev = ""
-    for ch in text:
-        cp = ord(ch)
-        if _in(cp, TAMIL_BLOCK):
-            tamil += 1
-            if _in(cp, TAMIL_DEPENDENT_SIGNS) and not (prev and _in(ord(prev), TAMIL_CONSONANTS)):
-                bad += 1
-        prev = ch
-    return bad, tamil
-
-
-def garbage_chars(text: str) -> int:
-    """U+FFFD replacement characters and control characters other than whitespace."""
-    return sum(
-        1 for ch in text if ch == "�" or (unicodedata.category(ch) == "Cc" and ch not in "\n\r\t")
-    )
-
-
-def base_font(name: str) -> str:
-    """Strip PDF subset prefixes (``ABCDEF+``, possibly repeated); decode ``#xx`` name escapes."""
-    decoded = NAME_ESCAPE.sub(lambda m: chr(int(m.group(1), 16)), name)
-    return SUBSET_PREFIX.sub("", decoded)
-
-
-def is_legacy_font(name: str) -> bool:
-    """True if the font belongs to a known legacy Tamil encoding family."""
-    return bool(LEGACY_FONT_PATTERN.match(base_font(name)))
-
-
+# --------------------------------------------------------------------------- pure helpers
 def has_text(page: PageInfo) -> bool:
     """True if the page has a usable text layer."""
     return len("".join(page.text.split())) >= MIN_PAGE_CHARS

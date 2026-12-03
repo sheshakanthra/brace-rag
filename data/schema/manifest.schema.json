@@ -52,6 +52,22 @@
           "title": "Doc Type",
           "type": "string"
         },
+        "ingest_pages": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "1-based PDF page ranges to ingest, e.g. ['22-33', '56']; null = every page. Written by `brace corpus scope` from rules/registry.yaml (ADR-021).",
+          "title": "Ingest Pages"
+        },
         "landing_url": {
           "anyOf": [
             {

@@ -1,21 +1,37 @@
-# Bilingual section-classifier lexicon (STUB; the classifier is built in Phase 02).
-# Cues transcribed from docs/05-RAG-PIPELINE.md §5. Matched against the heading plus the first 200
-# characters of a block. Accuracy is checked on a 50-chunk labeled sample in Phase 02.
-version: 1
+# Bilingual section-classifier lexicon (docs/05-RAG-PIPELINE.md §5).
+# Matched against the chunk's heading (weight 3) plus the first 200 characters of its body (weight 1).
+# English cues match whole words/phrases (plural and -ed/-ing forms allowed); Tamil cues match as
+# substrings, so a stem catches its suffixed forms. Ties go to the section listed first; no cue -> general.
+# v2 (Phase 02): spec cues kept; generic welfare-document vocabulary added in both languages, and
+# `general` gets cues for budget, statistics and narrative text. Checked on the 50-chunk dev sample
+# plus a held-out sample (docs/reports/PHASE-02-REPORT.md).
+version: 2
 default_section: general
 sections:
   eligibility:
-    en: [eligibility, eligible, who can apply, criteria]
-    ta: [தகுதி, தகுதிகள், தகுதி வரம்பு, யார் விண்ணப்பிக்கலாம்]
+    en: [eligibility, eligible, who can apply, criteria, should not exceed, not exceeding,
+         years and above, age limit, age of, annual income, income limit, income ceiling,
+         land holding, landholding, ineligible, exclusion, belonging to, identification of beneficiaries]
+    ta: [தகுதி, தகுதிகள், தகுதி வரம்பு, யார் விண்ணப்பிக்கலாம், இருத்தல் வேண்டும், மிகாமல்,
+         வயது வரம்பு, மற்றும் அதற்கு மேல், ஆண்டு வருமானம், வருமான வரம்பு, சார்ந்தவராக]
   benefits:
-    en: [benefit, assistance, amount, financial aid]
-    ta: [பயன்கள், நன்மைகள், உதவித்தொகை, நிதியுதவி]
+    en: [benefit, assistance, amount, financial aid, subsidy, relief, pension, allowance, scholarship,
+         reimburse, reimbursement, free of cost, free, per month, monthly, per annum, at the rate of,
+         unit assistance, incentive, insurance coverage, is provided, are provided, provides, grant]
+    ta: [பயன்கள், நன்மைகள், உதவித்தொகை, உதவித் தொகை, நிதியுதவி, நிவாரண, மானிய, ஓய்வூதிய,
+         கட்டணமில்லா, ஈடு செய், ஊக்கத்தொகை, காப்பீடு, வழங்கப்படுகிறது, வழங்கப்பட்டு வருகிறது,
+         மாதந்தோறும், விதம்]
   documents:
-    en: [documents required, enclosures]
-    ta: [தேவையான ஆவணங்கள், ஆவணங்கள், இணைப்புகள்]
+    en: [documents required, enclosures, certificate to be produced, proof of]
+    ta: [தேவையான ஆவணங்கள், ஆவணங்கள், இணைப்புகள், சான்றிதழ் சமர்ப்பி]
   process:
-    en: [how to apply, procedure, application]
-    ta: [விண்ணப்பிக்கும் முறை, விண்ணப்பம், நடைமுறை]
+    en: [how to apply, procedure, application, apply online, e-sevai, submit, sanctioning authority]
+    ta: [விண்ணப்பிக்கும் முறை, விண்ணப்பம், நடைமுறை, இ-சேவை, சமர்ப்பிக்க]
   contact:
-    en: [contact, helpline, office]
-    ta: [தொடர்புக்கு, உதவி எண், அலுவலகம்]
+    en: [contact, helpline, toll free, toll-free]
+    ta: [தொடர்புக்கு, உதவி எண், கட்டணமில்லா தொலைபேசி]
+  general:
+    en: [allocated, allocation, has been sanctioned, crore has been, achievement, trend, sanctioned strength,
+         introduction, envisions, during the year, so far, implemented since, flagship, printed by]
+    ta: [நிதி ஒதுக்கீடு, ஒதுக்கீடு செய்யப்பட்டுள்ளது, கோடி செலவில், சாதனை, அறிமுகம், முதன்மைத், செயல்படுத்தப்பட்டு வருகிறது,
+         விடுவிக்கப்பட்டுள்ளது, மேற்கொள்ளப்பட்டுள்ளன]

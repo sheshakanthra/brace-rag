@@ -58,6 +58,26 @@ class RepoPaths:
         return self.root / "data" / "processed"
 
     @property
+    def ingest_config(self) -> Path:
+        return self.root / "config" / "ingest.yaml"
+
+    @property
+    def sections_config(self) -> Path:
+        return self.root / "config" / "sections.yaml"
+
+    @property
+    def sections_sample(self) -> Path:
+        return self.root / "data" / "labels" / "sections.sample.yaml"
+
+    @property
+    def ingestion_summary(self) -> Path:
+        return self.root / "docs" / "reports" / "INGESTION_SUMMARY.md"
+
+    @property
+    def ingestion_samples(self) -> Path:
+        return self.root / "docs" / "reports" / "INGESTION_SAMPLES.md"
+
+    @property
     def manual_downloads(self) -> Path:
         return self.raw_dir / "MANUAL_DOWNLOADS.md"
 

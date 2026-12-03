@@ -231,7 +231,8 @@ def _check_evidence(loc: str, ev: Evidence, known: Known, page_text: PageText) -
         return [
             warning(
                 loc,
-                f"quote not checked: no extracted text for {ev.doc_id} p{ev.page} yet (Phase 02)",
+                f"quote not checked: {ev.doc_id} p{ev.page} has no extracted text (not ingested "
+                "yet, or outside the document's ingest_pages scope, ADR-021)",
             )
         ]
     score = fuzz.partial_ratio(normalize_for_match(ev.quote), normalize_for_match(text))

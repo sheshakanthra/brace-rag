@@ -12,7 +12,14 @@ dependencies = [
 
 [project.optional-dependencies]
 # Offline ingestion only. PyMuPDF is AGPL-3.0: never install this extra in the API image.
-ingest = ["pymupdf>=1.26", "pytesseract>=0.3.13", "open-tamil>=1.1", "pillow>=11.0"]
+ingest = [
+    "pymupdf>=1.26",
+    "pytesseract>=0.3.13",
+    "open-tamil>=1.1",
+    "pillow>=11.0",
+    "tokenizers>=0.23.3",
+    "huggingface-hub>=2.5.0",
+]
 
 [build-system]
 requires = ["uv_build>=0.11.0,<0.12"]
