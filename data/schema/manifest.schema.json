@@ -1,0 +1,207 @@
+{
+  "$defs": {
+    "DocTitle": {
+      "additionalProperties": false,
+      "description": "Document title in both UI languages. ``ta`` may be null until a Tamil speaker supplies it.",
+      "properties": {
+        "en": {
+          "minLength": 1,
+          "title": "En",
+          "type": "string"
+        },
+        "ta": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ta"
+        }
+      },
+      "required": [
+        "en"
+      ],
+      "title": "DocTitle",
+      "type": "object"
+    },
+    "Document": {
+      "additionalProperties": false,
+      "description": "One source document (a PDF) and the schemes it supports.",
+      "properties": {
+        "doc_id": {
+          "description": "kebab-case, stable forever",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Doc Id",
+          "type": "string"
+        },
+        "doc_type": {
+          "enum": [
+            "guidelines",
+            "go",
+            "policy_note",
+            "faq",
+            "form",
+            "notification",
+            "brochure"
+          ],
+          "title": "Doc Type",
+          "type": "string"
+        },
+        "landing_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Landing Url"
+        },
+        "lang": {
+          "enum": [
+            "ta",
+            "en",
+            "bi"
+          ],
+          "title": "Lang",
+          "type": "string"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        },
+        "pages": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pages"
+        },
+        "published_on": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Date printed in the document itself; null if unknown",
+          "title": "Published On"
+        },
+        "publisher": {
+          "minLength": 1,
+          "title": "Publisher",
+          "type": "string"
+        },
+        "retrieved_on": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retrieved On"
+        },
+        "scheme_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Scheme Ids",
+          "type": "array"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        },
+        "source_url": {
+          "description": "Direct link to the official PDF (https, *.gov.in / *.nic.in)",
+          "title": "Source Url",
+          "type": "string"
+        },
+        "status": {
+          "default": "active",
+          "enum": [
+            "active",
+            "superseded"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "supersedes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Supersedes",
+          "type": "array"
+        },
+        "title": {
+          "$ref": "#/$defs/DocTitle"
+        }
+      },
+      "required": [
+        "doc_id",
+        "scheme_ids",
+        "title",
+        "lang",
+        "doc_type",
+        "source_url",
+        "publisher"
+      ],
+      "title": "Document",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Schema of ``data/manifest.yaml``.",
+  "properties": {
+    "documents": {
+      "items": {
+        "$ref": "#/$defs/Document"
+      },
+      "title": "Documents",
+      "type": "array"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "version",
+    "documents"
+  ],
+  "title": "Manifest",
+  "type": "object"
+}

@@ -1,0 +1,540 @@
+# yaml-language-server: $schema=./schema/registry.schema.json
+# Scheme registry v1 (Phase 01). Names, aliases, departments and documents for the 22 D1 schemes.
+# Validate with `uv run brace rules validate`.
+#
+# Provenance:
+# - names.en / department.en: as printed in the 2026-27 English Policy Notes (pages in eligibility_pages).
+# - names.ta / department.ta: read by Claude from rendered page images of the Tamil editions on 2026-12-03
+#   (the Tamil text layers use the legacy TAU-Marutham font and cannot be copied). A Tamil speaker must
+#   confirm them: every scheme stays needs_review: true until then.
+# - aliases.tanglish and short forms are drafts for retrieval only (never shown as facts).
+# - Page numbers are 1-based PDF page indexes (as a PDF viewer shows them), not printed page numbers.
+version: 1
+schemes:
+  # ------------------------------------------------------------------ Revenue & DM: NSAP (central)
+  - scheme_id: ignoaps
+    names:
+      en: Indira Gandhi National Old Age Pension Scheme
+      ta: இந்திராகாந்தி தேசிய முதியோர் ஓய்வூதியத் திட்டம்
+    aliases:
+      en: [IGNOAPS, IGN-OAPS, national old age pension]
+      ta: [முதியோர் ஓய்வூதியத் திட்டம்]
+      tanglish: [muthiyor oyvoothiyam, mudhiyor oyvudhiya thittam, indira gandhi old age pension]
+    level: central_state
+    department: {en: Revenue and Disaster Management Department, ta: வருவாய் மற்றும் பேரிடர் மேலாண்மைத் துறை}
+    categories: [pension, social_security]
+    beneficiary_tags: [elderly, bpl_households]
+    doc_ids: [tn-pn-2026-27-revenue-en, tn-pn-2026-27-revenue-ta]
+    scheme_status: active
+    status_evidence:
+      - {doc_id: tn-pn-2026-27-revenue-en, page: 25, note: "2026-2027 allocation for all pension schemes"}
+    eligibility_pages:
+      - {doc_id: tn-pn-2026-27-revenue-en, page: 29, note: "Table 2.3"}
+      - {doc_id: tn-pn-2026-27-revenue-en, page: 30, note: "Table 2.4 pension amounts"}
+      - {doc_id: tn-pn-2026-27-revenue-ta, page: 30, note: "§2.11.2 scheme list (TA)"}
+    needs_review: true
+    notes: "Central NSAP scheme with a State top-up (Table 2.4)."
+
+  - scheme_id: ignwps
+    names:
+      en: Indira Gandhi National Widow Pension Scheme
+      ta: இந்திராகாந்தி தேசிய விதவையர் ஓய்வூதியத் திட்டம்
+    aliases:
+      en: [IGNWPS, IGN-WPS, national widow pension]
+      ta: []
+      tanglish: [indira gandhi vidhavai oyvoothiyam, national vidhavai pension]
+    level: central_state
+    department: {en: Revenue and Disaster Management Department, ta: வருவாய் மற்றும் பேரிடர் மேலாண்மைத் துறை}
+    categories: [pension, social_security]
+    beneficiary_tags: [widows, women, bpl_households]
+    doc_ids: [tn-pn-2026-27-revenue-en, tn-pn-2026-27-revenue-ta]
+    scheme_status: active
+    status_evidence:
+      - {doc_id: tn-pn-2026-27-revenue-en, page: 25}
+    eligibility_pages:
+      - {doc_id: tn-pn-2026-27-revenue-en, page: 29, note: "Table 2.3"}
+      - {doc_id: tn-pn-2026-27-revenue-en, page: 30, note: "Table 2.4"}
+      - {doc_id: tn-pn-2026-27-revenue-ta, page: 30}
+    needs_review: true
+    notes: "Users often say just 'widow pension', which also matches tn-destitute-widow-pension: resolve to both."
+
+  - scheme_id: igndps
+    names:
+      en: Indira Gandhi National Disability Pension Scheme
+      ta: இந்திராகாந்தி தேசிய மாற்றுத் திறனாளிகள் ஓய்வூதியத் திட்டம்
+    aliases:
+      en: [IGNDPS, IGN-DPS, national disability pension]
+      ta: []
+      tanglish: [indira gandhi maatruthiranaali oyvoothiyam]
+    level: central_state
+    department: {en: Revenue and Disaster Management Department, ta: வருவாய் மற்றும் பேரிடர் மேலாண்மைத் துறை}
+    categories: [pension, social_security, disability]
+    beneficiary_tags: [persons_with_disabilities, bpl_households]
+    doc_ids: [tn-pn-2026-27-revenue-en, tn-pn-2026-27-revenue-ta]
+    scheme_status: active
+    status_evidence:
+      - {doc_id: tn-pn-2026-27-revenue-en, page: 25}
+    eligibility_pages:
+      - {doc_id: tn-pn-2026-27-revenue-en, page: 29, note: "Table 2.3"}
+      - {doc_id: tn-pn-2026-27-revenue-en, page: 30, note: "Table 2.4"}
+      - {doc_id: tn-pn-2026-27-revenue-ta, page: 30}
+    needs_review: true
+    notes: ""
+
+  - scheme_id: nfbs
+    names:
+      en: National Family Benefit Scheme
+      ta: தேசிய குடும்பநலத் திட்டம்
+    aliases:
+      en: [NFBS]
+      ta: []
+      tanglish: [desiya kudumbanala thittam]
+    level: central_state
+    department: {en: Revenue and Disaster Management Department, ta: வருவாய் மற்றும் பேரிடர் மேலாண்மைத் துறை}
+    categories: [social_security]
+    beneficiary_tags: [families, bpl_households]
+    doc_ids: [tn-pn-2026-27-revenue-en, tn-pn-2026-27-revenue-ta]
+    scheme_status: active
+    status_evidence:
+      - {doc_id: tn-pn-2026-27-revenue-en, page: 28, note: "listed under §2.11.2 NSAP schemes"}
+    eligibility_pages:
+      - {doc_id: tn-pn-2026-27-revenue-en, page: 29, note: "Table 2.3"}
+      - {doc_id: tn-pn-2026-27-revenue-ta, page: 30}
+    needs_review: true
+    notes: "Benefit amount not found in the Revenue Policy Note: needs another official source before amount questions can be answered."
+
+  # ------------------------------------------------------------------ Revenue & DM: State pensions
+  - scheme_id: tn-differently-abled-pension
+    names:
+      en: Differently Abled Pension Scheme
+      ta: மாற்றுத் திறனாளிகள் ஓய்வூதியத் திட்டம்
+    aliases:
+      en: [DAPS, DAP, disability pension]
+      ta: []
+      tanglish: [maatruthiranaali oyvoothiyam, maatruthiranaligal pension]
+    level: state
+    department: {en: Revenue and Disaster Management Department, ta: வருவாய் மற்றும் பேரிடர் மேலாண்மைத் துறை}
+    categories: [pension, social_security, disability]
+    beneficiary_tags: [persons_with_disabilities]
+    doc_ids: [tn-pn-2026-27-revenue-en, tn-pn-2026-27-revenue-ta]
+    scheme_status: active
+    status_evidence:
+      - {doc_id: tn-pn-2026-27-revenue-en, page: 25}
+    eligibility_pages:
+      - {doc_id: tn-pn-2026-27-revenue-en, page: 27, note: "Table 2.2 row 1"}
+      - {doc_id: tn-pn-2026-27-revenue-en, page: 30, note: "Table 2.4"}
+      - {doc_id: tn-pn-2026-27-revenue-ta, page: 28, note: "அட்டவணை-2.2 row 1"}
+    needs_review: true
+    notes: "Distinct from da-maintenance-grant (WDAP department)."
+
+  - scheme_id: tn-destitute-widow-pension
+    names:
+      en: Destitute Widow Pension Scheme
+      ta: ஆதரவற்ற விதவையர் ஓய்வூதியத் திட்டம்
+    aliases:
+      en: [DWPS, DWP]
+      ta: []
+      tanglish: [aadharavatra vidhavaiyar oyvoothiyam, vidhavai pension]
+    level: state
+    department: {en: Revenue and Disaster Management Department, ta: வருவாய் மற்றும் பேரிடர் மேலாண்மைத் துறை}
+    categories: [pension, social_security]
+    beneficiary_tags: [widows, women]
+    doc_ids: [tn-pn-2026-27-revenue-en, tn-pn-2026-27-revenue-ta]
+    scheme_status: active
+    status_evidence:
+      - {doc_id: tn-pn-2026-27-revenue-en, page: 25}
+    eligibility_pages:
+      - {doc_id: tn-pn-2026-27-revenue-en, page: 27, note: "Table 2.2 row 2"}
+      - {doc_id: tn-pn-2026-27-revenue-ta, page: 28}
+    needs_review: true
+    notes: ""
+
+  - scheme_id: cm-uzhavar-pathukappu-oap
+    names:
+      en: Chief Minister's Uzhavar Pathukappu Thittam (OAP)
+      ta: முதலமைச்சரின் உழவர் பாதுகாப்பு திட்டம்
+    aliases:
+      en: [CMUPT, CMUPT-OAP, Chief Minister's Farmers' Security Scheme]
+      ta: [உழவர் பாதுகாப்பு திட்டம்]
+      tanglish: [uzhavar pathukappu thittam, ulavar padhukappu]
+    level: state
+    department: {en: Revenue and Disaster Management Department, ta: வருவாய் மற்றும் பேரிடர் மேலாண்மைத் துறை}
+    categories: [pension, social_security, agriculture]
+    beneficiary_tags: [elderly, agricultural_labourers]
+    doc_ids: [tn-pn-2026-27-revenue-en, tn-pn-2026-27-revenue-ta]
+    scheme_status: active
+    status_evidence:
+      - {doc_id: tn-pn-2026-27-revenue-en, page: 25}
+    eligibility_pages:
+      - {doc_id: tn-pn-2026-27-revenue-en, page: 27, note: "Table 2.2 row 3"}
+      - {doc_id: tn-pn-2026-27-revenue-ta, page: 28}
+      - {doc_id: tn-pn-2026-27-revenue-ta, page: 29}
+    needs_review: true
+    notes: "'Chief Minister's Farmers' Security Scheme' is the English wording used in the SPI note (p. 52)."
+
+  - scheme_id: tn-deserted-wives-pension
+    names:
+      en: Destitute/Deserted Wives Pension Scheme
+      ta: ஆதரவற்ற/கணவரால் கைவிடப்பட்ட பெண்களுக்கான ஓய்வூதியத் திட்டம்
+    aliases:
+      en: [DDWPS, DDWP, deserted wives pension]
+      ta: []
+      tanglish: [kanavaraal kaividappatta pengal oyvoothiyam]
+    level: state
+    department: {en: Revenue and Disaster Management Department, ta: வருவாய் மற்றும் பேரிடர் மேலாண்மைத் துறை}
+    categories: [pension, social_security]
+    beneficiary_tags: [deserted_women, women]
+    doc_ids: [tn-pn-2026-27-revenue-en, tn-pn-2026-27-revenue-ta]
+    scheme_status: active
+    status_evidence:
+      - {doc_id: tn-pn-2026-27-revenue-en, page: 25}
+    eligibility_pages:
+      - {doc_id: tn-pn-2026-27-revenue-en, page: 27, note: "Table 2.2 row 4"}
+      - {doc_id: tn-pn-2026-27-revenue-ta, page: 29}
+    needs_review: true
+    notes: ""
+
+  - scheme_id: tn-unmarried-women-pension
+    names:
+      en: Pension to Poor Unmarried Women of age 50 years and above
+      ta: 50 வயதிற்கு மேற்பட்ட திருமணமாகாத ஏழைப் பெண்களுக்கான ஓய்வூதியத் திட்டம்
+    aliases:
+      en: [UWP, unmarried women pension]
+      ta: []
+      tanglish: [thirumanamaagaadha pengal oyvoothiyam]
+    level: state
+    department: {en: Revenue and Disaster Management Department, ta: வருவாய் மற்றும் பேரிடர் மேலாண்மைத் துறை}
+    categories: [pension, social_security]
+    beneficiary_tags: [unmarried_women, women]
+    doc_ids: [tn-pn-2026-27-revenue-en, tn-pn-2026-27-revenue-ta]
+    scheme_status: active
+    status_evidence:
+      - {doc_id: tn-pn-2026-27-revenue-en, page: 25}
+    eligibility_pages:
+      - {doc_id: tn-pn-2026-27-revenue-en, page: 27, note: "Table 2.2 row 5"}
+      - {doc_id: tn-pn-2026-27-revenue-en, page: 28}
+      - {doc_id: tn-pn-2026-27-revenue-ta, page: 29}
+    needs_review: true
+    notes: ""
+
+  # ------------------------------------------------------------------ Special Programme Implementation
+  - scheme_id: magalir-urimai-thittam
+    names:
+      en: Magalir Urimai Thittam
+      ta: மகளிர் உரிமைத் திட்டம்
+    aliases:
+      en: [Kalaignar Magalir Urimai Thogai, Kalaignar Magalir Urimai Thittam, KMUT]
+      ta: [மகளிர் உரிமைத் தொகை]
+      tanglish: [magalir urimai thogai, magalir urimai thittam, mahalir urimai thogai, kalaignar magalir urimai]
+    level: state
+    department: {en: Special Programme Implementation Department, ta: சிறப்புத் திட்டச் செயலாக்கத் துறை}
+    categories: [income_support]
+    beneficiary_tags: [women, families]
+    doc_ids: [tn-pn-2026-27-spi-en, tn-pn-2026-27-spi-ta]
+    scheme_status: active
+    status_evidence:
+      - {doc_id: tn-pn-2026-27-spi-en, page: 54, note: "beneficiaries at present; 2026-27 earmark"}
+    eligibility_pages:
+      - {doc_id: tn-pn-2026-27-spi-en, page: 51}
+      - {doc_id: tn-pn-2026-27-spi-en, page: 52}
+      - {doc_id: tn-pn-2026-27-spi-en, page: 53}
+      - {doc_id: tn-pn-2026-27-spi-ta, page: 66}
+      - {doc_id: tn-pn-2026-27-spi-ta, page: 67}
+    needs_review: true
+    notes: "The 'Kalaignar ...' aliases are the earlier name used in 2023-2025 press coverage (not in the 2026-27 note). The ineligible-category list is not in the Policy Note: rules will need the G.O."
+
+  # ------------------------------------------------------------------ Social Welfare & Women Empowerment
+  - scheme_id: pudhumai-penn
+    names:
+      en: Moovalur Ramamirtham Ammaiyar Higher Education Assistance Scheme - Pudhumai Penn
+      ta: மூவலூர் இராமாமிர்தம் அம்மையார் உயர்கல்வி உறுதித்திட்டம் – புதுமைப்பெண் திட்டம்
+    aliases:
+      en: [Pudhumai Penn, Puthumai Penn]
+      ta: [புதுமைப்பெண் திட்டம்]
+      tanglish: [pudhumai penn, puthumai penn, pudumai pen]
+    level: state
+    department: {en: Social Welfare and Women Empowerment Department, ta: சமூக நலன் மற்றும் மகளிர் உரிமைத் துறை}
+    categories: [education]
+    beneficiary_tags: [girl_students, students, transgender_persons]
+    doc_ids: [tn-pn-2026-27-swwe-en, tn-pn-2026-27-swwe-ta]
+    scheme_status: active
+    status_evidence:
+      - {doc_id: tn-pn-2026-27-swwe-en, page: 22, note: "2026-27 revised budget allocation"}
+    eligibility_pages:
+      - {doc_id: tn-pn-2026-27-swwe-en, page: 22}
+      - {doc_id: tn-pn-2026-27-swwe-en, page: 56, note: "extended to transgender students, relaxed criteria"}
+      - {doc_id: tn-pn-2026-27-swwe-ta, page: 25}
+    needs_review: true
+    notes: "The TA edition says உறுதித்திட்டம் ('assurance scheme'); the 2026-27 EN edition says 'Assistance Scheme'."
+
+  - scheme_id: tamil-pudhalvan
+    names:
+      en: Tamil Pudhalvan Scheme
+      ta: தமிழ் புதல்வன் திட்டம்
+    aliases:
+      en: [Tamizh Pudhalvan, Tamil Puthalvan]
+      ta: []
+      tanglish: [tamil pudhalvan, thamizh puthalvan, tamil puthalvan]
+    level: state
+    department: {en: Social Welfare and Women Empowerment Department, ta: சமூக நலன் மற்றும் மகளிர் உரிமைத் துறை}
+    categories: [education]
+    beneficiary_tags: [boy_students, students, transgender_persons]
+    doc_ids: [tn-pn-2026-27-swwe-en, tn-pn-2026-27-swwe-ta]
+    scheme_status: active
+    status_evidence:
+      - {doc_id: tn-pn-2026-27-swwe-en, page: 22, note: "2026-27 revised budget allocation"}
+    eligibility_pages:
+      - {doc_id: tn-pn-2026-27-swwe-en, page: 22}
+      - {doc_id: tn-pn-2026-27-swwe-en, page: 56}
+      - {doc_id: tn-pn-2026-27-swwe-ta, page: 26}
+    needs_review: true
+    notes: ""
+
+  - scheme_id: free-sewing-machine
+    names:
+      en: Annai Sathyavani Muthu Ammaiyar Ninaivu Free Supply of Sewing Machine Scheme
+      ta: அன்னை சத்தியவாணி முத்து அம்மையார் நினைவு இலவச தையல் இயந்திரம் வழங்கும் திட்டம்
+    aliases:
+      en: [free sewing machine scheme]
+      ta: [இலவச தையல் இயந்திரம்]
+      tanglish: [ilavasa thaiyal iyanthiram, sathyavani muthu sewing machine]
+    level: state
+    department: {en: Social Welfare and Women Empowerment Department, ta: சமூக நலன் மற்றும் மகளிர் உரிமைத் துறை}
+    categories: [livelihood]
+    beneficiary_tags: [widows, deserted_women, women]
+    doc_ids: [tn-pn-2026-27-swwe-en, tn-pn-2026-27-swwe-ta]
+    scheme_status: active
+    status_evidence:
+      - {doc_id: tn-pn-2026-27-swwe-en, page: 27, note: "2026-27 revised budget allocation"}
+    eligibility_pages:
+      - {doc_id: tn-pn-2026-27-swwe-en, page: 27}
+      - {doc_id: tn-pn-2026-27-swwe-ta, page: 31}
+      - {doc_id: tn-pn-2026-27-swwe-ta, page: 32}
+    needs_review: true
+    notes: ""
+
+  # ------------------------------------------------------------------ Welfare of Differently Abled Persons
+  - scheme_id: da-maintenance-grant
+    names:
+      en: Maintenance Grant for Differently Abled Persons
+      ta: பராமரிப்பு உதவித்தொகை
+    aliases:
+      en: [maintenance grant, maintenance allowance]
+      ta: []
+      tanglish: [paramarippu uthavithogai]
+    level: state
+    department:
+      en: Department for the Welfare of Differently Abled Persons
+      ta: மாற்றுத்திறனாளிகள் நலத்துறை
+    categories: [disability, social_security]
+    beneficiary_tags: [persons_with_disabilities]
+    doc_ids: [tn-pn-2026-27-wdap-en, tn-pn-2026-27-wdap-ta]
+    scheme_status: active
+    status_evidence:
+      - {doc_id: tn-pn-2026-27-wdap-en, page: 58}
+    eligibility_pages:
+      - {doc_id: tn-pn-2026-27-wdap-en, page: 58, note: "§13.1; six categories, no income ceiling"}
+      - {doc_id: tn-pn-2026-27-wdap-en, page: 59}
+      - {doc_id: tn-pn-2026-27-wdap-ta, page: 74, note: "§13.1 பராமரிப்பு உதவித்தொகை"}
+    needs_review: true
+    notes: "The six eligible categories are listed after §13.1 (read pp. 58-59 in Phase 04)."
+
+  - scheme_id: da-unemployment-relief
+    names:
+      en: Unemployment Relief Assistance for Educated Differently Abled Persons
+      ta: படித்த வேலைவாய்ப்பற்ற மாற்றுத் திறனாளிகளுக்கான நிவாரணத் தொகை
+    aliases:
+      en: [unemployment allowance for differently abled]
+      ta: []
+      tanglish: [velaivaaippatra maatruthiranaali nivaarana thogai]
+    level: state
+    department:
+      en: Department for the Welfare of Differently Abled Persons
+      ta: மாற்றுத்திறனாளிகள் நலத்துறை
+    categories: [disability, employment]
+    beneficiary_tags: [persons_with_disabilities]
+    doc_ids: [tn-pn-2026-27-wdap-en, tn-pn-2026-27-wdap-ta]
+    scheme_status: active
+    status_evidence:
+      - {doc_id: tn-pn-2026-27-wdap-en, page: 62, note: "2026-2027 allocation"}
+    eligibility_pages:
+      - {doc_id: tn-pn-2026-27-wdap-en, page: 61, note: "§14"}
+      - {doc_id: tn-pn-2026-27-wdap-ta, page: 77, note: "§14"}
+    needs_review: true
+    notes: ""
+
+  # ------------------------------------------------------------------ Health & Family Welfare
+  - scheme_id: cmchis
+    names:
+      en: Chief Minister's Comprehensive Health Insurance Scheme
+      ta: முதலமைச்சரின் விரிவான மருத்துவக் காப்பீட்டுத் திட்டம்
+    aliases:
+      en: [CMCHIS, CM health insurance]
+      ta: [மருத்துவக் காப்பீட்டுத் திட்டம்]
+      tanglish: [muthalamaichar maruthuva kaapeetu thittam, cm health insurance card]
+    level: state
+    department: {en: Health and Family Welfare Department, ta: மருத்துவம் மற்றும் மக்கள் நல்வாழ்வுத் துறை}
+    categories: [health]
+    beneficiary_tags: [families]
+    doc_ids: [tn-pn-2026-27-hfw-en, tn-pn-2026-27-hfw-ta]
+    scheme_status: active
+    status_evidence:
+      - {doc_id: tn-pn-2026-27-hfw-en, page: 21, note: "2025-26 treatments financed"}
+    eligibility_pages:
+      - {doc_id: tn-pn-2026-27-hfw-en, page: 21, note: "annual income eligibility ceiling"}
+      - {doc_id: tn-pn-2026-27-hfw-ta, page: 24}
+    needs_review: true
+    notes: "Integration with central PM-JAY not found in the HFW note: do not claim it."
+
+  - scheme_id: maternity-benefit-mrmbs
+    names:
+      en: Dr. Muthulakshmi Reddy Maternity Benefit Scheme
+      ta: டாக்டர் முத்துலட்சுமி ரெட்டி மகப்பேறு நிதியுதவித் திட்டம்
+    aliases:
+      en: [MRMBS, Pradhan Mantri Matru Vandana Yojana, PMMVY, PMMVY 2.0]
+      ta: [பிரதான் மந்திரி மாத்ரு வந்தனா யோஜனா]
+      tanglish: [muthulakshmi reddy magapperu nidhiyuthavi, maternity benefit scheme, matru vandana]
+    level: central_state
+    department: {en: Health and Family Welfare Department, ta: மருத்துவம் மற்றும் மக்கள் நல்வாழ்வுத் துறை}
+    categories: [maternity, health]
+    beneficiary_tags: [pregnant_women, women]
+    doc_ids: [tn-pn-2026-27-hfw-en, tn-pn-2026-27-hfw-ta]
+    scheme_status: active
+    status_evidence:
+      - {doc_id: tn-pn-2026-27-hfw-en, page: 334}
+    eligibility_pages:
+      - {doc_id: tn-pn-2026-27-hfw-en, page: 96}
+      - {doc_id: tn-pn-2026-27-hfw-en, page: 334, note: "co-branded MRMBS-PMMVY 2.0 framework"}
+      - {doc_id: tn-pn-2026-27-hfw-en, page: 335, note: "eligible categories (cont.); Table 6.1 installments by parity"}
+      - {doc_id: tn-pn-2026-27-hfw-ta, page: 370}
+    needs_review: true
+    notes: "In TN, PMMVY 2.0 is delivered co-branded with MRMBS (HFW p. 334), so PMMVY names are aliases here."
+
+  # ------------------------------------------------------------------ BC, MBC & Minorities Welfare
+  - scheme_id: bc-mbc-scholarships
+    names:
+      en: Scholarship schemes for Backward Classes, Most Backward Classes and Denotified Communities students
+      ta: பிற்படுத்தப்பட்டோர், மிகப்பிற்படுத்தப்பட்டோர் மற்றும் சீர்மரபினர் மாணவர்களுக்கான கல்வி உதவித்தொகைத் திட்டங்கள்
+    aliases:
+      en: [BC MBC scholarship, BC/MBC/DNC scholarship, post-matric scholarship for BC students]
+      ta: []
+      tanglish: [bc mbc scholarship, kalvi uthavithogai]
+    level: state
+    department:
+      en: Backward Classes, Most Backward Classes and Minorities Welfare Department
+      ta: பிற்படுத்தப்பட்டோர், மிகப்பிற்படுத்தப்பட்டோர் மற்றும் சிறுபான்மையினர் நலத்துறை
+    categories: [education, scholarship]
+    beneficiary_tags: [students, backward_classes]
+    doc_ids: [tn-pn-2026-27-bcmbc-en, tn-pn-2026-27-bcmbc-ta]
+    scheme_status: active
+    status_evidence:
+      - {doc_id: tn-pn-2026-27-bcmbc-en, page: 14}
+    eligibility_pages:
+      - {doc_id: tn-pn-2026-27-bcmbc-en, page: 14, note: "§3.2 sub-schemes with parental income limits"}
+      - {doc_id: tn-pn-2026-27-bcmbc-ta, page: 15}
+    needs_review: true
+    notes: "A group of sub-schemes; Phase 04 may split it. The TA name is a group label assembled from words on TA p. 15 (not a single printed title): reviewer to confirm."
+
+  # ------------------------------------------------------------------ Agriculture
+  - scheme_id: pm-kisan
+    names:
+      en: Pradhan Mantri Kisan Samman Nidhi
+      ta: பிரதம மந்திரி கிசான் சம்மான் நிதி திட்டம்
+    aliases:
+      en: [PM-KISAN, PM Kisan, PMKSN]
+      ta: [கிசான் சம்மான் நிதி]
+      tanglish: [pm kisan, kisan samman nidhi, pradhan mantri kisan]
+    level: central
+    department:
+      en: Agriculture - Farmers Welfare Department (Government of India scheme)
+      ta: வேளாண்மை–உழவர் நலத்துறை
+    categories: [agriculture, income_support]
+    beneficiary_tags: [farmers, families]
+    doc_ids: [tn-pn-2026-27-agri-en, tn-pn-2026-27-agri-ta, pmkisan-revised-operational-guidelines-en]
+    scheme_status: active
+    status_evidence:
+      - {doc_id: tn-pn-2026-27-agri-en, page: 78}
+    eligibility_pages:
+      - {doc_id: tn-pn-2026-27-agri-en, page: 78}
+      - {doc_id: tn-pn-2026-27-agri-ta, page: 104}
+      - {doc_id: pmkisan-revised-operational-guidelines-en, page: 2, note: "§3 farmer's family definition"}
+      - {doc_id: pmkisan-revised-operational-guidelines-en, page: 3, note: "§4 exclusions"}
+    needs_review: true
+    notes: "The TN Policy Note describes the central scheme; the GoI guidelines (revised 29.03.2020) hold the exclusions."
+
+  # ------------------------------------------------------------------ Fisheries
+  - scheme_id: fishing-ban-relief
+    names:
+      en: Fishing Ban Period Relief Assistance
+      ta: மீன்பிடி தடைக்கால நிவாரணத் தொகை
+    aliases:
+      en: [fishing ban relief, ban period relief]
+      ta: []
+      tanglish: [meenpidi thadaikaala nivaaranam, fishing ban nivaranam]
+    level: central_state
+    department:
+      en: Fisheries Department
+      ta: கால்நடை பராமரிப்பு, பால்வளம், மீன்வளம் மற்றும் மீனவர் நலத்துறை
+    categories: [fisheries, income_support]
+    beneficiary_tags: [fishers, families]
+    doc_ids: [tn-pn-2026-27-fisheries-en, tn-pn-2026-27-fisheries-ta]
+    scheme_status: active
+    status_evidence:
+      - {doc_id: tn-pn-2026-27-fisheries-en, page: 26, note: "2026-27 amount disbursed"}
+    eligibility_pages:
+      - {doc_id: tn-pn-2026-27-fisheries-en, page: 25, note: "§6.1.2"}
+      - {doc_id: tn-pn-2026-27-fisheries-en, page: 26, note: "ban periods, relief amount, central share, over-60 rule"}
+      - {doc_id: tn-pn-2026-27-fisheries-ta, page: 26, note: "§6.1.2"}
+      - {doc_id: tn-pn-2026-27-fisheries-ta, page: 27}
+    needs_review: true
+    notes: "TA p. 27 says part of the amount is the central share under a Pradhan Mantri fisheries scheme, hence central_state. Distinct from the lean-season special relief in §6.1.1 (not selected)."
+
+  - scheme_id: fishermen-savings-relief
+    names:
+      en: Savings-cum-Relief Scheme for Marine Fishermen
+      ta: கடல் மீனவர் சேமிப்பு மற்றும் நிவாரணத் திட்டம்
+    aliases:
+      en: [savings cum relief scheme]
+      ta: []
+      tanglish: [meenavar semippu nivaarana thittam]
+    level: state
+    department:
+      en: Fisheries Department
+      ta: கால்நடை பராமரிப்பு, பால்வளம், மீன்வளம் மற்றும் மீனவர் நலத்துறை
+    categories: [fisheries, income_support]
+    beneficiary_tags: [fishers]
+    doc_ids: [tn-pn-2026-27-fisheries-en, tn-pn-2026-27-fisheries-ta]
+    scheme_status: active
+    status_evidence:
+      - {doc_id: tn-pn-2026-27-fisheries-en, page: 27, note: "2025-26 disbursement"}
+    eligibility_pages:
+      - {doc_id: tn-pn-2026-27-fisheries-en, page: 27, note: "§6.1.3"}
+      - {doc_id: tn-pn-2026-27-fisheries-ta, page: 27, note: "§6.1.3"}
+    needs_review: true
+    notes: "Level 'state' per the 2026-27 note (State assistance); confirm whether a central share applies."
+
+  # ------------------------------------------------------------------ Rural Development
+  - scheme_id: pmay-g
+    names:
+      en: Pradhan Mantri Awaas Yojana - Gramin
+      ta: பிரதம மந்திரி ஆவாஸ் யோஜனா – கிராமின்
+    aliases:
+      en: [PMAY-G, PMAY Gramin, PM Awas Yojana Gramin]
+      ta: []
+      tanglish: [pm awas yojana, pradhan mantri awas gramin, pmay veedu]
+    level: central_state
+    department:
+      en: Rural Development and Panchayat Raj Department
+      ta: ஊரக வளர்ச்சி மற்றும் ஊராட்சித் துறை
+    categories: [housing]
+    beneficiary_tags: [rural_households, families]
+    doc_ids: [tn-pn-2026-27-rd-en, tn-pn-2026-27-rd-ta]
+    scheme_status: active
+    status_evidence:
+      - {doc_id: tn-pn-2026-27-rd-en, page: 209}
+    eligibility_pages:
+      - {doc_id: tn-pn-2026-27-rd-en, page: 209, note: "§7.5"}
+      - {doc_id: tn-pn-2026-27-rd-ta, page: 294, note: "§7.5"}
+      - {doc_id: tn-pn-2026-27-rd-ta, page: 295}
+    needs_review: true
+    notes: "60:40 Union/State sharing per RD p. 209. Distinct from the new State scheme Vetri Veedu Thittam (not selected)."

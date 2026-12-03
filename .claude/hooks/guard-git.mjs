@@ -19,16 +19,24 @@ const WRAPPERS = new Set([
 ]);
 const SHELLS = new Set(["bash", "sh", "zsh", "dash", "ksh", "fish"]);
 
+// Redirection operators, longest first. `>&` / `<&` may carry an inline fd target (`2>&1`, `>&-`).
+const REDIR_OPS = ["&>>", "<<<", "<<-", "&>", ">>", ">|", ">&", "<&", "<<", "<>", ">", "<"];
+
+// Tokens: {type: "word"}, {type: "sep"} (ends a simple command) and {type: "redir"} (a redirection,
+// e.g. `2>&1`, `> out.txt`, `<<EOF`). Redirections are not argv in bash, so analyze() skips them; the word
+// right after a redirection without an inline target is its target and is dropped too.
 function tokenize(s) {
   const tokens = [];
   let cur = "";
   let has = false;
+  let quoted = false;
   let inS = false;
   let inD = false;
   const push = () => {
     if (has) tokens.push({ type: "word", value: cur });
     cur = "";
     has = false;
+    quoted = false;
   };
   for (let i = 0; i < s.length; i++) {
     const c = s[i];
@@ -38,9 +46,24 @@ function tokenize(s) {
       if (c === '"') inD = false; else cur += c;
       continue;
     }
-    if (c === "'") { inS = true; has = true; continue; }
-    if (c === '"') { inD = true; has = true; continue; }
-    if (c === "\\" && i + 1 < s.length) { cur += s[++i]; has = true; continue; }
+    if (c === "'") { inS = true; has = true; quoted = true; continue; }
+    if (c === '"') { inD = true; has = true; quoted = true; continue; }
+    if (c === "\\" && i + 1 < s.length) { cur += s[++i]; has = true; quoted = true; continue; }
+    // Redirection (but not process substitution `<(...)` / `>(...)`, which must still be analyzed).
+    const op = REDIR_OPS.find((o) => s.startsWith(o, i));
+    if (op && s[i + op.length] !== "(") {
+      if (has && !quoted && /^\d+$/.test(cur)) { cur = ""; has = false; } // fd prefix: `2>`
+      else push();
+      i += op.length;
+      let inline = false;
+      if (op === ">&" || op === "<&") {
+        const m = /^(\d+-?|-)/.exec(s.slice(i));
+        if (m) { i += m[0].length; inline = true; }
+      }
+      tokens.push({ type: "redir", value: op, needsTarget: !inline });
+      i--;
+      continue;
+    }
     const two = s.slice(i, i + 2);
     if (["&&", "||", "$(", "|&", ";;"].includes(two)) { push(); tokens.push({ type: "sep", value: two }); i++; continue; }
     if (";|&\n()`{}".includes(c)) { push(); tokens.push({ type: "sep", value: c }); continue; }
@@ -49,7 +72,14 @@ function tokenize(s) {
     has = true;
   }
   push();
-  return tokens;
+  // Fold each redirection's target word into the redirection token.
+  const out = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    if (t.type === "redir" && t.needsTarget && tokens[i + 1]?.type === "word") i++;
+    out.push(t.type === "redir" ? { type: "redir", value: t.value } : t);
+  }
+  return out;
 }
 
 function base(word) {
@@ -101,7 +131,8 @@ function analyze(command, depth = 0) {
     if (t.type === "sep") { atCmd = true; continue; }
     if (!atCmd) continue;
     let j = i;
-    while (j < tokens.length && tokens[j].type === "word") {
+    while (j < tokens.length && tokens[j].type !== "sep") {
+      if (tokens[j].type === "redir") { j++; continue; } // leading `2>/dev/null git ...`
       const w = tokens[j].value;
       if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(w)) { j++; continue; } // VAR=value prefix
       if (WRAPPERS.has(base(w))) {
@@ -116,7 +147,9 @@ function analyze(command, depth = 0) {
     const prog = base(tokens[j].value);
     const args = [];
     let k = j + 1;
-    for (; k < tokens.length && tokens[k].type === "word"; k++) args.push(tokens[k].value);
+    for (; k < tokens.length && tokens[k].type !== "sep"; k++) {
+      if (tokens[k].type === "word") args.push(tokens[k].value);
+    }
     // `find ... -exec git commit ... \;` (and -execdir / -ok)
     const ei = args.findIndex((a, idx) => ["-exec", "-execdir", "-ok", "-okdir"].includes(a) && base(args[idx + 1] ?? "") === "git");
     if (ei >= 0) {

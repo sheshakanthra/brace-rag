@@ -1,0 +1,66 @@
+{
+  "$defs": {
+    "SelectedScheme": {
+      "additionalProperties": false,
+      "description": "One row of ``data/schemes.selected.yaml``.",
+      "properties": {
+        "candidate": {
+          "minimum": 1,
+          "title": "Candidate",
+          "type": "integer"
+        },
+        "name_en": {
+          "minLength": 1,
+          "title": "Name En",
+          "type": "string"
+        },
+        "scheme_id": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Scheme Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "candidate",
+        "scheme_id",
+        "name_en"
+      ],
+      "title": "SelectedScheme",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Schema of ``data/schemes.selected.yaml`` (the human's D1 decision).",
+  "properties": {
+    "decided_on": {
+      "format": "date",
+      "title": "Decided On",
+      "type": "string"
+    },
+    "decision": {
+      "title": "Decision",
+      "type": "string"
+    },
+    "schemes": {
+      "items": {
+        "$ref": "#/$defs/SelectedScheme"
+      },
+      "minItems": 1,
+      "title": "Schemes",
+      "type": "array"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "version",
+    "decided_on",
+    "decision",
+    "schemes"
+  ],
+  "title": "SelectedSchemes",
+  "type": "object"
+}

@@ -1,0 +1,28 @@
+# D1 outcome (Phase 01, 2026-12-03): the human picked "starred, minus weak rules" from
+# data/schemes.candidates.md. Row numbers (#) refer to that file. Names are as printed in the source.
+version: 1
+decided_on: 2026-12-03
+decision: "Starred candidates minus #14, #15, #20 (summary-only or unverified eligibility)"
+schemes:
+  - {candidate: 1, scheme_id: ignoaps, name_en: "Indira Gandhi National Old Age Pension Scheme (IGNOAPS)"}
+  - {candidate: 2, scheme_id: ignwps, name_en: "Indira Gandhi National Widow Pension Scheme (IGNWPS)"}
+  - {candidate: 3, scheme_id: igndps, name_en: "Indira Gandhi National Disability Pension Scheme (IGNDPS)"}
+  - {candidate: 4, scheme_id: nfbs, name_en: "National Family Benefit Scheme (NFBS)"}
+  - {candidate: 5, scheme_id: tn-differently-abled-pension, name_en: "Differently Abled Pension Scheme (DAPS)"}
+  - {candidate: 6, scheme_id: tn-destitute-widow-pension, name_en: "Destitute Widow Pension Scheme (DWPS)"}
+  - {candidate: 7, scheme_id: cm-uzhavar-pathukappu-oap, name_en: "Chief Minister's Uzhavar Pathukappu Thittam – OAP"}
+  - {candidate: 8, scheme_id: tn-deserted-wives-pension, name_en: "Destitute/Deserted Wives Pension Scheme (DDWPS)"}
+  - {candidate: 9, scheme_id: tn-unmarried-women-pension, name_en: "Pension to Poor Unmarried Women of age 50 years and above (UWP)"}
+  - {candidate: 11, scheme_id: magalir-urimai-thittam, name_en: "Magalir Urimai Thittam"}
+  - {candidate: 12, scheme_id: pudhumai-penn, name_en: "Moovalur Ramamirtham Ammaiyar Higher Education Assistance Scheme – Pudhumai Penn"}
+  - {candidate: 13, scheme_id: tamil-pudhalvan, name_en: "Tamil Pudhalvan Scheme"}
+  - {candidate: 19, scheme_id: free-sewing-machine, name_en: "Annai Sathyavani Muthu Ammaiyar Ninaivu Free Supply of Sewing Machine Scheme"}
+  - {candidate: 23, scheme_id: da-maintenance-grant, name_en: "Maintenance Grant for Differently Abled Persons"}
+  - {candidate: 24, scheme_id: da-unemployment-relief, name_en: "Unemployment Relief Assistance for Educated Differently Abled Persons"}
+  - {candidate: 26, scheme_id: cmchis, name_en: "Chief Minister's Comprehensive Health Insurance Scheme (CMCHIS)"}
+  - {candidate: 27, scheme_id: maternity-benefit-mrmbs, name_en: "Dr. Muthulakshmi Reddy Maternity Benefit Scheme (co-branded MRMBS–PMMVY 2.0)"}
+  - {candidate: 28, scheme_id: bc-mbc-scholarships, name_en: "Scholarship schemes for BC / MBC / DNC students"}
+  - {candidate: 31, scheme_id: pm-kisan, name_en: "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)"}
+  - {candidate: 32, scheme_id: fishing-ban-relief, name_en: "Fishing Ban Period Relief Assistance"}
+  - {candidate: 33, scheme_id: fishermen-savings-relief, name_en: "Savings-cum-Relief Scheme for Marine Fishermen"}
+  - {candidate: 35, scheme_id: pmay-g, name_en: "Pradhan Mantri Awaas Yojana – Gramin (PMAY-G)"}

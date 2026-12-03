@@ -3,7 +3,13 @@ name = "brace-evals"
 version = "0.0.0"
 description = "BRACE golden-set tooling and metrics: recall@k, faithfulness, abstention accuracy."
 requires-python = ">=3.12,<3.13"
-dependencies = ["pydantic>=2.11", "pyyaml>=6.0.2", "brace-engine", "brace-rag"]
+dependencies = [
+    "pydantic>=2.11",
+    "pyyaml>=6.0.2",
+    "brace-engine",
+    "brace-rag",
+    "rapidfuzz>=3.13",
+]
 
 [build-system]
 requires = ["uv_build>=0.11.0,<0.12"]

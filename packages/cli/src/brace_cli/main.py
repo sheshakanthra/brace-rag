@@ -1,7 +1,8 @@
 """``brace`` CLI entry point.
 
-Phase 00 wires every command group with stub subcommands. Each stub names the phase that implements
-it, prints a TODO line to stderr and exits 0, matching the Makefile's TODO policy.
+Every command group is wired here. Implemented commands live in ``*_cmd.py`` modules; planned ones
+are stubs that name their phase, print a TODO line to stderr and exit 0 (the Makefile's TODO
+policy).
 """
 
 import io
@@ -12,7 +13,8 @@ from typing import Annotated, TextIO
 
 import typer
 
-from brace_cli import __version__
+from brace_cli import __version__, corpus_cmd, golden_cmd, rules_cmd
+from brace_cli.schemas import schemas
 
 
 @dataclass(frozen=True, slots=True)
@@ -26,14 +28,7 @@ class Stub:
 
 # Group name -> (group help, planned subcommands). Names follow the phase files in docs/phases/.
 STUB_GROUPS: dict[str, tuple[str, tuple[Stub, ...]]] = {
-    "corpus": (
-        "Corpus manifest and downloads.",
-        (
-            Stub("fetch", "01", "Download documents in data/manifest.yaml (sha256, pages)."),
-            Stub("audit", "01", "Audit the corpus: coverage, freshness, missing documents."),
-            Stub("validate", "01", "Validate data/manifest.yaml against its schema."),
-        ),
-    ),
+    "corpus": ("Corpus manifest, polite downloads and audit.", ()),
     "ingest": (
         "Tamil-aware extraction, normalization and chunking.",
         (Stub("run", "02", "Extract, repair, normalize and chunk documents (--doc <id>)."),),
@@ -51,7 +46,6 @@ STUB_GROUPS: dict[str, tuple[str, tuple[Stub, ...]]] = {
         "Eligibility rules: draft, validate, render, human review.",
         (
             Stub("draft", "04", "Draft a rule from the corpus (LLM + quote validation)."),
-            Stub("validate", "04", "Validate rule files, citations and scenario tests."),
             Stub("render", "04", "Render a rule as bilingual readable text."),
             Stub("review", "04", "HUMAN ONLY: review and verify a scheme rule."),
         ),
@@ -59,8 +53,6 @@ STUB_GROUPS: dict[str, tuple[str, tuple[Stub, ...]]] = {
     "golden": (
         "Golden-set tooling (the questions themselves are hand-written by humans).",
         (
-            Stub("validate", "01", "Validate eval/golden/golden.yaml against its schema."),
-            Stub("stats", "01", "Coverage matrix: language x category x scheme."),
             Stub(
                 "suggest-evidence", "06", "Write evidence suggestions to eval/golden/suggestions/."
             ),
@@ -107,15 +99,30 @@ def _make_stub(group: str, stub: Stub) -> Callable[[], None]:
     return command
 
 
+# Group name -> implemented (subcommand name, function) pairs.
+COMMANDS: dict[str, tuple[tuple[str, Callable[..., None]], ...]] = {
+    "corpus": (
+        ("validate", corpus_cmd.validate),
+        ("fetch", corpus_cmd.fetch),
+        ("audit", corpus_cmd.audit),
+    ),
+    "rules": (("validate", rules_cmd.validate),),
+    "golden": (("validate", golden_cmd.validate), ("stats", golden_cmd.stats)),
+}
+
+
 def _register_groups(root: typer.Typer) -> None:
     for group, (group_help, stubs) in STUB_GROUPS.items():
         sub = typer.Typer(help=group_help, no_args_is_help=True)
+        for name, func in COMMANDS.get(group, ()):
+            sub.command(name)(func)
         for stub in stubs:
             sub.command(stub.name)(_make_stub(group, stub))
         root.add_typer(sub, name=group)
 
 
 _register_groups(app)
+app.command("schemas")(schemas)
 
 
 @app.command("search")

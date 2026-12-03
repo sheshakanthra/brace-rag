@@ -3,7 +3,12 @@ name = "brace-rag"
 version = "0.0.0"
 description = "BRACE corpus, ingestion, indexing, retrieval, LLM layer and grounded answer pipeline."
 requires-python = ">=3.12,<3.13"
-dependencies = ["pydantic>=2.11", "pyyaml>=6.0.2"]
+dependencies = [
+    "httpx>=0.28",
+    "pydantic>=2.11",
+    "pyyaml>=6.0.2",
+    "truststore>=0.10",
+]
 
 [project.optional-dependencies]
 # Offline ingestion only. PyMuPDF is AGPL-3.0: never install this extra in the API image.

@@ -29,6 +29,20 @@ const BLOCK = [
   "gh pr create --fill",
   "/usr/bin/git commit -m x",
   "git remote add origin https://example.com/x.git",
+  // Redirections must not hide or neutralize a state-changing command.
+  "git commit -m x 2>&1",
+  "git push origin main > /dev/null 2>&1",
+  "git >out.txt commit -m x",
+  "2>/dev/null git add -A",
+  "git add . < /dev/null",
+  "git commit -F - <<< 'msg'",
+  "git commit -F - <<EOF",
+  "git remote -v 2>&1 && git push",
+  "git remote add origin x 2>&1",
+  "git status &> s.txt; git reset --hard",
+  "git status >& s.txt; git stash",
+  "diff <(git log) <(git stash)",
+  "cat >(git commit -m x)",
 ];
 const ALLOW = [
   "git status",
@@ -44,6 +58,19 @@ const ALLOW = [
   "pnpm --dir apps/web build",
   "grep -rn 'commit' docs/",
   "echo done",
+  // Redirections on read-only git (Phase 00 false positive: `git remote -v 2>&1` was blocked).
+  "git remote -v 2>&1",
+  "git remote -v 2>&1 | head -5",
+  "git status --porcelain > status.txt",
+  "git status --porcelain >> status.txt",
+  "git diff --stat 2>/dev/null",
+  "git log --oneline -5 </dev/null",
+  "git log --oneline &> log.txt",
+  "git branch --show-current 2>&1",
+  "git remote -v >&2",
+  "git diff --stat 1>out.txt 2>err.txt",
+  "git rev-parse --short HEAD 2>&-",
+  "git show HEAD:README.md > /tmp/readme.md 2>&1",
 ];
 
 for (const cmd of BLOCK) test(`blocks: ${cmd}`, () => assert.ok(analyze(cmd), cmd));

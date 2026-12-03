@@ -125,3 +125,47 @@ The compose project rename creates a new Qdrant volume `brace_qdrant-data`; the 
 volume and `nalam-api:latest` image are orphaned (Phase 00 stored no data in them) and can be removed by the
 human. A local `.env` copied from the old `.env.example` may still say `SQLITE_PATH=var/nalam.sqlite`; it still
 works, but update it to match. Problem `type` URIs changed; there are no API clients yet.
+
+### ADR-016 · Corpus v1 = 2026-27 TN Policy Notes (TA + EN) + PM-KISAN guidelines; 22 schemes · Accepted · 2026-12-03
+**Context:** Phase 01 needs official, current, bilingual documents for each selected scheme. Scheme
+portals are mostly JS pages or English-only; G.O.s are scattered and often scanned. The Tamil Nadu
+departmental **Policy Notes 2026-2027** are published by every department in Tamil and English as text
+PDFs on `cms.tn.gov.in`, carry the post-2026 scheme names, and state eligibility for most welfare schemes.
+**Decision:** corpus v1 is 9 departments × 2 languages of Policy Notes (Revenue & DM, SPI, SWWE, WDAP,
+HFW, BC/MBC, Agriculture, Fisheries, RD) plus the GoI *PM-KISAN Revised Operational Guidelines* (EN,
+pmkisan.gov.in) for the central exclusions = 19 PDFs, 4,390 pages. D1 (human): the starred candidates
+minus weak rules → **22 schemes** (`data/schemes.selected.yaml`; the starred count was 25, not 26 as first
+reported). D3 (human): PDFs stay gitignored; `data/manifest.yaml` pins URL + sha256 so anyone can re-fetch.
+**Consequences:** Policy Notes summarise; some rule details live only in G.O.s (Magalir Urimai Thittam
+ineligible categories, the meaning of "destitute", the NFBS trigger). Those rules stay unclear/unverified
+until a human adds the G.O. to the manifest. The Tamil editions use the legacy TAU-Marutham font, so their
+text layer is broken: Phase 02 must repair or OCR it (see `docs/reports/CORPUS_AUDIT.md`). Policy Notes
+carry no publication date in their metadata; `published_on` stays unknown for 18 docs.
+
+### ADR-017 · Facts models live in `brace_engine` (pure); money facts may be `point_in_time` · Accepted · 2026-12-03
+**Context:** `docs/04` §2 defines `rules/facts.yaml`. The engine is pure (no I/O) and must own the fact
+types it evaluates. The pension schemes cap **fixed assets** (a value held at one moment), but the unit
+rule requires every money fact to declare `annual` or `monthly`.
+**Decision:** `brace_engine.facts` holds frozen Pydantic models and `parse_facts(data)`; reading YAML and
+cross-checking against the registry/manifest happens in `brace_cli` (`brace rules validate`). `Period` is
+`annual | monthly | point_in_time`; `point_in_time` is only for stocks such as asset values. Comparisons
+across periods stay forbidden without an explicit conversion.
+**Consequences:** Phase 04's evaluator imports the same models. Rule validation must reject comparing a
+`point_in_time` fact with a flow threshold.
+
+### ADR-018 · Corpus fetcher verifies TLS against the OS trust store (`truststore`) · Accepted · 2026-12-03
+**Context:** `pmkisan.gov.in` serves an incomplete certificate chain. `httpx` with certifi fails
+(`CERTIFICATE_VERIFY_FAILED`), while browsers and Windows succeed because the OS fetches the missing
+intermediate (AIA). Turning verification off is not acceptable.
+**Decision:** the fetcher builds its `httpx.Client` with `truststore.SSLContext` (OS trust store; full
+verification stays on, self-signed or wrong-host certificates are still rejected). New dependency:
+`truststore` in `brace-rag` (free, MIT).
+**Consequences:** fetch results can differ by OS trust store; on Linux CI the same chain may still fail and
+end up in `data/raw/MANUAL_DOWNLOADS.md`, which is the intended fallback.
+
+### ADR-019 · Corpus audit samples table detection (12 pages/doc by default) · Accepted · 2026-12-03
+**Context:** PyMuPDF `find_tables()` costs ~2 s per page; a full pass over 4,390 pages takes hours.
+**Decision:** `brace corpus audit --tables sample` (default) checks 12 evenly spread pages per document;
+`--tables full` and `--tables off` exist. The report states the mode and pages checked. All other metrics
+(text coverage, Tamil ratio, invalid sequences, fonts, image-only pages) use every page.
+**Consequences:** table counts are a lower bound; Phase 02's table-aware chunking must not rely on them.

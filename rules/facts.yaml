@@ -1,0 +1,463 @@
+# yaml-language-server: $schema=./schema/facts.schema.json
+# Facts registry v0 (Phase 01). Typed questions about the user, drafted ONLY from the eligibility text of
+# the 22 selected schemes: every fact's used_by cites the page that needs it (1-based PDF page).
+# Validate with `uv run brace rules validate`.
+#
+# Status: DRAFT. Every fact is needs_review: true. The ta strings were drafted by Claude and must be
+# checked by a Tamil speaker; enum values must be checked against the source pages. Phase 04 finalizes
+# (fact names, ranges, and which facts the rules really need).
+#
+# Deliberately NOT modelled yet (the Policy Notes do not define them; Phase 04 needs the G.O.s):
+# - what "destitute" means for the pension schemes (asked as a self-declaration below);
+# - the Magalir Urimai Thittam ineligible categories (spi p.53 refers to them but does not list them);
+# - the NFBS triggering event (revenue p.29 gives only "Bread winner of the BPL family, Age 18 to 59").
+version: 1
+facts:
+  # ---------------------------------------------------------------- person
+  age_years:
+    type: integer
+    min: 0
+    max: 120
+    unit: years
+    sensitivity: low
+    ask: {en: "How old are you (in years)?", ta: "உங்கள் வயது என்ன (ஆண்டுகளில்)?"}
+    used_by:
+      - {scheme_id: tn-differently-abled-pension, doc_id: tn-pn-2026-27-revenue-en, page: 27}
+      - {scheme_id: tn-destitute-widow-pension, doc_id: tn-pn-2026-27-revenue-en, page: 27}
+      - {scheme_id: cm-uzhavar-pathukappu-oap, doc_id: tn-pn-2026-27-revenue-en, page: 27}
+      - {scheme_id: tn-deserted-wives-pension, doc_id: tn-pn-2026-27-revenue-en, page: 27}
+      - {scheme_id: tn-unmarried-women-pension, doc_id: tn-pn-2026-27-revenue-en, page: 27}
+      - {scheme_id: ignoaps, doc_id: tn-pn-2026-27-revenue-en, page: 29}
+      - {scheme_id: ignwps, doc_id: tn-pn-2026-27-revenue-en, page: 29}
+      - {scheme_id: igndps, doc_id: tn-pn-2026-27-revenue-en, page: 29}
+      - {scheme_id: nfbs, doc_id: tn-pn-2026-27-revenue-en, page: 29}
+      - {scheme_id: free-sewing-machine, doc_id: tn-pn-2026-27-swwe-en, page: 27}
+      - {scheme_id: fishing-ban-relief, doc_id: tn-pn-2026-27-fisheries-en, page: 26}
+    notes: "IGNOAPS amount split changes at 80 (revenue p.30). The age_as_of date per scheme is a Phase 04 rule field."
+
+  gender:
+    type: enum
+    values: [female, male, transgender]
+    labels:
+      female: {en: "Female", ta: "பெண்"}
+      male: {en: "Male", ta: "ஆண்"}
+      transgender: {en: "Transgender", ta: "திருநர்"}
+    sensitivity: medium
+    ask: {en: "What is your gender?", ta: "உங்கள் பாலினம் என்ன?"}
+    used_by:
+      - {scheme_id: pudhumai-penn, doc_id: tn-pn-2026-27-swwe-en, page: 22}
+      - {scheme_id: tamil-pudhalvan, doc_id: tn-pn-2026-27-swwe-en, page: 22}
+      - {scheme_id: pudhumai-penn, doc_id: tn-pn-2026-27-swwe-en, page: 56}
+      - {scheme_id: free-sewing-machine, doc_id: tn-pn-2026-27-swwe-en, page: 27}
+      - {scheme_id: magalir-urimai-thittam, doc_id: tn-pn-2026-27-spi-en, page: 52}
+      - {scheme_id: tn-unmarried-women-pension, doc_id: tn-pn-2026-27-revenue-en, page: 27}
+    notes: ""
+
+  marital_status:
+    type: enum
+    values: [never_married, married, widowed, divorced, deserted, legally_separated]
+    labels:
+      never_married: {en: "Never married", ta: "திருமணம் ஆகாதவர்"}
+      married: {en: "Married", ta: "திருமணமானவர்"}
+      widowed: {en: "Widowed", ta: "வாழ்க்கைத் துணையை இழந்தவர்"}
+      divorced: {en: "Legally divorced", ta: "சட்டப்படி விவாகரத்து பெற்றவர்"}
+      deserted: {en: "Deserted by spouse", ta: "கணவரால் கைவிடப்பட்டவர்"}
+      legally_separated: {en: "Legally separated (court certificate)", ta: "நீதிமன்றச் சான்றுடன் சட்டப்படி பிரிந்து வாழ்பவர்"}
+    sensitivity: medium
+    ask: {en: "What is your marital status?", ta: "உங்கள் திருமண நிலை என்ன?"}
+    used_by:
+      - {scheme_id: tn-destitute-widow-pension, doc_id: tn-pn-2026-27-revenue-en, page: 27}
+      - {scheme_id: tn-deserted-wives-pension, doc_id: tn-pn-2026-27-revenue-en, page: 27}
+      - {scheme_id: tn-unmarried-women-pension, doc_id: tn-pn-2026-27-revenue-en, page: 27}
+      - {scheme_id: ignwps, doc_id: tn-pn-2026-27-revenue-en, page: 29}
+      - {scheme_id: free-sewing-machine, doc_id: tn-pn-2026-27-swwe-en, page: 27}
+    notes: ""
+
+  years_deserted:
+    type: integer
+    min: 0
+    max: 100
+    unit: years
+    sensitivity: medium
+    ask: {en: "For how many years have you been deserted by your husband?", ta: "உங்கள் கணவர் உங்களைக் கைவிட்டு எத்தனை ஆண்டுகள் ஆகின்றன?"}
+    used_by:
+      - {scheme_id: tn-deserted-wives-pension, doc_id: tn-pn-2026-27-revenue-en, page: 27}
+    notes: "Asked only when marital_status = deserted (\"deserted for not less than 5 years\")."
+
+  is_destitute:
+    type: boolean
+    sensitivity: medium
+    ask: {en: "Are you destitute, with no one to support you?", ta: "நீங்கள் உங்களைப் பராமரிக்க யாரும் இல்லாத ஆதரவற்றவரா?"}
+    used_by:
+      - {scheme_id: tn-destitute-widow-pension, doc_id: tn-pn-2026-27-revenue-en, page: 27}
+      - {scheme_id: cm-uzhavar-pathukappu-oap, doc_id: tn-pn-2026-27-revenue-en, page: 27}
+      - {scheme_id: tn-deserted-wives-pension, doc_id: tn-pn-2026-27-revenue-en, page: 27}
+      - {scheme_id: tn-unmarried-women-pension, doc_id: tn-pn-2026-27-revenue-en, page: 27}
+      - {scheme_id: ignoaps, doc_id: tn-pn-2026-27-revenue-en, page: 29}
+      - {scheme_id: ignwps, doc_id: tn-pn-2026-27-revenue-en, page: 29}
+      - {scheme_id: free-sewing-machine, doc_id: tn-pn-2026-27-swwe-en, page: 27}
+    notes: "The Policy Notes do not define 'destitute'. Until a G.O. gives the definition, rules using this fact should stay unverified or treat it as unclear."
+
+  resident_of_tamil_nadu:
+    type: boolean
+    sensitivity: low
+    ask: {en: "Do you live in Tamil Nadu?", ta: "நீங்கள் தமிழ்நாட்டில் வசிக்கிறீர்களா?"}
+    used_by:
+      - {scheme_id: bc-mbc-scholarships, doc_id: tn-pn-2026-27-bcmbc-en, page: 14}
+    notes: "Only bcmbc p.14 says it outright (\"students from Tamil Nadu\"); the other State schemes imply it."
+
+  community:
+    type: enum
+    values: [bc, mbc, dnc, sc, st, other]
+    labels:
+      bc: {en: "Backward Class (BC)", ta: "பிற்படுத்தப்பட்டோர் (BC)"}
+      mbc: {en: "Most Backward Class (MBC)", ta: "மிகப்பிற்படுத்தப்பட்டோர் (MBC)"}
+      dnc: {en: "Denotified Community (DNC)", ta: "சீர்மரபினர் (DNC)"}
+      sc: {en: "Scheduled Caste (SC)", ta: "ஆதிதிராவிடர் (SC)"}
+      st: {en: "Scheduled Tribe (ST)", ta: "பழங்குடியினர் (ST)"}
+      other: {en: "Other / none of these", ta: "பிற / இவற்றில் எதுவும் இல்லை"}
+    sensitivity: high
+    ask: {en: "Which community category is on your Tamil Nadu community certificate?", ta: "உங்கள் தமிழ்நாடு சாதிச் சான்றிதழில் உள்ள வகுப்புப் பிரிவு எது?"}
+    used_by:
+      - {scheme_id: bc-mbc-scholarships, doc_id: tn-pn-2026-27-bcmbc-en, page: 14}
+      - {scheme_id: maternity-benefit-mrmbs, doc_id: tn-pn-2026-27-hfw-en, page: 334}
+    notes: "TN State list. Never infer the central list from it (docs/04 §2). Sub-categories (e.g. BC Muslim, SC Arunthathiyar) not used by the selected pages; reviewer to confirm values."
+
+  # ---------------------------------------------------------------- money and assets
+  annual_family_income_inr:
+    type: money_inr
+    period: annual
+    min: 0
+    sensitivity: high
+    ask: {en: "What is your family's total income per year (₹)?", ta: "உங்கள் குடும்பத்தின் ஆண்டு மொத்த வருமானம் எவ்வளவு (₹)?"}
+    used_by:
+      - {scheme_id: magalir-urimai-thittam, doc_id: tn-pn-2026-27-spi-en, page: 51}
+      - {scheme_id: cmchis, doc_id: tn-pn-2026-27-hfw-en, page: 21}
+      - {scheme_id: bc-mbc-scholarships, doc_id: tn-pn-2026-27-bcmbc-en, page: 14}
+    notes: "bcmbc p.14 says 'parental annual income'; treat as family income for a student, reviewer to confirm."
+
+  annual_personal_income_inr:
+    type: money_inr
+    period: annual
+    min: 0
+    sensitivity: high
+    ask: {en: "What is your own income per year (₹)?", ta: "உங்கள் சொந்த ஆண்டு வருமானம் எவ்வளவு (₹)?"}
+    used_by:
+      - {scheme_id: tn-differently-abled-pension, doc_id: tn-pn-2026-27-revenue-en, page: 27}
+    notes: "'the annual income of the beneficiary' (for private / self-employed applicants)."
+
+  fixed_assets_value_inr:
+    type: money_inr
+    period: point_in_time
+    min: 0
+    sensitivity: high
+    ask: {en: "What is the total value of the fixed assets or property you own (₹)?", ta: "உங்களுக்குச் சொந்தமான நிலையான சொத்துகளின் மொத்த மதிப்பு எவ்வளவு (₹)?"}
+    used_by:
+      - {scheme_id: tn-destitute-widow-pension, doc_id: tn-pn-2026-27-revenue-en, page: 27}
+      - {scheme_id: cm-uzhavar-pathukappu-oap, doc_id: tn-pn-2026-27-revenue-en, page: 27}
+      - {scheme_id: tn-deserted-wives-pension, doc_id: tn-pn-2026-27-revenue-en, page: 27}
+      - {scheme_id: tn-unmarried-women-pension, doc_id: tn-pn-2026-27-revenue-en, page: 28}
+    notes: "revenue p.29-30 adds that a free house assigned under a Government scheme is not counted (NSAP); Phase 04 decides how to ask."
+
+  is_bpl_household:
+    type: boolean
+    sensitivity: medium
+    ask: {en: "Is your household on the Below Poverty Line (BPL) list?", ta: "உங்கள் குடும்பம் வறுமைக் கோட்டுக்குக் கீழ் உள்ளோர் (BPL) பட்டியலில் உள்ளதா?"}
+    used_by:
+      - {scheme_id: ignoaps, doc_id: tn-pn-2026-27-revenue-en, page: 29}
+      - {scheme_id: ignwps, doc_id: tn-pn-2026-27-revenue-en, page: 29}
+      - {scheme_id: igndps, doc_id: tn-pn-2026-27-revenue-en, page: 29}
+      - {scheme_id: nfbs, doc_id: tn-pn-2026-27-revenue-en, page: 29}
+      - {scheme_id: maternity-benefit-mrmbs, doc_id: tn-pn-2026-27-hfw-en, page: 334}
+    notes: ""
+
+  employment_status:
+    type: enum
+    values: [unemployed, private_employee, self_employed, government_employee]
+    labels:
+      unemployed: {en: "Not working", ta: "வேலை இல்லை"}
+      private_employee: {en: "Private job", ta: "தனியார் பணி"}
+      self_employed: {en: "Self-employed", ta: "சுயதொழில்"}
+      government_employee: {en: "Government job", ta: "அரசுப் பணி"}
+    sensitivity: medium
+    ask: {en: "What is your work situation?", ta: "உங்கள் வேலை நிலை என்ன?"}
+    used_by:
+      - {scheme_id: tn-differently-abled-pension, doc_id: tn-pn-2026-27-revenue-en, page: 27}
+      - {scheme_id: da-unemployment-relief, doc_id: tn-pn-2026-27-wdap-en, page: 61}
+    notes: ""
+
+  is_pensioner:
+    type: boolean
+    sensitivity: low
+    ask: {en: "Do you yourself receive any pension?", ta: "நீங்கள் தனிப்பட்ட முறையில் ஏதேனும் ஓய்வூதியம் பெறுகிறீர்களா?"}
+    used_by:
+      - {scheme_id: magalir-urimai-thittam, doc_id: tn-pn-2026-27-spi-en, page: 52}
+    notes: "p.52 allows women 'who are not pensioners themselves' from pensioner families; full rule needs the G.O."
+
+  annual_domestic_electricity_units:
+    type: integer
+    min: 0
+    unit: kWh
+    sensitivity: low
+    ask: {en: "About how many units of electricity does your home use in a year?", ta: "உங்கள் வீடு ஆண்டுக்கு சுமார் எத்தனை யூனிட் மின்சாரம் பயன்படுத்துகிறது?"}
+    used_by:
+      - {scheme_id: magalir-urimai-thittam, doc_id: tn-pn-2026-27-spi-en, page: 51}
+    notes: ""
+
+  # ---------------------------------------------------------------- land and livelihood
+  family_wetland_acres:
+    type: decimal
+    min: 0
+    unit: acres
+    sensitivity: medium
+    ask: {en: "How many acres of wetland (nanjai) does your family own?", ta: "உங்கள் குடும்பத்துக்கு எத்தனை ஏக்கர் நன்செய் நிலம் உள்ளது?"}
+    used_by:
+      - {scheme_id: magalir-urimai-thittam, doc_id: tn-pn-2026-27-spi-en, page: 51}
+    notes: ""
+
+  family_dryland_acres:
+    type: decimal
+    min: 0
+    unit: acres
+    sensitivity: medium
+    ask: {en: "How many acres of dryland (punjai) does your family own?", ta: "உங்கள் குடும்பத்துக்கு எத்தனை ஏக்கர் புன்செய் நிலம் உள்ளது?"}
+    used_by:
+      - {scheme_id: magalir-urimai-thittam, doc_id: tn-pn-2026-27-spi-en, page: 51}
+    notes: ""
+
+  family_owns_cultivable_land_in_records:
+    type: boolean
+    sensitivity: medium
+    ask: {en: "Does your family own cultivable land that is entered in the land records in your name?", ta: "உங்கள் குடும்பத்துக்குச் சொந்தமான, நில ஆவணங்களில் உங்கள் பெயரில் பதிவான சாகுபடி நிலம் உள்ளதா?"}
+    used_by:
+      - {scheme_id: pm-kisan, doc_id: tn-pn-2026-27-agri-en, page: 78}
+      - {scheme_id: pm-kisan, doc_id: pmkisan-revised-operational-guidelines-en, page: 2}
+      - {scheme_id: pm-kisan, doc_id: pmkisan-revised-operational-guidelines-en, page: 3}
+    notes: "Guidelines §3 define the family as husband, wife and minor children; §5.1 requires names in land records."
+
+  is_landless_agricultural_labourer:
+    type: boolean
+    sensitivity: low
+    ask: {en: "Are you a landless agricultural labourer?", ta: "நீங்கள் நிலமற்ற விவசாயத் தொழிலாளரா?"}
+    used_by:
+      - {scheme_id: cm-uzhavar-pathukappu-oap, doc_id: tn-pn-2026-27-revenue-en, page: 27}
+    notes: ""
+
+  is_marine_fisher_family:
+    type: boolean
+    sensitivity: low
+    ask: {en: "Does your family earn its living from marine (sea) fishing?", ta: "உங்கள் குடும்பம் கடல் மீன்பிடித் தொழிலை வாழ்வாதாரமாகக் கொண்டதா?"}
+    used_by:
+      - {scheme_id: fishing-ban-relief, doc_id: tn-pn-2026-27-fisheries-en, page: 26}
+      - {scheme_id: fishermen-savings-relief, doc_id: tn-pn-2026-27-fisheries-en, page: 27}
+    notes: "Registration requirements (fishermen welfare board membership etc.) are not stated on these pages."
+
+  # ---------------------------------------------------------------- PM-KISAN exclusions (guidelines §4.1, p.2-3)
+  is_institutional_landholder:
+    type: boolean
+    sensitivity: low
+    ask: {en: "Is the land held by an institution rather than a family?", ta: "நிலம் குடும்பத்தின் பெயரில் அல்லாமல் ஒரு நிறுவனத்தின் பெயரில் உள்ளதா?"}
+    used_by:
+      - {scheme_id: pm-kisan, doc_id: pmkisan-revised-operational-guidelines-en, page: 2}
+    notes: ""
+
+  family_member_holds_public_office:
+    type: boolean
+    sensitivity: medium
+    ask: {en: "Does anyone in your family hold, or has anyone held, a constitutional post, or been a Minister, MP, MLA, MLC, Mayor or District Panchayat Chairperson?", ta: "உங்கள் குடும்பத்தில் யாரேனும் அரசியலமைப்புப் பதவி, அமைச்சர், நாடாளுமன்ற / சட்டமன்ற உறுப்பினர், மேயர் அல்லது மாவட்ட ஊராட்சித் தலைவர் பதவியில் இருக்கிறார்களா அல்லது இருந்தார்களா?"}
+    used_by:
+      - {scheme_id: pm-kisan, doc_id: pmkisan-revised-operational-guidelines-en, page: 2}
+    notes: ""
+
+  family_member_government_employee:
+    type: boolean
+    sensitivity: medium
+    ask: {en: "Is anyone in your family a serving or retired government or public-sector employee (other than Multi Tasking Staff / Class IV / Group D)?", ta: "உங்கள் குடும்பத்தில் யாரேனும் அரசு அல்லது பொதுத்துறை நிறுவனத்தில் பணிபுரிபவர் அல்லது ஓய்வுபெற்றவர் உள்ளார்களா (பல்பணி ஊழியர் / நான்காம் நிலை / குரூப் D தவிர)?"}
+    used_by:
+      - {scheme_id: pm-kisan, doc_id: pmkisan-revised-operational-guidelines-en, page: 2}
+      - {scheme_id: pm-kisan, doc_id: pmkisan-revised-operational-guidelines-en, page: 3}
+    notes: ""
+
+  family_member_monthly_pension_inr:
+    type: money_inr
+    period: monthly
+    min: 0
+    sensitivity: high
+    ask: {en: "What is the highest monthly pension anyone in your family receives (₹)? Enter 0 if none.", ta: "உங்கள் குடும்பத்தில் ஒருவர் பெறும் அதிகபட்ச மாத ஓய்வூதியம் எவ்வளவு (₹)? இல்லையெனில் 0 என உள்ளிடவும்."}
+    used_by:
+      - {scheme_id: pm-kisan, doc_id: pmkisan-revised-operational-guidelines-en, page: 3}
+    notes: "Same MTS / Class IV / Group D exception as the employee exclusion."
+
+  family_member_paid_income_tax:
+    type: boolean
+    sensitivity: medium
+    ask: {en: "Did anyone in your family pay income tax in the last assessment year?", ta: "கடந்த மதிப்பீட்டு ஆண்டில் உங்கள் குடும்பத்தில் யாரேனும் வருமான வரி செலுத்தினார்களா?"}
+    used_by:
+      - {scheme_id: pm-kisan, doc_id: pmkisan-revised-operational-guidelines-en, page: 3}
+    notes: ""
+
+  family_member_registered_professional:
+    type: boolean
+    sensitivity: low
+    ask: {en: "Is anyone in your family a practising doctor, engineer, lawyer, chartered accountant or architect registered with a professional body?", ta: "உங்கள் குடும்பத்தில் தொழில்முறை அமைப்பில் பதிவுசெய்து பணியாற்றும் மருத்துவர், பொறியாளர், வழக்கறிஞர், பட்டயக் கணக்காளர் அல்லது கட்டடக் கலைஞர் யாரேனும் உள்ளார்களா?"}
+    used_by:
+      - {scheme_id: pm-kisan, doc_id: pmkisan-revised-operational-guidelines-en, page: 3}
+    notes: ""
+
+  is_nri_family:
+    type: boolean
+    sensitivity: low
+    ask: {en: "Is your family Non-Resident Indian (NRI) under the Income Tax Act?", ta: "வருமான வரிச் சட்டப்படி உங்கள் குடும்பம் வெளிநாடு வாழ் இந்தியர் (NRI) குடும்பமா?"}
+    used_by:
+      - {scheme_id: pm-kisan, doc_id: pmkisan-revised-operational-guidelines-en, page: 3}
+    notes: "Applies to new beneficiaries (§4.1(c))."
+
+  # ---------------------------------------------------------------- disability
+  disability_percent:
+    type: integer
+    min: 0
+    max: 100
+    unit: percent
+    sensitivity: high
+    ask: {en: "If you have a disability certificate, what percentage does it show?", ta: "உங்களிடம் மாற்றுத்திறனாளி சான்றிதழ் இருந்தால், அதில் குறிப்பிட்டுள்ள சதவீதம் என்ன?"}
+    used_by:
+      - {scheme_id: tn-differently-abled-pension, doc_id: tn-pn-2026-27-revenue-en, page: 27}
+      - {scheme_id: igndps, doc_id: tn-pn-2026-27-revenue-en, page: 29}
+      - {scheme_id: da-maintenance-grant, doc_id: tn-pn-2026-27-wdap-en, page: 59}
+      - {scheme_id: maternity-benefit-mrmbs, doc_id: tn-pn-2026-27-hfw-en, page: 334}
+    notes: ""
+
+  disability_type:
+    type: enum
+    values:
+      - intellectual_disability
+      - locomotor_disability
+      - parkinsons_ms_spinal_cord_injury
+      - autism_spectrum_disorder
+      - muscular_dystrophy
+      - leprosy_cured
+      - other
+    labels:
+      intellectual_disability: {en: "Intellectual disability", ta: "அறிவுசார் குறைபாடு"}
+      locomotor_disability: {en: "Locomotor disability", ta: "இயக்கக் குறைபாடு (கை, கால்)"}
+      parkinsons_ms_spinal_cord_injury: {en: "Parkinson's disease, multiple sclerosis or spinal cord injury", ta: "பார்க்கின்சன் நோய், தண்டுவட மரப்பு நோய் (MS) அல்லது தண்டுவடக் காயம்"}
+      autism_spectrum_disorder: {en: "Autism spectrum disorder", ta: "மதி இறுக்கம் (ஆட்டிசம்)"}
+      muscular_dystrophy: {en: "Muscular dystrophy", ta: "தசைச் சிதைவு நோய்"}
+      leprosy_cured: {en: "Cured of leprosy", ta: "தொழுநோயிலிருந்து குணமடைந்தவர்"}
+      other: {en: "Another disability", ta: "பிற குறைபாடு"}
+    sensitivity: high
+    ask: {en: "What type of disability is on your certificate?", ta: "உங்கள் சான்றிதழில் குறிப்பிடப்பட்டுள்ள குறைபாட்டின் வகை என்ன?"}
+    used_by:
+      - {scheme_id: da-maintenance-grant, doc_id: tn-pn-2026-27-wdap-en, page: 59}
+    notes: "Values follow WDAP Table No. 9 (six categories; locomotor needs 75%+, the rest 40%+). 'other' covers everything else."
+
+  years_registered_unemployed:
+    type: decimal
+    min: 0
+    unit: years
+    sensitivity: low
+    ask: {en: "How long ago did you register with the Employment Exchange and stay without a job since (years)?", ta: "வேலைவாய்ப்பு அலுவலகத்தில் பதிவு செய்து, வேலை கிடைக்காமல் எத்தனை ஆண்டுகள் ஆகின்றன?"}
+    used_by:
+      - {scheme_id: da-unemployment-relief, doc_id: tn-pn-2026-27-wdap-en, page: 61}
+    notes: "0 if not registered. The amount depends on educational qualification (not modelled in v0)."
+
+  # ---------------------------------------------------------------- education
+  studied_class_6_to_12_govt_tamil_medium:
+    type: boolean
+    sensitivity: low
+    ask: {en: "Did you study from Class 6 to Class 12 in Tamil medium at Government or Government-aided schools?", ta: "நீங்கள் 6 முதல் 12ஆம் வகுப்பு வரை அரசு அல்லது அரசு உதவிபெறும் பள்ளிகளில் தமிழ் வழியில் பயின்றீர்களா?"}
+    used_by:
+      - {scheme_id: pudhumai-penn, doc_id: tn-pn-2026-27-swwe-en, page: 22}
+      - {scheme_id: tamil-pudhalvan, doc_id: tn-pn-2026-27-swwe-en, page: 22}
+    notes: "Relaxed for transgender students (swwe p.56): private and non-Tamil-medium schooling also count."
+
+  student_level:
+    type: enum
+    values: [school, school_class_12, higher_education, not_studying]
+    labels:
+      school: {en: "In school (up to Class 11)", ta: "பள்ளியில் (11ஆம் வகுப்பு வரை)"}
+      school_class_12: {en: "In Class 12", ta: "12ஆம் வகுப்பில்"}
+      higher_education: {en: "In college or higher education", ta: "கல்லூரி / உயர்கல்வியில்"}
+      not_studying: {en: "Not studying now", ta: "தற்போது படிக்கவில்லை"}
+    sensitivity: low
+    ask: {en: "Are you studying now? If so, at what level?", ta: "நீங்கள் இப்போது படிக்கிறீர்களா? ஆம் எனில், எந்த நிலையில்?"}
+    used_by:
+      - {scheme_id: pudhumai-penn, doc_id: tn-pn-2026-27-swwe-en, page: 22}
+      - {scheme_id: tamil-pudhalvan, doc_id: tn-pn-2026-27-swwe-en, page: 22}
+      - {scheme_id: bc-mbc-scholarships, doc_id: tn-pn-2026-27-bcmbc-en, page: 14}
+    notes: "Coarse on purpose for v0; the BC/MBC sub-schemes need finer levels in Phase 04."
+
+  current_school_govt_or_aided_non_tamil_medium:
+    type: boolean
+    sensitivity: low
+    ask: {en: "Is your school a Government or Government-aided school where you study in a medium other than Tamil?", ta: "நீங்கள் அரசு அல்லது அரசு உதவிபெறும் பள்ளியில் தமிழ் அல்லாத பிற மொழி வழியில் படிக்கிறீர்களா?"}
+    used_by:
+      - {scheme_id: bc-mbc-scholarships, doc_id: tn-pn-2026-27-bcmbc-en, page: 14}
+    notes: "Class 12 examination-fee sub-scheme (§3.2 B)."
+
+  studies_in_central_institution:
+    type: boolean
+    sensitivity: low
+    ask: {en: "Do you study at a Central Government institution such as an IIT, IIM, IIIT, NIT, NIFT or a Central University?", ta: "நீங்கள் IIT, IIM, IIIT, NIT, NIFT அல்லது மத்தியப் பல்கலைக்கழகம் போன்ற மத்திய அரசு நிறுவனத்தில் படிக்கிறீர்களா?"}
+    used_by:
+      - {scheme_id: bc-mbc-scholarships, doc_id: tn-pn-2026-27-bcmbc-en, page: 14}
+    notes: "§3.2.3; its conditions continue on bcmbc p.15 (Phase 04)."
+
+  # ---------------------------------------------------------------- maternity
+  is_pregnant:
+    type: boolean
+    sensitivity: high
+    ask: {en: "Are you pregnant now?", ta: "நீங்கள் தற்போது கர்ப்பமாக இருக்கிறீர்களா?"}
+    used_by:
+      - {scheme_id: maternity-benefit-mrmbs, doc_id: tn-pn-2026-27-hfw-en, page: 335}
+    notes: "Installments run from the 3rd month of pregnancy to after the 9th month of delivery (Table 6.1)."
+
+  living_children_count:
+    type: integer
+    min: 0
+    max: 20
+    sensitivity: medium
+    ask: {en: "How many children do you have now?", ta: "உங்களுக்கு தற்போது எத்தனை குழந்தைகள் உள்ளனர்?"}
+    used_by:
+      - {scheme_id: maternity-benefit-mrmbs, doc_id: tn-pn-2026-27-hfw-en, page: 335}
+    notes: "Table 6.1 varies the benefit by parity and the child's sex; Phase 04 decides the exact facts."
+
+  maternity_vulnerable_categories:
+    type: enum_set
+    values: [pm_jay_beneficiary, vb_gram_worker, pm_kisan_beneficiary, eshram_card_holder, nfsa_ration_card_holder, asha_worker, anganwadi_worker_or_helper]
+    labels:
+      pm_jay_beneficiary: {en: "PM-JAY beneficiary", ta: "PM-JAY பயனாளி"}
+      vb_gram_worker: {en: "VB-GRAM worker", ta: "VB-GRAM தொழிலாளர்"}
+      pm_kisan_beneficiary: {en: "PM-Kisan beneficiary", ta: "PM-Kisan பயனாளி"}
+      eshram_card_holder: {en: "e-Shram card holder", ta: "e-Shram அட்டைதாரர்"}
+      nfsa_ration_card_holder: {en: "NFSA ration card holder", ta: "தேசிய உணவுப் பாதுகாப்புச் சட்ட (NFSA) குடும்ப அட்டைதாரர்"}
+      asha_worker: {en: "ASHA worker", ta: "ஆஷா பணியாளர்"}
+      anganwadi_worker_or_helper: {en: "Anganwadi worker or helper", ta: "அங்கன்வாடிப் பணியாளர் அல்லது உதவியாளர்"}
+    sensitivity: medium
+    ask: {en: "Which of these apply to you? Choose all that apply.", ta: "இவற்றில் எவை உங்களுக்குப் பொருந்தும்? பொருந்தும் அனைத்தையும் தேர்ந்தெடுக்கவும்."}
+    used_by:
+      - {scheme_id: maternity-benefit-mrmbs, doc_id: tn-pn-2026-27-hfw-en, page: 334}
+      - {scheme_id: maternity-benefit-mrmbs, doc_id: tn-pn-2026-27-hfw-en, page: 335}
+    notes: "SC/ST, BPL and disability come from community, is_bpl_household and disability_percent. The list ends with 'other eligible low-income categories' (undefined), so a 'no' here cannot rule a woman out."
+
+  # ---------------------------------------------------------------- housing
+  housing_status:
+    type: enum
+    values: [houseless, kutcha_or_dilapidated, pucca]
+    labels:
+      houseless: {en: "No house", ta: "வீடு இல்லை"}
+      kutcha_or_dilapidated: {en: "Kutcha or dilapidated house", ta: "குடிசை அல்லது பழுதடைந்த வீடு"}
+      pucca: {en: "Pucca (permanent) house", ta: "உறுதியான (நிரந்தர) வீடு"}
+    sensitivity: low
+    ask: {en: "What kind of house does your household live in?", ta: "உங்கள் குடும்பம் எந்த வகை வீட்டில் வசிக்கிறது?"}
+    used_by:
+      - {scheme_id: pmay-g, doc_id: tn-pn-2026-27-rd-en, page: 209}
+    notes: ""
+
+  lives_in_rural_area:
+    type: boolean
+    sensitivity: low
+    ask: {en: "Do you live in a village (rural area)?", ta: "நீங்கள் கிராமப்புறத்தில் வசிக்கிறீர்களா?"}
+    used_by:
+      - {scheme_id: pmay-g, doc_id: tn-pn-2026-27-rd-en, page: 209}
+    notes: "Implied by 'Gramin' and the Rural Development department, not stated as a condition on p.209."

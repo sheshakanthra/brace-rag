@@ -22,7 +22,7 @@ todo = @echo "TODO: Phase $(1): '$@' is not implemented yet."
 .PHONY: help setup up down dev-api dev-web \
         lint fmt typecheck test check py-lint py-typecheck py-test py-check \
         web-lint web-typecheck web-i18n web-test web-check web-build e2e \
-        corpus-fetch corpus-audit ingest index search rules-validate golden-validate golden-stats \
+        corpus-validate corpus-fetch corpus-audit ingest index search rules-validate         golden-validate golden-stats schemas \
         eval-retrieval eval-full smoke deploy rollback demo
 
 help: ## List targets
@@ -94,12 +94,15 @@ web-build: ## Static export to apps/web/out
 e2e: web-build ## Playwright against the static export (mocked API)
 	$(PNPM) --dir $(WEB) run e2e
 
-# ------------------------------------------------------------------ data pipeline (later phases)
-corpus-fetch: ## Download the corpus
-	$(call todo,01)
+# ------------------------------------------------------------------ data pipeline
+corpus-validate: ## Validate data/manifest.yaml
+	$(UV) run brace corpus validate
 
-corpus-audit: ## Audit the corpus
-	$(call todo,01)
+corpus-fetch: ## Download the corpus politely (skips unchanged files)
+	$(UV) run brace corpus fetch
+
+corpus-audit: ## Audit the corpus -> docs/reports/CORPUS_AUDIT.md
+	$(UV) run brace corpus audit
 
 ingest: ## Extract + chunk
 	$(call todo,02)
@@ -110,14 +113,17 @@ index: ## Build + export the index artifact
 search: ## Search the index: make search Q="..."
 	$(call todo,03)
 
-rules-validate: ## Validate rule files
-	$(call todo,04)
+rules-validate: ## Validate rules/registry.yaml + rules/facts.yaml (rule files: Phase 04)
+	$(UV) run brace rules validate
 
-golden-validate: ## Validate the golden set
-	$(call todo,01)
+golden-validate: ## Validate the golden set (golden.yaml, else the template)
+	$(UV) run brace golden validate
 
-golden-stats: ## Golden set coverage matrix
-	$(call todo,01)
+golden-stats: ## Golden set coverage matrix -> eval/golden/STATS.md
+	$(UV) run brace golden stats
+
+schemas: ## Regenerate JSON Schemas from the Pydantic models
+	$(UV) run brace schemas
 
 eval-retrieval: ## recall@k on the golden set
 	$(call todo,03)

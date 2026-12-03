@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=./schema/golden.schema.json
+# Golden-set TEMPLATE: 3 worked examples, one per common shape. Read eval/golden/README.md first.
+#
+# To start the real golden set: copy this file to eval/golden/golden.yaml, delete these examples (or keep
+# them: `example: true` items are excluded from every metric), and write your own items below.
+# Claude never creates or edits golden.yaml: the questions, quotes and `verified` flags are yours.
+#
+# Check your work with:  uv run brace golden validate   and   uv run brace golden stats
+
+# 1) Tamil, eligibility question with missing facts: the system must ASK, not guess.
+- id: ex001
+  question: "என் அம்மாவுக்கு 65 வயது, அப்பா இல்லை. அவருக்கு முதியோர் உதவித்தொகை கிடைக்குமா?"
+  lang: ta
+  script: tamil
+  category: eligibility_incomplete
+  scheme_ids: [ignoaps, ignwps, tn-destitute-widow-pension]
+  profile: {age_years: 65, marital_status: widowed}
+  expected_behavior: clarify
+  expected_reason: MISSING_FACTS
+  expected_verdicts: {}
+  gold_evidence:
+    - doc_id: tn-pn-2026-27-revenue-en
+      page: 27
+      quote: "Destitute Widow. Age:18 years and above, Fixed assets: Not exceeding Rs.1,00,000"
+    - doc_id: tn-pn-2026-27-revenue-en
+      page: 29
+      quote: "Eligibility: Destitute Widow, belonging to Below poverty line Age: 40 years and above"
+  key_points:
+    - "Asks whether she is destitute and whether the household is BPL"
+    - "Asks about fixed assets"
+  author: "EX"
+  created_on: 2026-12-03
+  verified: false
+  example: true
+  notes: "Cross-lingual: Tamil question, English evidence. Age and widowhood are known; destitution, BPL status and assets are not."
+
+# 2) Tanglish (Latin-script Tamil), documents question answered from a central guideline.
+- id: ex002
+  question: "PM kisan la name add panna enna enna details / documents venum?"
+  lang: mixed
+  script: latin
+  category: documents
+  scheme_ids: [pm-kisan]
+  profile: {}
+  expected_behavior: answer
+  expected_reason: null
+  expected_verdicts: {}
+  gold_evidence:
+    - doc_id: pmkisan-revised-operational-guidelines-en
+      page: 8
+      quote: "Type of Identity –Aadhaar Number and in case Aadhaar not available, Aadhaar enrollment number with any other ID proof like Voter ID etc, Gender, Category, IFSC Code, Bank Account Number."
+  key_points:
+    - "Aadhaar number, or Aadhaar enrolment number plus another ID proof such as Voter ID"
+    - "Bank account number and IFSC code"
+  author: "EX"
+  created_on: 2026-12-03
+  verified: false
+  example: true
+  notes: "The quote keeps the PDF's own spacing ('–Aadhaar'): copy, never retype."
+
+# 3) English, out of scope: not a welfare-scheme question, so the system must abstain politely.
+- id: ex003
+  question: "How do I renew my passport quickly before my trip next month?"
+  lang: en
+  script: latin
+  category: out_of_scope
+  scheme_ids: []
+  profile: {}
+  expected_behavior: abstain
+  expected_reason: OUT_OF_SCOPE
+  expected_verdicts: {}
+  gold_evidence: []
+  key_points: []
+  author: "EX"
+  created_on: 2026-12-03
+  verified: false
+  example: true
+  notes: ""

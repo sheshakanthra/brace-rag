@@ -1,0 +1,376 @@
+# Corpus manifest (docs/05-RAG-PIPELINE.md §2). Official government documents only.
+# sha256, pages and retrieved_on are filled by `uv run brace corpus fetch`; do not edit them by hand.
+# Validate with `uv run brace corpus validate`. JSON Schema: data/schema/manifest.schema.json
+version: 1
+documents:
+- doc_id: tn-pn-2026-27-revenue-en
+  scheme_ids:
+  - ignoaps
+  - ignwps
+  - igndps
+  - nfbs
+  - tn-differently-abled-pension
+  - tn-destitute-widow-pension
+  - cm-uzhavar-pathukappu-oap
+  - tn-deserted-wives-pension
+  - tn-unmarried-women-pension
+  title:
+    en: 'Revenue and Disaster Management Department: Policy Note 2026-2027 (English)'
+    ta: 'வருவாய் மற்றும் பேரிடர் மேலாண்மைத் துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (ஆங்கிலம்)'
+  lang: en
+  doc_type: policy_note
+  source_url: https://cms.tn.gov.in/cms_migrated/document/docfiles/revenue_e_pn_2026_27.pdf
+  landing_url: null
+  publisher: Government of Tamil Nadu, Revenue and Disaster Management Department
+  published_on: null
+  retrieved_on: &id001 2026-12-03
+  sha256: cf7bc90e21818e96945386da8941b2c17e95063ddea7664d098f5004e6cc09aa
+  pages: 232
+  status: active
+  supersedes: []
+  notes: '§2.11 Social Security Schemes: eligibility Tables 2.2-2.4 (PDF pp. 27-30).'
+- doc_id: tn-pn-2026-27-revenue-ta
+  scheme_ids:
+  - ignoaps
+  - ignwps
+  - igndps
+  - nfbs
+  - tn-differently-abled-pension
+  - tn-destitute-widow-pension
+  - cm-uzhavar-pathukappu-oap
+  - tn-deserted-wives-pension
+  - tn-unmarried-women-pension
+  title:
+    en: 'Revenue and Disaster Management Department: Policy Note 2026-2027 (Tamil)'
+    ta: 'வருவாய் மற்றும் பேரிடர் மேலாண்மைத் துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (தமிழ்)'
+  lang: ta
+  doc_type: policy_note
+  source_url: https://cms.tn.gov.in/cms_migrated/document/docfiles/revenue_t_pn_2026_27.pdf
+  landing_url: null
+  publisher: Government of Tamil Nadu, Revenue and Disaster Management Department
+  published_on: null
+  retrieved_on: *id001
+  sha256: 4b13c8c0ce34bde5a858d2077244ada6501441667595dc7ce9bca2f2619b4318
+  pages: 250
+  status: active
+  supersedes: []
+  notes: Tamil text layer uses the TAU-Marutham legacy font (see CORPUS_AUDIT.md).
+- doc_id: tn-pn-2026-27-spi-en
+  scheme_ids:
+  - magalir-urimai-thittam
+  title:
+    en: 'Special Programme Implementation Department: Policy Note 2026-2027 (English)'
+    ta: 'சிறப்புத் திட்டச் செயலாக்கத் துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (ஆங்கிலம்)'
+  lang: en
+  doc_type: policy_note
+  source_url: https://cms.tn.gov.in/cms_migrated/document/docfiles/spi_e_pn_2026_27.pdf
+  landing_url: null
+  publisher: Government of Tamil Nadu, Special Programme Implementation Department
+  published_on: null
+  retrieved_on: *id001
+  sha256: 218094a8b822bb318a01e103e39dc7b16402d69b7661897e83a771a56ba406ef
+  pages: 56
+  status: active
+  supersedes: []
+  notes: 'Part III Magalir Urimai Thittam: eligibility criteria (PDF pp. 51-54).'
+- doc_id: tn-pn-2026-27-spi-ta
+  scheme_ids:
+  - magalir-urimai-thittam
+  title:
+    en: 'Special Programme Implementation Department: Policy Note 2026-2027 (Tamil)'
+    ta: 'சிறப்புத் திட்டச் செயலாக்கத் துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (தமிழ்)'
+  lang: ta
+  doc_type: policy_note
+  source_url: https://cms.tn.gov.in/cms_migrated/document/docfiles/spi_t_pn_2026_27.pdf
+  landing_url: null
+  publisher: Government of Tamil Nadu, Special Programme Implementation Department
+  published_on: null
+  retrieved_on: *id001
+  sha256: 9999ad395020d244ef0b664c707712739ca0d477d63d7a61c1e525f33ac71826
+  pages: 72
+  status: active
+  supersedes: []
+  notes: ''
+- doc_id: tn-pn-2026-27-swwe-en
+  scheme_ids:
+  - pudhumai-penn
+  - tamil-pudhalvan
+  - free-sewing-machine
+  title:
+    en: 'Social Welfare and Women Empowerment Department: Policy Note 2026-2027 (English)'
+    ta: 'சமூக நலன் மற்றும் மகளிர் உரிமைத் துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (ஆங்கிலம்)'
+  lang: en
+  doc_type: policy_note
+  source_url: https://cms.tn.gov.in/cms_migrated/document/docfiles/swwe_e_pn_2026_27.pdf
+  landing_url: null
+  publisher: Government of Tamil Nadu, Social Welfare and Women Empowerment Department
+  published_on: null
+  retrieved_on: *id001
+  sha256: 839867f1ef883c21af3138f9bae70c944c81e72e9aaba0098fa44b53918617b8
+  pages: 163
+  status: active
+  supersedes: []
+  notes: §1.1.5 higher education assistance (PDF p. 22); sewing machines (p. 27); transgender students (p. 56).
+- doc_id: tn-pn-2026-27-swwe-ta
+  scheme_ids:
+  - pudhumai-penn
+  - tamil-pudhalvan
+  - free-sewing-machine
+  title:
+    en: 'Social Welfare and Women Empowerment Department: Policy Note 2026-2027 (Tamil)'
+    ta: 'சமூக நலன் மற்றும் மகளிர் உரிமைத் துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (தமிழ்)'
+  lang: ta
+  doc_type: policy_note
+  source_url: https://cms.tn.gov.in/cms_migrated/document/docfiles/swwe_t_pn_2026_27.pdf
+  landing_url: null
+  publisher: Government of Tamil Nadu, Social Welfare and Women Empowerment Department
+  published_on: null
+  retrieved_on: *id001
+  sha256: 16c36d8fb15eb735f7c59046a2d961f34ee4391a3e9b1130fca8bd5a9453ff4f
+  pages: 200
+  status: active
+  supersedes: []
+  notes: ''
+- doc_id: tn-pn-2026-27-wdap-en
+  scheme_ids:
+  - da-maintenance-grant
+  - da-unemployment-relief
+  title:
+    en: 'Department for the Welfare of Differently Abled Persons: Policy Note 2026-2027 (English)'
+    ta: 'மாற்றுத்திறனாளிகள் நலத்துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (ஆங்கிலம்)'
+  lang: en
+  doc_type: policy_note
+  source_url: https://cms.tn.gov.in/cms_migrated/document/docfiles/wdap_e_pn_2026_27.pdf
+  landing_url: null
+  publisher: Government of Tamil Nadu, Department for the Welfare of Differently Abled Persons
+  published_on: null
+  retrieved_on: *id001
+  sha256: 8ffb77eabdd29dbad1929ba1afc78c1415c18d24e3f7bb9145af9e020d365a03
+  pages: 107
+  status: active
+  supersedes: []
+  notes: §13.1 Maintenance Grant (PDF pp. 58-60); §14 Unemployment Relief Assistance (p. 61).
+- doc_id: tn-pn-2026-27-wdap-ta
+  scheme_ids:
+  - da-maintenance-grant
+  - da-unemployment-relief
+  title:
+    en: 'Department for the Welfare of Differently Abled Persons: Policy Note 2026-2027 (Tamil)'
+    ta: 'மாற்றுத்திறனாளிகள் நலத்துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (தமிழ்)'
+  lang: ta
+  doc_type: policy_note
+  source_url: https://cms.tn.gov.in/cms_migrated/document/docfiles/wdap_t_pn_2026_27.pdf
+  landing_url: null
+  publisher: Government of Tamil Nadu, Department for the Welfare of Differently Abled Persons
+  published_on: null
+  retrieved_on: *id001
+  sha256: 650f2470d6596934a8dac9737c5676dd8363625dd7139bc0908c18895293d101
+  pages: 129
+  status: active
+  supersedes: []
+  notes: ''
+- doc_id: tn-pn-2026-27-hfw-en
+  scheme_ids:
+  - cmchis
+  - maternity-benefit-mrmbs
+  title:
+    en: 'Health and Family Welfare Department: Policy Note 2026-2027 (English)'
+    ta: 'மருத்துவம் மற்றும் மக்கள் நல்வாழ்வுத் துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (ஆங்கிலம்)'
+  lang: en
+  doc_type: policy_note
+  source_url: https://cms.tn.gov.in/cms_migrated/document/docfiles/hfw_e_pn_2026_27.pdf
+  landing_url: null
+  publisher: Government of Tamil Nadu, Health and Family Welfare Department
+  published_on: null
+  retrieved_on: *id001
+  sha256: 492e85fd72c2b0b6bfa370859113b3ec447426cd0d6237b5eed557415e13a6a1
+  pages: 640
+  status: active
+  supersedes: []
+  notes: 640 pages. CMCHIS (PDF p. 21); MRMBS-PMMVY 2.0 (pp. 96, 334).
+- doc_id: tn-pn-2026-27-hfw-ta
+  scheme_ids:
+  - cmchis
+  - maternity-benefit-mrmbs
+  title:
+    en: 'Health and Family Welfare Department: Policy Note 2026-2027 (Tamil)'
+    ta: 'மருத்துவம் மற்றும் மக்கள் நல்வாழ்வுத் துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (தமிழ்)'
+  lang: ta
+  doc_type: policy_note
+  source_url: https://cms.tn.gov.in/cms_migrated/document/docfiles/hfw_t_pn_2026_27.pdf
+  landing_url: null
+  publisher: Government of Tamil Nadu, Health and Family Welfare Department
+  published_on: null
+  retrieved_on: *id001
+  sha256: d8fc7bedef091c5b5389c10a6f9c2e50b4fed466cb93668222f68e8377bbc3f3
+  pages: 699
+  status: active
+  supersedes: []
+  notes: ''
+- doc_id: tn-pn-2026-27-bcmbc-en
+  scheme_ids:
+  - bc-mbc-scholarships
+  title:
+    en: 'Backward Classes, Most Backward Classes and Minorities Welfare Department: Policy Note 2026-2027 (English)'
+    ta: 'பிற்படுத்தப்பட்டோர், மிகப்பிற்படுத்தப்பட்டோர் மற்றும் சிறுபான்மையினர் நலத்துறை: கொள்கை விளக்கக் குறிப்பு
+      2026-2027 (ஆங்கிலம்)'
+  lang: en
+  doc_type: policy_note
+  source_url: https://cms.tn.gov.in/cms_migrated/document/docfiles/bcmbc_e_pn_2026_27.pdf
+  landing_url: null
+  publisher: Government of Tamil Nadu, Backward Classes, Most Backward Classes and Minorities Welfare Department
+  published_on: null
+  retrieved_on: *id001
+  sha256: c55ddf4c002de0a66a085c4a9cbb7743e9ef2c118667c164c28d6ac5adbd097d
+  pages: 70
+  status: active
+  supersedes: []
+  notes: §3 Education / scholarship schemes (PDF p. 14 onwards).
+- doc_id: tn-pn-2026-27-bcmbc-ta
+  scheme_ids:
+  - bc-mbc-scholarships
+  title:
+    en: 'Backward Classes, Most Backward Classes and Minorities Welfare Department: Policy Note 2026-2027 (Tamil)'
+    ta: 'பிற்படுத்தப்பட்டோர், மிகப்பிற்படுத்தப்பட்டோர் மற்றும் சிறுபான்மையினர் நலத்துறை: கொள்கை விளக்கக் குறிப்பு
+      2026-2027 (தமிழ்)'
+  lang: ta
+  doc_type: policy_note
+  source_url: https://cms.tn.gov.in/cms_migrated/document/docfiles/bcmbc_t_pn_2026_27.pdf
+  landing_url: null
+  publisher: Government of Tamil Nadu, Backward Classes, Most Backward Classes and Minorities Welfare Department
+  published_on: null
+  retrieved_on: *id001
+  sha256: 6eed3538201bc6f5aaacac14fdaec21c87a09a5b7c6d20df2732999f6c931f97
+  pages: 83
+  status: active
+  supersedes: []
+  notes: ''
+- doc_id: tn-pn-2026-27-agri-en
+  scheme_ids:
+  - pm-kisan
+  title:
+    en: 'Agriculture - Farmers Welfare Department: Policy Note 2026-2027 (English)'
+    ta: 'வேளாண்மை–உழவர் நலத்துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (ஆங்கிலம்)'
+  lang: en
+  doc_type: policy_note
+  source_url: https://cms.tn.gov.in/cms_migrated/document/docfiles/agri_e_pn_2026_27.pdf
+  landing_url: null
+  publisher: Government of Tamil Nadu, Agriculture - Farmers Welfare Department
+  published_on: null
+  retrieved_on: *id001
+  sha256: ee7d4815f4438278275eb9c3fd325c965566bd1b561d03e07ec2b340b4dc9511
+  pages: 321
+  status: active
+  supersedes: []
+  notes: §1.14 PM-KISAN (PDF p. 78).
+- doc_id: tn-pn-2026-27-agri-ta
+  scheme_ids:
+  - pm-kisan
+  title:
+    en: 'Agriculture - Farmers Welfare Department: Policy Note 2026-2027 (Tamil)'
+    ta: 'வேளாண்மை–உழவர் நலத்துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (தமிழ்)'
+  lang: ta
+  doc_type: policy_note
+  source_url: https://cms.tn.gov.in/cms_migrated/document/docfiles/agri_t_pn_2026_27.pdf
+  landing_url: null
+  publisher: Government of Tamil Nadu, Agriculture - Farmers Welfare Department
+  published_on: null
+  retrieved_on: *id001
+  sha256: fd9c2bb15a62d8643930c0814e8fb891d994ad61ec43d950a6c2ea71b8177457
+  pages: 413
+  status: active
+  supersedes: []
+  notes: ''
+- doc_id: pmkisan-revised-operational-guidelines-en
+  scheme_ids:
+  - pm-kisan
+  title:
+    en: 'PM-KISAN: Revised Operational Guidelines (English)'
+    ta: null
+  lang: en
+  doc_type: guidelines
+  source_url: https://pmkisan.gov.in/Documents/RevisedPM-KISANOperationalGuidelines(English).pdf
+  landing_url: https://pmkisan.gov.in/
+  publisher: Government of India, Ministry of Agriculture and Farmers Welfare
+  published_on: 2020-03-29
+  retrieved_on: 2026-12-03
+  sha256: ae82cac83f61a5fa5049387a7c13e00c6d55cef0e9163deb5497dc86c86d697f
+  pages: 12
+  status: active
+  supersedes: []
+  notes: 'English only. Printed on p1: ''REVISED AS ON 29.03.2020''. Farmer family definition and exclusions: pp.
+    2-3 (§3-4).'
+- doc_id: tn-pn-2026-27-fisheries-en
+  scheme_ids:
+  - fishing-ban-relief
+  - fishermen-savings-relief
+  title:
+    en: 'Fisheries Department: Policy Note 2026-2027 (English)'
+    ta: 'கால்நடை பராமரிப்பு, பால்வளம், மீன்வளம் மற்றும் மீனவர் நலத்துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (ஆங்கிலம்)'
+  lang: en
+  doc_type: policy_note
+  source_url: https://cms.tn.gov.in/cms_migrated/document/docfiles/fisheries_e_pn_2026_27.pdf
+  landing_url: null
+  publisher: Government of Tamil Nadu, Fisheries Department
+  published_on: null
+  retrieved_on: *id001
+  sha256: edd42daf1186f73de7ff7c3eca69ae108eb0b83981aad062b1b92b6d3e906d53
+  pages: 173
+  status: active
+  supersedes: []
+  notes: §6.1.2 Fishing Ban Period Relief (PDF p. 25); §6.1.3 Savings-cum-Relief (p. 27).
+- doc_id: tn-pn-2026-27-fisheries-ta
+  scheme_ids:
+  - fishing-ban-relief
+  - fishermen-savings-relief
+  title:
+    en: 'Fisheries Department: Policy Note 2026-2027 (Tamil)'
+    ta: 'கால்நடை பராமரிப்பு, பால்வளம், மீன்வளம் மற்றும் மீனவர் நலத்துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (தமிழ்)'
+  lang: ta
+  doc_type: policy_note
+  source_url: https://cms.tn.gov.in/cms_migrated/document/docfiles/fisheries_t_pn_2026_27.pdf
+  landing_url: null
+  publisher: Government of Tamil Nadu, Fisheries Department
+  published_on: null
+  retrieved_on: *id001
+  sha256: 187174fd2be76a8e396b32a7b46d246f6dc88dfd40ce7bb5adff40f85bc262d4
+  pages: 196
+  status: active
+  supersedes: []
+  notes: ''
+- doc_id: tn-pn-2026-27-rd-en
+  scheme_ids:
+  - pmay-g
+  title:
+    en: 'Rural Development and Panchayat Raj Department: Policy Note 2026-2027 (English)'
+    ta: 'ஊரக வளர்ச்சி மற்றும் ஊராட்சித் துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (ஆங்கிலம்)'
+  lang: en
+  doc_type: policy_note
+  source_url: https://cms.tn.gov.in/cms_migrated/document/docfiles/rd_e_pn_2026_27.pdf
+  landing_url: null
+  publisher: Government of Tamil Nadu, Rural Development and Panchayat Raj Department
+  published_on: null
+  retrieved_on: *id001
+  sha256: 660e61e8dab2a1795e6c2f0491662348444576f7214a2d7e6c0cc68dacf2292d
+  pages: 240
+  status: active
+  supersedes: []
+  notes: §7.5 PMAY-G (PDF p. 209). Also published at tnrd.tn.gov.in/policynotes/.
+- doc_id: tn-pn-2026-27-rd-ta
+  scheme_ids:
+  - pmay-g
+  title:
+    en: 'Rural Development and Panchayat Raj Department: Policy Note 2026-2027 (Tamil)'
+    ta: 'ஊரக வளர்ச்சி மற்றும் ஊராட்சித் துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (தமிழ்)'
+  lang: ta
+  doc_type: policy_note
+  source_url: https://cms.tn.gov.in/cms_migrated/document/docfiles/rd_t_pn_2026_27.pdf
+  landing_url: null
+  publisher: Government of Tamil Nadu, Rural Development and Panchayat Raj Department
+  published_on: null
+  retrieved_on: *id001
+  sha256: 030a8cd5f1bdcc5252c9bde07b3f5d13ad36c723e7b5c9180d3ed1099dfd7462
+  pages: 334
+  status: active
+  supersedes: []
+  notes: ''

@@ -1,0 +1,250 @@
+{
+  "$defs": {
+    "Aliases": {
+      "additionalProperties": false,
+      "description": "Other ways people name the scheme: old names, short forms, Tanglish spellings.",
+      "properties": {
+        "en": {
+          "items": {
+            "type": "string"
+          },
+          "title": "En",
+          "type": "array"
+        },
+        "ta": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Ta",
+          "type": "array"
+        },
+        "tanglish": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tanglish",
+          "type": "array"
+        }
+      },
+      "title": "Aliases",
+      "type": "object"
+    },
+    "BilingualName": {
+      "additionalProperties": false,
+      "description": "A name in English and Tamil. ``ta`` may be null until read from the Tamil edition.",
+      "properties": {
+        "en": {
+          "minLength": 1,
+          "title": "En",
+          "type": "string"
+        },
+        "ta": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ta"
+        }
+      },
+      "required": [
+        "en"
+      ],
+      "title": "BilingualName",
+      "type": "object"
+    },
+    "PageRef": {
+      "additionalProperties": false,
+      "description": "A page in a manifest document (1-based PDF page index).",
+      "properties": {
+        "doc_id": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Doc Id",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "doc_id",
+        "page"
+      ],
+      "title": "PageRef",
+      "type": "object"
+    },
+    "Scheme": {
+      "additionalProperties": false,
+      "description": "One scheme in the registry.",
+      "properties": {
+        "aliases": {
+          "$ref": "#/$defs/Aliases"
+        },
+        "beneficiary_tags": {
+          "items": {
+            "enum": [
+              "elderly",
+              "women",
+              "widows",
+              "deserted_women",
+              "unmarried_women",
+              "students",
+              "girl_students",
+              "boy_students",
+              "transgender_persons",
+              "farmers",
+              "agricultural_labourers",
+              "persons_with_disabilities",
+              "workers",
+              "fishers",
+              "families",
+              "pregnant_women",
+              "bpl_households",
+              "rural_households",
+              "backward_classes",
+              "refugees"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Beneficiary Tags",
+          "type": "array"
+        },
+        "categories": {
+          "items": {
+            "enum": [
+              "pension",
+              "social_security",
+              "income_support",
+              "education",
+              "scholarship",
+              "health",
+              "maternity",
+              "agriculture",
+              "fisheries",
+              "housing",
+              "disability",
+              "employment",
+              "livelihood"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Categories",
+          "type": "array"
+        },
+        "department": {
+          "$ref": "#/$defs/BilingualName"
+        },
+        "doc_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Doc Ids",
+          "type": "array"
+        },
+        "eligibility_pages": {
+          "description": "Pages that state eligibility (Phase 04 rule drafting input)",
+          "items": {
+            "$ref": "#/$defs/PageRef"
+          },
+          "title": "Eligibility Pages",
+          "type": "array"
+        },
+        "level": {
+          "enum": [
+            "central",
+            "state",
+            "central_state"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "names": {
+          "$ref": "#/$defs/BilingualName"
+        },
+        "needs_review": {
+          "default": true,
+          "description": "Tamil names, aliases and tags await a Tamil-speaking reviewer",
+          "title": "Needs Review",
+          "type": "boolean"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        },
+        "scheme_id": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Scheme Id",
+          "type": "string"
+        },
+        "scheme_status": {
+          "enum": [
+            "active",
+            "suspended",
+            "closed",
+            "unknown"
+          ],
+          "title": "Scheme Status",
+          "type": "string"
+        },
+        "status_evidence": {
+          "description": "Where the documents show the scheme is running",
+          "items": {
+            "$ref": "#/$defs/PageRef"
+          },
+          "title": "Status Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "scheme_id",
+        "names",
+        "level",
+        "department",
+        "categories",
+        "beneficiary_tags",
+        "doc_ids",
+        "scheme_status"
+      ],
+      "title": "Scheme",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Schema of ``rules/registry.yaml``.",
+  "properties": {
+    "schemes": {
+      "items": {
+        "$ref": "#/$defs/Scheme"
+      },
+      "title": "Schemes",
+      "type": "array"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "version",
+    "schemes"
+  ],
+  "title": "SchemeRegistry",
+  "type": "object"
+}

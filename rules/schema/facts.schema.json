@@ -1,0 +1,227 @@
+{
+  "$defs": {
+    "Bilingual": {
+      "additionalProperties": false,
+      "description": "User-facing text in both languages (bilingual parity is mandatory).",
+      "properties": {
+        "en": {
+          "minLength": 1,
+          "title": "En",
+          "type": "string"
+        },
+        "ta": {
+          "minLength": 1,
+          "title": "Ta",
+          "type": "string"
+        }
+      },
+      "required": [
+        "en",
+        "ta"
+      ],
+      "title": "Bilingual",
+      "type": "object"
+    },
+    "Fact": {
+      "additionalProperties": false,
+      "description": "One typed fact the wizard can ask about.",
+      "properties": {
+        "ask": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "derive_from": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Derive From"
+        },
+        "labels": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "$ref": "#/$defs/Bilingual"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Labels"
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max"
+        },
+        "min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min"
+        },
+        "needs_review": {
+          "default": true,
+          "title": "Needs Review",
+          "type": "boolean"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        },
+        "period": {
+          "anyOf": [
+            {
+              "enum": [
+                "annual",
+                "monthly",
+                "point_in_time"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Period"
+        },
+        "sensitivity": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "title": "Sensitivity",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "boolean",
+            "integer",
+            "decimal",
+            "money_inr",
+            "date",
+            "enum",
+            "enum_set"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "used_by": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/FactUse"
+          },
+          "title": "Used By",
+          "type": "array"
+        },
+        "values": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Values"
+        }
+      },
+      "required": [
+        "type",
+        "ask",
+        "sensitivity"
+      ],
+      "title": "Fact",
+      "type": "object"
+    },
+    "FactUse": {
+      "additionalProperties": false,
+      "description": "Where a scheme's eligibility text uses this fact (1-based PDF page).",
+      "properties": {
+        "doc_id": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Doc Id",
+          "type": "string"
+        },
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "scheme_id": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Scheme Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scheme_id",
+        "doc_id",
+        "page"
+      ],
+      "title": "FactUse",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Schema of ``rules/facts.yaml``.",
+  "properties": {
+    "facts": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Fact"
+      },
+      "title": "Facts",
+      "type": "object"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "version",
+    "facts"
+  ],
+  "title": "FactsRegistry",
+  "type": "object"
+}
