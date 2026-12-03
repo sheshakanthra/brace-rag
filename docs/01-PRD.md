@@ -1,4 +1,4 @@
-# 01 · Product Requirements: Nalam (நலம்)
+# 01 · Product Requirements: BRACE (Bilingual Retrieval, Abstention & Code-checked Eligibility)
 
 ## 1. Problem
 People in Tamil Nadu miss welfare benefits they are entitled to. The reasons are practical:
@@ -108,7 +108,7 @@ re-verify before launch.
 
 ## 10. 🛑 Decisions reserved for the human
 - **D1** Final scheme list (Phase 01).
-- **D2** Product name (default "Nalam / நலம்").
+- **D2** Product name: **decided, "BRACE"** (Bilingual Retrieval, Abstention & Code-checked Eligibility), see ADR-015.
 - **D3** Whether PDFs are committed to git (Phase 01).
 - **D4** License (MIT or Apache-2.0) (Phase 09).
 - **D5** Domain: free DuckDNS subdomain or your own (Phase 09).

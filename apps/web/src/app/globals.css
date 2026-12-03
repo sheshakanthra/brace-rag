@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+/* Placeholder styling only. Real tokens come from the UI UX Pro Max design system in Phase 07. */
+@theme {
+  --font-sans: var(--font-noto-sans), var(--font-noto-tamil), system-ui, sans-serif;
+}
+
+html {
+  font-size: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+
+/* Tamil readability floor (docs/07-UI-UX.md §3): >= 17px, line-height >= 1.6, no letter-spacing. */
+:lang(ta) {
+  font-size: max(1em, 17px);
+  line-height: 1.7;
+  letter-spacing: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

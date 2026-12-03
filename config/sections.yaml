@@ -1,0 +1,21 @@
+# Bilingual section-classifier lexicon (STUB; the classifier is built in Phase 02).
+# Cues transcribed from docs/05-RAG-PIPELINE.md §5. Matched against the heading plus the first 200
+# characters of a block. Accuracy is checked on a 50-chunk labeled sample in Phase 02.
+version: 1
+default_section: general
+sections:
+  eligibility:
+    en: [eligibility, eligible, who can apply, criteria]
+    ta: [தகுதி, தகுதிகள், தகுதி வரம்பு, யார் விண்ணப்பிக்கலாம்]
+  benefits:
+    en: [benefit, assistance, amount, financial aid]
+    ta: [பயன்கள், நன்மைகள், உதவித்தொகை, நிதியுதவி]
+  documents:
+    en: [documents required, enclosures]
+    ta: [தேவையான ஆவணங்கள், ஆவணங்கள், இணைப்புகள்]
+  process:
+    en: [how to apply, procedure, application]
+    ta: [விண்ணப்பிக்கும் முறை, விண்ணப்பம், நடைமுறை]
+  contact:
+    en: [contact, helpline, office]
+    ta: [தொடர்புக்கு, உதவி எண், அலுவலகம்]

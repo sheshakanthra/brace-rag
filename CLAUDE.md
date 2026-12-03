@@ -1,6 +1,7 @@
-# CLAUDE.md — Nalam (நலம்) · Tamil + English welfare scheme finder
+# CLAUDE.md — BRACE · Tamil + English welfare scheme finder
 
-> Codename `nalam`. Rename with one find-and-replace if you pick another name.
+> Codename `brace`. BRACE = **B**ilingual **R**etrieval, **A**bstention & **C**ode-checked **E**ligibility.
+> Renamed from "Nalam" in ADR-015; the repo folder may still be called `nalam-plan`.
 
 ## Mission
 Help people in Tamil Nadu find the welfare schemes they qualify for, in Tamil or English, using only official
@@ -60,7 +61,7 @@ git push -u origin main --follow-tags
   approved.
 - Separately list every change under `rules/` and `eval/golden/`, so the human can review those diffs.
 - If `git remote -v` shows no `origin`, put a commented hint before the push:
-  `# git remote add origin https://github.com/<you>/nalam.git`.
+  `# git remote add origin https://github.com/<you>/brace.git`.
 
 ## Commands (Makefile; run inside WSL)
 ```
@@ -76,12 +77,12 @@ make deploy HOST=...  rollback  demo   # Phase 09 (deploy uses rsync + ssh, neve
 
 ## Repo map
 ```
-apps/api          FastAPI service (nalam_api)
+apps/api          FastAPI service (brace_api)
 apps/web          Next.js static export, next-intl ta/en
-packages/engine   eligibility engine: pure, deterministic, 3-valued (nalam_engine)
-packages/rag      corpus, ingest, index, retrieve, llm, answer pipeline (nalam_rag)
-packages/evals    golden set tooling and metrics (nalam_evals)
-packages/cli      `nalam` CLI, Typer (nalam_cli)
+packages/engine   eligibility engine: pure, deterministic, 3-valued (brace_engine)
+packages/rag      corpus, ingest, index, retrieve, llm, answer pipeline (brace_rag)
+packages/evals    golden set tooling and metrics (brace_evals)
+packages/cli      `brace` CLI, Typer (brace_cli)
 rules/            registry.yaml, facts.yaml, schemes/*.yaml (human-verified rules), tests/*.yaml
 data/             manifest.yaml (committed); raw/ processed/ (gitignored); index/ (artifact)
 eval/             golden/ (human-written), reports/, baselines/, judge_audit/
@@ -112,13 +113,13 @@ docs/             plan, phases, reports, DECISIONS.md
 - **TypeScript strict.** ESLint, Prettier, Vitest, Playwright. TanStack Query for server state. No `any`.
 - Every module ships with tests. Public functions get docstrings. Keep functions small.
 - API errors use RFC 9457 `application/problem+json`. Version routes under `/v1`.
-- Prompts live in versioned files under `packages/rag/src/nalam_rag/prompts/`. After changing a prompt,
+- Prompts live in versioned files under `packages/rag/src/brace_rag/prompts/`. After changing a prompt,
   re-run `make eval-retrieval`, plus `make eval-full` when generation changes.
 - Pin dependency versions via lockfiles (`uv.lock`, `pnpm-lock.yaml`). Prefer the latest stable release at
   build time.
 
 ## Environment
-- Windows host → develop **inside WSL2 Ubuntu**, with the repo in the WSL filesystem (`~/code/nalam`), not
+- Windows host → develop **inside WSL2 Ubuntu**, with the repo in the WSL filesystem (`~/code/brace`), not
   `/mnt/c`.
 - Docker Desktop uses the WSL2 backend. Ollama runs on the Windows host: containers reach it at
   `http://host.docker.internal:11434`. From WSL, use `localhost:11434` with mirrored networking or the

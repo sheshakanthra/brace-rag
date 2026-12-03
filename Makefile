@@ -1,0 +1,139 @@
+# BRACE task runner. Recipes run in bash: Linux / CI natively, Windows via Git Bash (see ADR-013).
+# Policy: no git commands in any target or script (CLAUDE.md non-negotiable 5).
+# Targets for later phases print "TODO: Phase NN" and exit 0.
+
+SHELL := bash
+.SHELLFLAGS := -eu -o pipefail -c
+.DEFAULT_GOAL := help
+MAKEFLAGS += --no-print-directory
+
+UV       ?= uv
+PNPM     ?= pnpm
+WEB      := apps/web
+API_HOST ?= 127.0.0.1
+API_PORT ?= 8000
+PROFILE  ?=
+Q        ?=
+URL      ?=
+HOST     ?=
+
+todo = @echo "TODO: Phase $(1): '$@' is not implemented yet."
+
+.PHONY: help setup up down dev-api dev-web \
+        lint fmt typecheck test check py-lint py-typecheck py-test py-check \
+        web-lint web-typecheck web-i18n web-test web-check web-build e2e \
+        corpus-fetch corpus-audit ingest index search rules-validate golden-validate golden-stats \
+        eval-retrieval eval-full smoke deploy rollback demo
+
+help: ## List targets
+	@grep -hE '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
+
+# ------------------------------------------------------------------ setup and services
+setup: ## uv sync + pnpm install (+ model pre-download from Phase 02)
+	$(UV) sync --all-packages
+	$(PNPM) --dir $(WEB) install
+	@echo "Model pre-download (bge-m3, reranker) is added in Phase 02/03."
+
+up: ## docker compose up: qdrant (PROFILE=full adds the api)
+	docker compose $(if $(PROFILE),--profile $(PROFILE)) up -d
+
+down: ## docker compose down (all profiles)
+	docker compose --profile full down
+
+dev-api: ## FastAPI with reload on $(API_HOST):$(API_PORT)
+	$(UV) run uvicorn --factory brace_api.main:create_app --reload --no-access-log \
+		--host $(API_HOST) --port $(API_PORT)
+
+dev-web: ## Next.js dev server on :3000
+	$(PNPM) --dir $(WEB) dev
+
+# ------------------------------------------------------------------ quality gates
+py-lint:
+	$(UV) run ruff check .
+	$(UV) run ruff format --check .
+
+py-typecheck:
+	$(UV) run pyright
+
+py-test:
+	$(UV) run pytest --cov --cov-report=term
+
+web-lint:
+	$(PNPM) --dir $(WEB) run lint
+	$(PNPM) --dir $(WEB) run format:check
+
+web-typecheck:
+	$(PNPM) --dir $(WEB) run typecheck
+
+web-i18n:
+	$(PNPM) --dir $(WEB) run i18n:check
+
+web-test:
+	$(PNPM) --dir $(WEB) run test
+
+lint: py-lint web-lint ## ruff + eslint + prettier
+
+fmt: ## Auto-format Python and web code
+	$(UV) run ruff check --fix .
+	$(UV) run ruff format .
+	$(PNPM) --dir $(WEB) run format
+
+typecheck: py-typecheck web-typecheck ## pyright + tsc
+
+test: py-test web-test ## pytest (not slow) + vitest
+
+py-check: py-lint py-typecheck py-test ## Python half of check (CI job: python)
+
+web-check: web-lint web-typecheck web-i18n web-test ## Web half of check (CI job: web)
+
+check: py-check web-check ## lint + typecheck + i18n + tests (py + web)
+
+web-build: ## Static export to apps/web/out
+	$(PNPM) --dir $(WEB) run build
+
+e2e: web-build ## Playwright against the static export (mocked API)
+	$(PNPM) --dir $(WEB) run e2e
+
+# ------------------------------------------------------------------ data pipeline (later phases)
+corpus-fetch: ## Download the corpus
+	$(call todo,01)
+
+corpus-audit: ## Audit the corpus
+	$(call todo,01)
+
+ingest: ## Extract + chunk
+	$(call todo,02)
+
+index: ## Build + export the index artifact
+	$(call todo,03)
+
+search: ## Search the index: make search Q="..."
+	$(call todo,03)
+
+rules-validate: ## Validate rule files
+	$(call todo,04)
+
+golden-validate: ## Validate the golden set
+	$(call todo,01)
+
+golden-stats: ## Golden set coverage matrix
+	$(call todo,01)
+
+eval-retrieval: ## recall@k on the golden set
+	$(call todo,03)
+
+eval-full: ## Full eval
+	$(call todo,06)
+
+# ------------------------------------------------------------------ ship (Phase 09; rsync + ssh, never git)
+smoke: ## Smoke test a deployment: make smoke URL=...
+	$(call todo,09)
+
+deploy: ## Deploy: make deploy HOST=...
+	$(call todo,09)
+
+rollback: ## Roll back the last deploy
+	$(call todo,09)
+
+demo: ## Laptop demo via Cloudflare quick tunnel
+	$(call todo,09)

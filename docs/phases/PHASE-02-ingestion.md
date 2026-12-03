@@ -32,12 +32,12 @@ section-aware, deterministic chunks.
   - Never split list items or table rows; large tables are split by rows with the header repeated.
   - `embed_text` = contextual header + text. `chunk_id = sha1(doc_id|page_start|normalized_text)[:16]`.
 - [ ] **02.7 Outputs:** `data/processed/<doc_id>.pages.jsonl` and `data/processed/chunks.jsonl`. Wire up
-  `uv run nalam ingest run [--doc <id>]` and `make ingest`.
+  `uv run brace ingest run [--doc <id>]` and `make ingest`.
 - [ ] **02.8 Reports:**
   - `docs/reports/INGESTION_SUMMARY.md`: per doc, the method mix, quality, low-confidence OCR pages and
     chunk counts.
   - `docs/reports/INGESTION_SAMPLES.md`: 5 random chunks per doc, shown in full, for a human to eyeball.
-- [ ] **02.9 Golden quote checks:** `nalam golden validate` now fuzzy-matches each human-written quote
+- [ ] **02.9 Golden quote checks:** `brace golden validate` now fuzzy-matches each human-written quote
   against page text (≥ 90). List mismatches for the human. **Do not edit `golden.yaml`.**
 - [ ] **02.10 Tests:**
   - Detector and repair unit tests with crafted strings: reorder cases, a valid-text no-op, NFC
@@ -59,7 +59,7 @@ or list the bad doc_ids. Fix any quote mismatches in your golden items. Keep wri
 | 3 | OCR quality listed | pages with mean confidence < 70 listed in the summary |
 | 4 | Section classifier | accuracy ≥ 0.85 on the 50-chunk sample |
 | 5 | Determinism | re-run → identical `chunk_id` set (diff count = 0) |
-| 6 | Golden quotes | `uv run nalam golden validate` → mismatches listed (0 errors from tooling) |
+| 6 | Golden quotes | `uv run brace golden validate` → mismatches listed (0 errors from tooling) |
 | 7 | Green | `make check` |
 | 8 | Human sign-off | "samples OK" recorded in the report (or "awaiting human" + doc list) |
 

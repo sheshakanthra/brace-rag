@@ -1,0 +1,24 @@
+# Versioned tunables for retrieval, abstention and generation.
+# Defaults from docs/05-RAG-PIPELINE.md §14. Calibrated values (dev split only) replace them in Phase 06.
+# Bump `version` whenever any value changes; /v1/meta and every eval report record it.
+version: 1
+retrieval:
+  prefetch_dense: 40
+  prefetch_sparse: 40
+  fused_k: 30
+  final_k: 6
+  max_chunks_per_doc: 3
+  section_boost: 0.05
+  scheme_filter_min_confidence: 0.9
+abstention:
+  tau_retrieval: 0.30
+  out_of_scope_min_confidence: 0.7
+generation:
+  temperature: 0.1
+  max_regenerations: 1
+  max_answer_chars:
+    ta: 1200
+    en: 900
+limits:
+  question_max_chars: 1000
+  max_next_questions: 3

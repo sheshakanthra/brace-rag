@@ -1,0 +1,10 @@
+[project]
+name = "brace-engine"
+version = "0.0.0"
+description = "BRACE eligibility engine: pure, deterministic, three-valued (Kleene) rule evaluation."
+requires-python = ">=3.12,<3.13"
+dependencies = ["pydantic>=2.11"]
+
+[build-system]
+requires = ["uv_build>=0.11.0,<0.12"]
+build-backend = "uv_build"

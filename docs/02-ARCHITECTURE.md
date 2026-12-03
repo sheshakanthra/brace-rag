@@ -5,7 +5,7 @@
 flowchart LR
     U["Citizen or helper<br/>Tamil / English / Tanglish"] -->|HTTPS| C["Caddy<br/>TLS, static files, /api proxy"]
     C -->|static| W["Next.js static export<br/>/ta and /en"]
-    C -->|/api/*| A["FastAPI · nalam_api"]
+    C -->|/api/*| A["FastAPI · brace_api"]
     A --> E["Eligibility engine<br/>pure, 3-valued"]
     A --> R["Retriever<br/>bge-m3 dense+sparse, RRF, rerank"]
     R --> Q[("Qdrant OSS")]
@@ -110,20 +110,20 @@ verdict.
 
 ## 5. Repository layout
 ```
-nalam/
+brace/
 ├── CLAUDE.md  KICKOFF.md  Makefile  docker-compose.yml  .env.example  .gitignore  .gitattributes  .editorconfig
 ├── pyproject.toml  uv.lock                  # uv workspace root
 ├── .claude/ settings.json  hooks/  rules/   # guardrails (+ skills/ if installed project-locally)
 ├── .github/workflows/ ci.yml  eval-nightly.yml
 ├── apps/
-│   ├── api/  pyproject.toml  Dockerfile  src/nalam_api/{main.py,settings.py,deps.py,routes/,schemas.py,sse.py,errors.py,ratelimit.py}  tests/
+│   ├── api/  pyproject.toml  Dockerfile  src/brace_api/{main.py,settings.py,deps.py,routes/,schemas.py,sse.py,errors.py,ratelimit.py}  tests/
 │   └── web/  package.json  next.config.ts  messages/{ta,en}.json  content/{schemes.json,eval-latest.json}
 │             src/app/[locale]/{page,check,ask,schemes,about}/  src/components/  src/lib/{api,i18n,storage}/  e2e/
 ├── packages/
-│   ├── engine/ src/nalam_engine/{facts.py,dsl.py,evaluator.py,planner.py,render.py,loader.py,errors.py}  tests/
-│   ├── rag/    src/nalam_rag/{corpus/,ingest/,index/,retrieve/,llm/,answer/,prompts/}  tests/
-│   ├── evals/  src/nalam_evals/{golden.py,match.py,retrieval.py,faithfulness.py,abstention.py,calibrate.py,report.py}  tests/
-│   └── cli/    src/nalam_cli/main.py        # `nalam` Typer app wiring all commands
+│   ├── engine/ src/brace_engine/{facts.py,dsl.py,evaluator.py,planner.py,render.py,loader.py,errors.py}  tests/
+│   ├── rag/    src/brace_rag/{corpus/,ingest/,index/,retrieve/,llm/,answer/,prompts/}  tests/
+│   ├── evals/  src/brace_evals/{golden.py,match.py,retrieval.py,faithfulness.py,abstention.py,calibrate.py,report.py}  tests/
+│   └── cli/    src/brace_cli/main.py        # `brace` Typer app wiring all commands
 ├── rules/  registry.yaml (scheme names, aliases, docs)  facts.yaml  schemes/<scheme_id>.yaml (logic)  tests/<scheme_id>.yaml  schema/*.json
 ├── data/   manifest.yaml  raw/ (gitignored)  processed/ (gitignored)  index/ (artifact)
 ├── eval/   golden/{golden.yaml,golden.template.yaml,README.md,split_config.yaml,schema/,suggestions/}

@@ -20,13 +20,13 @@ registry, a facts registry v0, and the tooling the human uses to start writing t
 - [ ] **01.3 Manifest:**
   - Pydantic model + JSON Schema for `data/manifest.yaml` (`05` §2).
   - Fill it for the selected schemes: 1–4 docs each, preferring TA + EN pairs and department Policy Notes.
-  - Add `uv run nalam corpus validate`.
-- [ ] **01.4 Fetcher (`uv run nalam corpus fetch`):**
+  - Add `uv run brace corpus validate`.
+- [ ] **01.4 Fetcher (`uv run brace corpus fetch`):**
   - Identify the User-Agent, wait ≥ 2 s between requests, retry with backoff, check the content type,
     fill in sha256 and page count, and skip unchanged files.
   - Anything that fails (login, CAPTCHA, JS-only page) goes into `data/raw/MANUAL_DOWNLOADS.md` with exact
     instructions. **Never bypass protections.**
-- [ ] **01.5 Audit (`uv run nalam corpus audit`):** write `docs/reports/CORPUS_AUDIT.md` with, per doc:
+- [ ] **01.5 Audit (`uv run brace corpus audit`):** write `docs/reports/CORPUS_AUDIT.md` with, per doc:
   pages, text-layer coverage, `tamil_ratio`, legacy font names, image-only pages, tables found, and
   whether `published_on` is known. Finish with a "risks for Phase 02" summary.
 - [ ] **01.6 Registries:**
@@ -34,16 +34,16 @@ registry, a facts registry v0, and the tooling the human uses to start writing t
     department, categories, beneficiary tags, `doc_ids`, `scheme_status`).
   - `rules/facts.yaml` v0 (`04` §2): only the facts the selected schemes' eligibility sections actually
     use. TA/EN questions drafted, `needs_review: true`.
-  - Pydantic models + validation (`uv run nalam rules validate` covers both files for now).
+  - Pydantic models + validation (`uv run brace rules validate` covers both files for now).
 - [ ] **01.7 Golden tooling:**
   - `eval/golden/README.md`: the full authoring guide from `06` §2–3, with examples and a "how to copy a
     quote + page" walkthrough.
   - `eval/golden/golden.template.yaml`: 3 items with `example: true` and `verified: false` (Tamil
     eligibility_incomplete, Tanglish documents question, English out_of_scope).
   - JSON Schema in `eval/golden/schema/`.
-  - `uv run nalam golden validate`: schema, unique ids, known scheme/doc ids, profile keys. Quote checks
+  - `uv run brace golden validate`: schema, unique ids, known scheme/doc ids, profile keys. Quote checks
     warn until Phase 02 text exists.
-  - `uv run nalam golden stats`: coverage matrix of scheme × language × category vs targets, written to
+  - `uv run brace golden stats`: coverage matrix of scheme × language × category vs targets, written to
     `eval/golden/STATS.md`.
 
   **You never create or edit `eval/golden/golden.yaml`** (a hook blocks it). The human creates it from
@@ -61,11 +61,11 @@ registry, a facts registry v0, and the tooling the human uses to start writing t
 ## Definition of Done
 | # | Check | Command |
 |---|---|---|
-| 1 | Manifest valid | `uv run nalam corpus validate` |
-| 2 | Docs present | `uv run nalam corpus fetch` → every selected doc present or listed in MANUAL_DOWNLOADS |
-| 3 | Audit written | `uv run nalam corpus audit` → `docs/reports/CORPUS_AUDIT.md` |
-| 4 | Registries valid | `uv run nalam rules validate` |
-| 5 | Golden tooling works | `uv run nalam golden validate` (template → 0 errors) and `uv run nalam golden stats` |
+| 1 | Manifest valid | `uv run brace corpus validate` |
+| 2 | Docs present | `uv run brace corpus fetch` → every selected doc present or listed in MANUAL_DOWNLOADS |
+| 3 | Audit written | `uv run brace corpus audit` → `docs/reports/CORPUS_AUDIT.md` |
+| 4 | Registries valid | `uv run brace rules validate` |
+| 5 | Golden tooling works | `uv run brace golden validate` (template → 0 errors) and `uv run brace golden stats` |
 | 6 | Green | `make check` |
 
 ## Report and git

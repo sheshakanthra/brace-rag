@@ -1,0 +1,64 @@
+# CI: python + web quality gates. No deploy steps (the human deploys; docs/10-DEPLOYMENT.md §10).
+# Jobs call the same Makefile targets as local `make check`, so CI and dev cannot drift apart.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install (locked)
+        run: uv sync --all-packages --frozen
+      - name: Lint, types, tests (make py-check)
+        run: make py-check
+
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6 # reads packageManager from apps/web/package.json
+        with:
+          package_json_file: apps/web/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - name: Install (locked)
+        run: pnpm --dir apps/web install --frozen-lockfile
+      - name: Lint, format, types, i18n, unit tests (make web-check)
+        run: make web-check
+      - name: Static build
+        run: make web-build
+      - name: Playwright browsers
+        run: pnpm --dir apps/web exec playwright install --with-deps chromium
+      - name: Smoke tests against out/
+        run: pnpm --dir apps/web run e2e
+      - name: Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7

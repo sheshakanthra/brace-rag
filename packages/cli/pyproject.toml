@@ -1,0 +1,20 @@
+[project]
+name = "brace-cli"
+version = "0.0.0"
+description = "The `brace` command line: corpus, ingest, index, search, rules, golden, eval, export."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "typer>=0.16",
+  "rich>=14.0",
+  "brace-engine",
+  "brace-rag[ingest]",
+  "brace-evals",
+  "brace-api",
+]
+
+[project.scripts]
+brace = "brace_cli.main:run"
+
+[build-system]
+requires = ["uv_build>=0.11.0,<0.12"]
+build-backend = "uv_build"

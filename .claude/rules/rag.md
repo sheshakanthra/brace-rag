@@ -18,7 +18,7 @@ Spec: `docs/05-RAG-PIPELINE.md`.
   added only to the text that gets embedded.
 - **Prompts are files.** They live in `prompts/*.md`, are versioned (`prompt_version` in front-matter), and
   every LLM call logs its prompt name and version. Changing a prompt means re-running eval.
-- **LLM calls go only through `nalam_rag.llm`:** provider chain, cache, PII scrub, JSON validation, retries.
+- **LLM calls go only through `brace_rag.llm`:** provider chain, cache, PII scrub, JSON validation, retries.
   No direct SDK calls elsewhere.
 - **No unguarded output.** Every generated answer passes the citation, numeric-grounding, verdict-lock and
   language guards. If a guard fails twice, the user gets the "sources only" fallback. Never return raw

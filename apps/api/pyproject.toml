@@ -1,0 +1,20 @@
+[project]
+name = "brace-api"
+version = "0.0.0"
+description = "BRACE FastAPI service (/healthz, /readyz, /v1/*)."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi>=0.118",
+  "uvicorn[standard]>=0.35",
+  "pydantic>=2.11",
+  "pydantic-settings>=2.10",
+  "structlog>=25.4",
+  "httpx>=0.28",
+  "pyyaml>=6.0.2",
+  "brace-engine",
+  "brace-rag",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.0,<0.12"]
+build-backend = "uv_build"

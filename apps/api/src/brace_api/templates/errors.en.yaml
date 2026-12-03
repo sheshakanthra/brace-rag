@@ -1,0 +1,10 @@
+# Problem titles by slug (English). Keys must match errors.ta.yaml exactly (tested).
+bad-request: "Bad request"
+not-found: "Not found"
+method-not-allowed: "Method not allowed"
+payload-too-large: "Request is too large"
+validation-error: "Please check the details you entered"
+rate-limited: "Too many requests"
+internal-error: "Something went wrong"
+service-unavailable: "Service is not available right now"
+not-ready: "Service is starting up"

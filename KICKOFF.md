@@ -24,14 +24,14 @@ there.
    the keys. Claude never reads `.env`.
 6. Unzip this plan pack into a new folder **in the WSL filesystem**:
    ```bash
-   mkdir -p ~/code/nalam && cd ~/code/nalam
+   mkdir -p ~/code/brace && cd ~/code/brace
    unzip /mnt/c/Users/<your-windows-user>/Downloads/nalam-plan.zip -d .   # CLAUDE.md must land at the repo root
    ```
    Optional but recommended (your call, you own git): `git init -b main`, then commit the plan pack.
 
 ## 1 · Install the UI UX Pro Max skill
 Pick one:
-- **A (plugin, recommended):** start `claude` in `~/code/nalam` and type these two commands yourself:
+- **A (plugin, recommended):** start `claude` in `~/code/brace` and type these two commands yourself:
   ```
   /plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill
   /plugin install ui-ux-pro-max@ui-ux-pro-max-skill
@@ -42,7 +42,7 @@ Pick one:
 
 ## 2 · Paste this as your FIRST message to Claude Code
 ```
-You are the lead engineer on Nalam (நலம்), a bilingual Tamil + English welfare-scheme finder:
+You are the lead engineer on BRACE (Bilingual Retrieval, Abstention & Code-checked Eligibility), a bilingual Tamil + English welfare-scheme finder:
 RAG over official scheme PDFs, eligibility decided by deterministic code, abstains when unsure,
 measured by recall@k, faithfulness and abstention accuracy on a hand-written golden set.
 
@@ -74,7 +74,7 @@ STEP 2: Execute docs/phases/PHASE-00-bootstrap.md exactly.
 ## 4 · Your parallel to-do (the critical path is human work)
 - **From Phase 01:** hand-write golden questions. Aim for ≥ 40 by the end of Phase 03 and ≥ 100 (target 120)
   by Phase 06. Guide: `eval/golden/README.md`.
-- **In Phase 04:** verify every scheme rule with `uv run nalam rules review <scheme_id>`, about 10–15 min per
+- **In Phase 04:** verify every scheme rule with `uv run brace rules review <scheme_id>`, about 10–15 min per
   scheme.
 - **In Phase 06:** label 30 judge decisions so the faithfulness judge's reliability can be measured.
 

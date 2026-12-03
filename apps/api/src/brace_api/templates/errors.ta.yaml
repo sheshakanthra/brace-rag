@@ -1,0 +1,11 @@
+# Problem titles by slug (Tamil). Keys must match errors.en.yaml exactly (tested).
+# Draft wording by Claude: a native speaker should review in Phase 07 (copy pass).
+bad-request: "கோரிக்கை சரியாக இல்லை"
+not-found: "கிடைக்கவில்லை"
+method-not-allowed: "இந்தச் செயல் அனுமதிக்கப்படவில்லை"
+payload-too-large: "அனுப்பிய தகவல் மிகவும் பெரியது"
+validation-error: "நீங்கள் உள்ளிட்ட விவரங்களைச் சரிபார்க்கவும்"
+rate-limited: "சிறிது நேரம் கழித்து மீண்டும் முயலவும்"
+internal-error: "ஏதோ தவறு நடந்துவிட்டது"
+service-unavailable: "சேவை இப்போது கிடைக்கவில்லை"
+not-ready: "சேவை தொடங்கிக்கொண்டிருக்கிறது"

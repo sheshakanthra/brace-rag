@@ -1,0 +1,20 @@
+{
+  "Meta": {
+    "appName": "BRACE",
+    "title": "BRACE: welfare scheme finder",
+    "description": "Find Tamil Nadu welfare schemes you may qualify for, in Tamil or English."
+  },
+  "Chooser": {
+    "heading": "Choose your language",
+    "tagline": "Find welfare schemes you may qualify for, in Tamil or English."
+  },
+  "Home": {
+    "tagline": "Find welfare schemes you may qualify for, in Tamil or English.",
+    "status": "This site is being built."
+  },
+  "Common": {
+    "languageName": "English",
+    "switchLocale": "தமிழில் பார்க்க",
+    "disclaimer": "Unofficial, information only. The final decision is made by the government department."
+  }
+}

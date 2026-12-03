@@ -1,7 +1,7 @@
 // Run: node --test .claude/hooks/guards.test.mjs   (Phase 00 runs this to prove the guardrails work)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { analyze } from "./guard-git.mjs";
@@ -50,7 +50,7 @@ for (const cmd of BLOCK) test(`blocks: ${cmd}`, () => assert.ok(analyze(cmd), cm
 for (const cmd of ALLOW) test(`allows: ${cmd}`, () => assert.equal(analyze(cmd), null, cmd));
 
 test("integrity guard", () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "nalam-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "brace-"));
   mkdirSync(path.join(dir, "rules/schemes"), { recursive: true });
   const verified = path.join(dir, "rules/schemes/x.yaml");
   writeFileSync(verified, "scheme_id: x\nstatus: verified\nverified_by: Human\n");
@@ -67,4 +67,20 @@ test("integrity guard", () => {
   assert.equal(d("Write", { file_path: path.join(dir, "rules/schemes/new.yaml"), content: "status: draft\nverified_by: null\n" }), null);
   assert.equal(d("Write", { file_path: path.join(dir, "eval/golden/golden.template.yaml"), content: "items: []" }), null);
   assert.equal(d("Write", { file_path: path.join(dir, "apps/api/main.py"), content: "status: verified" }), null);
+});
+
+test("settings deny the human-only CLI commands (BRACE rename, ADR-015)", () => {
+  const settingsPath = new URL("../settings.json", import.meta.url);
+  const { permissions } = JSON.parse(readFileSync(settingsPath, "utf8"));
+  for (const rule of [
+    "Bash(uv run brace rules review *)",
+    "Bash(brace rules review *)",
+    "Bash(uv run brace golden accept *)",
+    "Bash(brace golden accept *)",
+  ]) {
+    assert.ok(permissions.deny.includes(rule), `missing deny rule: ${rule}`);
+  }
+  const stale = [...permissions.allow, ...permissions.deny].filter((r) => /nalam/i.test(r));
+  assert.deepEqual(stale, [], "pre-rename `nalam` rules left in settings.json");
+  assert.ok(!permissions.allow.some((r) => /rules review|golden accept/.test(r)), "human-only command allowed");
 });

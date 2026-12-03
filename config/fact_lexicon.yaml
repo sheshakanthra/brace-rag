@@ -1,0 +1,14 @@
+# Bilingual fact lexicon (STUB; filled in Phase 05 once rules/facts.yaml exists in Phase 04).
+# Used by the deterministic fact-grounding rule (docs/05-RAG-PIPELINE.md §7): an enum or boolean fact
+# proposed by query understanding is auto-accepted only if the user's own words match an entry here.
+# Everything else becomes a chip the user must tap to confirm.
+#
+# Shape (example from the plan doc, kept commented until `marital_status` is defined in facts.yaml):
+#   facts:
+#     marital_status:
+#       widowed:
+#         en: [widow, widowed]
+#         ta: [விதவை, கைம்பெண்]
+#         tanglish: [kaimpen]
+version: 1
+facts: {}

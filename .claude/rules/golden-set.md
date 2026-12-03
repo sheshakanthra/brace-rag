@@ -14,7 +14,7 @@ requirement and the reason the metrics mean anything.
   let the human apply it.
 - **You may build tooling:** the validator, the stats/coverage matrix, split generation, evidence
   *suggestions* written to `eval/golden/suggestions/<id>.yaml` (human accepts with
-  `uv run nalam golden accept <id>`, a command you must not run), metrics, reports.
+  `uv run brace golden accept <id>`, a command you must not run), metrics, reports.
 - **Never set `verified: true`** on any golden item or judge-audit label.
 - **The test split is sacred.** Tune thresholds, k, prompts and models on the **dev** split only (split
   membership is computed from `eval/golden/split_config.yaml`, which is frozen after Phase 03). Run on `test`

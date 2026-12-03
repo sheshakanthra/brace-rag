@@ -23,13 +23,13 @@ working.
 - [ ] **00.4 uv workspace:**
   - Root `pyproject.toml` with `[tool.uv.workspace] members = ["apps/api", "packages/*"]`.
   - Members use `src/` layout:
-    - `apps/api` → `nalam_api`
-    - `packages/engine` → `nalam_engine` (pydantic only)
-    - `packages/rag` → `nalam_rag`, with an **optional extra `ingest`** (pymupdf, pytesseract, open-tamil,
+    - `apps/api` → `brace_api`
+    - `packages/engine` → `brace_engine` (pydantic only)
+    - `packages/rag` → `brace_rag`, with an **optional extra `ingest`** (pymupdf, pytesseract, open-tamil,
       pillow)
-    - `packages/evals` → `nalam_evals`
-    - `packages/cli` → `nalam_cli`, a Typer app; its script entry is `nalam`, and it depends on
-      `nalam_rag[ingest]` and the others
+    - `packages/evals` → `brace_evals`
+    - `packages/cli` → `brace_cli`, a Typer app; its script entry is `brace`, and it depends on
+      `brace_rag[ingest]` and the others
   - Torch CPU wheels via:
     ```toml
     [[tool.uv.index]]
@@ -63,7 +63,7 @@ working.
   - `/healthz`, `/readyz` (qdrant ping when configured), and a `/v1/meta` stub with version fields set to
     `"dev"`.
   - Tests with httpx `AsyncClient`.
-- [ ] **00.10 CLI skeleton:** `uv run nalam --help` shows the groups `corpus`, `ingest`, `index`,
+- [ ] **00.10 CLI skeleton:** `uv run brace --help` shows the groups `corpus`, `ingest`, `index`,
   `search`, `rules`, `golden`, `eval`, `export`, each with stub subcommands.
 - [ ] **00.11 Web skeleton (`apps/web`, pnpm):**
   - Next.js (TS strict, App Router, `src/`, ESLint) with Tailwind v4.
@@ -91,7 +91,7 @@ commit the plan pack.
 | 4 | Qdrant up | `docker compose up -d qdrant` then `curl -fsS localhost:6333/readyz` |
 | 5 | API up | `make dev-api` (background) then `curl -fsS localhost:8000/healthz` |
 | 6 | Static build per locale | `pnpm --dir apps/web build` → `apps/web/out/ta/index.html` and `out/en/index.html` exist |
-| 7 | CLI wired | `uv run nalam --help` |
+| 7 | CLI wired | `uv run brace --help` |
 | 8 | Docs | `docs/reports/ENVIRONMENT.md` exists; UI UX Pro Max output pasted in report |
 
 ## Out of scope

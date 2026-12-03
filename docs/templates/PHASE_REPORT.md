@@ -34,7 +34,7 @@ ADR ids added to `docs/DECISIONS.md`, each with a one-line rationale.
 |---|---|---|
 
 ## 7. 🧑 Human actions needed
-Concrete, numbered, with exact commands or files, e.g. "Verify 6 rules: `uv run nalam rules review <id>`".
+Concrete, numbered, with exact commands or files, e.g. "Verify 6 rules: `uv run brace rules review <id>`".
 
 ## 8. Changes needing human review
 - Under `rules/`: …

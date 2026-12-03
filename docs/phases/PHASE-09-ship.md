@@ -20,7 +20,7 @@ follow, and a clean v1.0.0 release you tag yourself.
   - first deploy, updating corpus/rules/index, rollback, backup/restore;
   - key rotation and incident switches (`LLM_ENABLED=false`).
 - [ ] **09.5 Monitoring:** `.github/workflows/uptime.yml` (30-min readyz ping).
-- [ ] **09.6 Final eval:** with the **prod config**, `uv run nalam eval full --split test` →
+- [ ] **09.6 Final eval:** with the **prod config**, `uv run brace eval full --split test` →
   `eval/reports/v1.0.0/`. Export it to the Trust page, rebuild the web app, and redeploy after the human
   deploys.
 - [ ] **09.7 Docs:**
@@ -54,7 +54,7 @@ follow, and a clean v1.0.0 release you tag yourself.
 Write `docs/reports/PHASE-09-REPORT.md` with the live URL, final metrics, known limitations and a v1.1
 backlog. The git block ends with:
 ```
-git tag -a v1.0.0 -m "Nalam v1.0.0: bilingual welfare scheme finder"
+git tag -a v1.0.0 -m "BRACE v1.0.0: bilingual welfare scheme finder"
 git push -u origin main --follow-tags
 ```
 Then **STOP**. 🎉

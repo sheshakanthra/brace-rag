@@ -1,0 +1,49 @@
+"""Shared fixtures: an app built from explicit settings (never reads .env) and an async client."""
+
+from collections.abc import AsyncIterator, Callable
+
+import httpx
+import pytest
+from fastapi import FastAPI
+
+from brace_api.main import create_app
+from brace_api.settings import Settings
+
+AppFactory = Callable[..., FastAPI]
+
+
+@pytest.fixture
+def anyio_backend() -> str:
+    return "asyncio"
+
+
+@pytest.fixture
+def make_app() -> AppFactory:
+    def _make(**overrides: object) -> FastAPI:
+        base: dict[str, object] = {"app_env": "test", "cors_origins": ["http://localhost:3000"]}
+        base.update(overrides)
+        return create_app(Settings(_env_file=None, **base))  # type: ignore[call-arg]
+
+    return _make
+
+
+@pytest.fixture
+async def client(make_app: AppFactory) -> AsyncIterator[httpx.AsyncClient]:
+    app = make_app()
+    transport = httpx.ASGITransport(app=app, raise_app_exceptions=False)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as c:
+        yield c
+
+
+ClientFor = Callable[[FastAPI], httpx.AsyncClient]
+
+
+@pytest.fixture
+def client_for() -> ClientFor:
+    """Async client for a custom app (raise_app_exceptions=False so 500 handlers are exercised)."""
+
+    def _client(app: FastAPI) -> httpx.AsyncClient:
+        transport = httpx.ASGITransport(app=app, raise_app_exceptions=False)
+        return httpx.AsyncClient(transport=transport, base_url="http://test")
+
+    return _client

@@ -5,7 +5,7 @@
 //  2. Claude never introduces a "verified" marker (status: verified, verified: true, verified_by/on: <value>)
 //     in rules/ or eval/.
 //  3. A rule file that is already `status: verified` can only be changed after an explicit demotion edit
-//     (status: verified -> draft), which the human then re-verifies with `uv run nalam rules review <id>`.
+//     (status: verified -> draft), which the human then re-verifies with `uv run brace rules review <id>`.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -35,7 +35,7 @@ function decide(input, projectDir) {
     .filter((t) => typeof t === "string");
 
   if (/^(rules|eval)\//.test(rel) && newTexts.some((t) => VERIFIED_MARKER.test(t))) {
-    return `only the human reviewer can mark items verified (found a verified marker in your edit to ${rel}). Leave status: draft; the human runs \`uv run nalam rules review <scheme_id>\` in their own terminal.`;
+    return `only the human reviewer can mark items verified (found a verified marker in your edit to ${rel}). Leave status: draft; the human runs \`uv run brace rules review <scheme_id>\` in their own terminal.`;
   }
 
   if (/^rules\/schemes\/[^/]+\.ya?ml$/.test(rel) && existsSync(abs)) {

@@ -63,3 +63,65 @@ CLIs are deny-listed for Claude. This keeps the "hand-written" requirement and t
 Tesseract (tam), PyTorch CPU, Make, bash scripts and Docker all behave the same as on the Linux prod VM.
 The repo lives in the WSL filesystem for I/O speed. Ollama stays on Windows and is reached via
 `host.docker.internal` from containers.
+
+### ADR-013 · Native Windows dev environment instead of WSL2 (supersedes ADR-012 for this machine) · Accepted · 2026-12-02
+**Context:** the developer works on native Windows 11 (PowerShell + Git Bash) with the repo at
+`C:\Users\shesh\Desktop\nalam-plan`, not in WSL. CLAUDE.md and KICKOFF.md assume WSL2 Ubuntu.
+**Decision:**
+- The **Makefile stays the single task interface**. Recipes run in bash (`SHELL := bash`): natively on
+  Linux/CI, via **Git Bash** on Windows. Run `make` from Git Bash; in PowerShell, `bash` can resolve to the
+  WSL launcher. GNU make comes from `winget install --id ezwinports.make -e` (user scope, no admin).
+- **Python 3.12 is uv-managed** (`.python-version`); the system Python 3.14 is left untouched.
+- **Ollama** is used directly at `http://localhost:11434` from the host. Containers use
+  `http://host.docker.internal:11434` (verified from a container on 2026-12-02).
+- **Local URLs use `127.0.0.1`, not `localhost`**: on Windows `localhost` resolves to `::1` first, which
+  added ~1.3 s per call to Docker services published on IPv4 only (measured on `/readyz`).
+- **The CLI forces UTF-8 stdout/stderr**: piped Windows streams default to cp1252, which cannot encode
+  Tamil (`nalam --help` crashed with `UnicodeEncodeError`).
+- **Torch:** on Windows `platform_machine == 'AMD64'`, so the `x86_64` marker does not select the PyTorch
+  CPU index; PyPI's Windows torch wheels are CPU-only anyway. No config change.
+- **Tesseract** is the Windows build in `C:\Program Files\Tesseract-OCR` (needs the `tam` pack).
+- CI and prod stay Linux. `.gitattributes` (`eol=lf`) keeps line endings identical across systems.
+
+**Consequences:** Linux-only behaviour (case-sensitive paths, file modes) is not exercised locally; the
+ubuntu CI jobs and the Linux Docker image build catch it. Docs that say "inside WSL" read as "in Git Bash"
+for this developer.
+
+### ADR-014 · Web toolchain pins: ESLint 9 and TypeScript 6.0 · Accepted · 2026-12-02
+**Context:** "latest stable" at build time resolved ESLint 10 and TypeScript 7, but `eslint-config-next`
+16.4's plugins (react, jsx-a11y, import) and typescript-eslint 8.74 require ESLint ≤ 9 and
+TypeScript < 6.1 (unmet peer dependencies).
+**Decision:** pin `eslint@^9` and `typescript@~6.0`, the newest versions the lint stack supports. The web
+app is a standalone pnpm project in `apps/web` (lockfile `apps/web/pnpm-lock.yaml`). Build scripts for
+`@parcel/watcher` and `@swc/core` (next-intl's optional message extractor, prebuilt binaries) are
+explicitly denied in `apps/web/pnpm-workspace.yaml`. The app was hand-written rather than generated with
+create-next-app, because that tool initializes a repository from a child process the git guard cannot see.
+
+**Consequences:** ESLint 9 is flagged deprecated upstream. Revisit both pins when `eslint-config-next` and
+typescript-eslint support ESLint 10 / TypeScript 7 (check in Phase 07).
+
+### ADR-015 · Product renamed from Nalam (நலம்) to BRACE · Accepted · 2026-12-03
+**Context:** PRD decision D2 (product name) was open with the placeholder "Nalam / நலம்". Before Phase 01 the
+human chose **BRACE = Bilingual Retrieval, Abstention & Code-checked Eligibility**, which names the system's
+three guarantees.
+**Decision:** rename everywhere before any data or rules exist:
+| Before | After |
+|---|---|
+| Python packages `nalam_api` `nalam_engine` `nalam_rag` `nalam_evals` `nalam_cli` | `brace_api` `brace_engine` `brace_rag` `brace_evals` `brace_cli` |
+| Distributions `nalam` `nalam-api` `nalam-engine` `nalam-rag` `nalam-evals` `nalam-cli`, web `nalam-web` | `brace`, `brace-*`, `brace-web` (uv.lock regenerated with `uv sync --all-packages`) |
+| CLI `nalam …` | `brace …` |
+| `.claude/settings.json` allow/deny rules (`uv run nalam rules review *`, `nalam golden accept *` …) | same rules with `brace` |
+| Compose project `nalam`, image `nalam-api`, logger names `nalam.*` | `brace`, `brace-api`, `brace.*` |
+| `var/nalam.sqlite`, `https://nalam.example/problems/*`, `~/code/nalam`, `<you>/nalam.git` | `var/brace.sqlite`, `https://brace.example/problems/*`, `~/code/brace`, `<you>/brace.git` |
+| UI `appName`/`title`: en "Nalam", ta "நலம்" | "BRACE" in both locales; the Tamil UI keeps the brand in Latin script ("BRACE: நலத்திட்டத் தேடல்") |
+
+Kept as written, on purpose: ADR-001 to ADR-014 (this log is append-only) and the evidence in
+`docs/reports/PHASE-00-REPORT.md` (commands that were really run), which gets a pointer to this ADR instead;
+real filesystem names (the repo folder `nalam-plan`, the plan archive `nalam-plan.zip` in KICKOFF.md).
+A new guard test asserts the `brace` deny rules exist and no `nalam` rule is left in `settings.json`.
+
+**Consequences:** read any `nalam*` name in earlier ADRs and the Phase 00 report as the `brace*` name above.
+The compose project rename creates a new Qdrant volume `brace_qdrant-data`; the old `nalam_qdrant-data`
+volume and `nalam-api:latest` image are orphaned (Phase 00 stored no data in them) and can be removed by the
+human. A local `.env` copied from the old `.env.example` may still say `SQLITE_PATH=var/nalam.sqlite`; it still
+works, but update it to match. Problem `type` URIs changed; there are no API clients yet.

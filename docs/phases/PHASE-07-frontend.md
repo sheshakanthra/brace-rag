@@ -7,13 +7,13 @@ Pro Max `SKILL.md`
 
 ## Tasks
 - [ ] **07.1 Design system:**
-  - Run UI UX Pro Max exactly as in `07` §2 (`--design-system --persist -p "Nalam"`), plus domain lookups
+  - Run UI UX Pro Max exactly as in `07` §2 (`--design-system --persist -p "BRACE"`), plus domain lookups
     for typography (Tamil coverage), colour, and UX for forms/wizards/chat.
   - Write `design-system/OVERRIDES.md` (hard constraints in `07` §3 win).
   - Map tokens to `src/styles/tokens.css`, the Tailwind v4 `@theme`, and the shadcn/ui theme.
   - Render a Tamil + English specimen page (`/[locale]/_specimen`, dev only) and screenshot it.
 - [ ] **07.2 API client:**
-  - `uv run nalam export openapi` → `apps/api/openapi.json`; `pnpm run gen:api` →
+  - `uv run brace export openapi` → `apps/api/openapi.json`; `pnpm run gen:api` →
     `src/lib/api/types.gen.ts`.
   - TanStack Query hooks.
   - SSE client with JSON fallback, driven by `features.streaming` from `/v1/meta` at runtime.

@@ -1,0 +1,50 @@
+"""Runtime settings from the environment and ``.env`` (documented in ``.env.example``).
+
+Tunables (thresholds, k, weights) live in versioned ``config/*.yaml``, not here.
+"""
+
+from typing import Annotated, Literal
+
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """API settings. Unknown keys in the environment are ignored (other components own them)."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", extra="ignore", frozen=True
+    )
+
+    app_env: Literal["dev", "test", "prod"] = "dev"
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+
+    cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=list[str])
+
+    qdrant_url: str | None = None
+    qdrant_path: str | None = None
+    qdrant_alias: str = "chunks"
+
+    embed_model: str = "BAAI/bge-m3"
+    rerank_model: str = "BAAI/bge-reranker-v2-m3"
+
+    llm_enabled: bool = True
+    streaming_enabled: bool = True
+    store_question_text: bool = False
+    sqlite_path: str = "var/brace.sqlite"
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def _split_origins(cls, value: object) -> object:
+        """Accept ``CORS_ORIGINS=a,b`` as well as a list."""
+        if isinstance(value, str):
+            return [o.strip() for o in value.split(",") if o.strip()]
+        return value
+
+    @field_validator("qdrant_url", "qdrant_path", mode="before")
+    @classmethod
+    def _blank_is_none(cls, value: object) -> object:
+        """Treat ``QDRANT_URL=`` (empty) as unset."""
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value

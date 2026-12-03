@@ -1,0 +1,31 @@
+# Normalize text to LF everywhere (the repo is edited on Windows and Linux).
+* text=auto eol=lf
+
+# Binaries: never touch line endings, never diff as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.zip binary
+*.gz binary
+*.tar binary
+*.parquet binary
+*.sqlite binary
+*.sqlite3 binary
+*.db binary
+*.onnx binary
+*.bin binary
+*.safetensors binary
+*.traineddata binary
+*.npy binary
+
+# Lockfiles: keep, but don't show noisy diffs by default.
+uv.lock linguist-generated=true -diff
+pnpm-lock.yaml linguist-generated=true -diff

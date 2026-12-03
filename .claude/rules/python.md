@@ -9,8 +9,8 @@ paths:
 
 - Python 3.12, uv workspace. Add dependencies with `uv add --package <member> <dep>`. Never pip-install into
   the system.
-- Use the `src/` layout, with package names `nalam_api`, `nalam_engine`, `nalam_rag`, `nalam_evals` and
-  `nalam_cli`.
+- Use the `src/` layout, with package names `brace_api`, `brace_engine`, `brace_rag`, `brace_evals` and
+  `brace_cli`.
 - Pydantic v2 models at every boundary: API, config, files on disk (manifest, rules, golden, chunks).
   Generate JSON Schemas from the models into `rules/schema/` and `eval/golden/schema/`.
 - Config: `pydantic-settings` reads env and `.env`. Tunables (thresholds, k, weights) go in versioned

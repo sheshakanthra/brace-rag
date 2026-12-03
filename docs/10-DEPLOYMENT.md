@@ -11,7 +11,7 @@ Hugging Face Docker Spaces are **not** an option anymore (paid plan required for
 
 ## 2. Images
 - **`apps/api/Dockerfile`:**
-  - Multi-stage `python:3.12-slim`; `uv sync --frozen --no-dev --package nalam_api` (**no `ingest`
+  - Multi-stage `python:3.12-slim`; `uv sync --frozen --no-dev --package brace_api` (**no `ingest`
     extra**, so no PyMuPDF/Tesseract in prod).
   - CPU torch. Non-root user. `HEALTHCHECK` on `/readyz`.
   - Models are downloaded on first start into the `hf-cache` volume (or baked in with a build arg).
@@ -94,7 +94,7 @@ volumes: {caddy-data: {}, hf-cache: {}, qdrant-data: {}, app-var: {}}
    a static page, headers).
 
 ## 6. Updating corpus, rules and index
-1. Locally run `make ingest index` and review the reports, plus `uv run nalam rules review …` if needed.
+1. Locally run `make ingest index` and review the reports, plus `uv run brace rules review …` if needed.
 2. Run `make eval-retrieval` (and `make eval-full` if prompts or models changed).
 3. **You** commit (Claude prints the commands), then `make deploy`.
 4. The API sees a new `data/index` artifact, loads it into a new collection, warms it, and **swaps the
@@ -102,7 +102,7 @@ volumes: {caddy-data: {}, hf-cache: {}, qdrant-data: {}, app-var: {}}
 
 ## 7. Rollback and backup
 - **Rollback:** the previous api image is tagged `:prev`, so run `make rollback`. Swap the index alias back
-  with `uv run nalam index alias --to <previous>`.
+  with `uv run brace index alias --to <previous>`.
 - **Backup** (`deploy/scripts/backup.sh`, weekly cron + on demand): SQLite (`.backup`), `rules/`,
   `data/index/meta.json` + checksum, `.env` fingerprint (not the secret), into a tarball pulled to your
   machine over SSH. Test a restore once (Phase 08 DoD).

@@ -12,9 +12,9 @@ portable index artifact, and the first recall@k numbers on hand-written question
   - Collection `chunks_<corpus_version>_<model>` with named `dense` (1024, cosine) + sparse `sparse`;
     payload indexes on `scheme_ids`, `section`, `lang`, `doc_id`, `doc_status`; alias `chunks`.
   - Dual mode: `QDRANT_URL` (server) or `QDRANT_PATH` (embedded). Test both.
-  - Blue/green `nalam index alias --to <collection>`.
-- [ ] **03.3 Artifact:** `uv run nalam index export` writes `data/index/{chunks.parquet,meta.json}`
-  (float16 dense, sparse, payload). `uv run nalam index load` rebuilds from it. `make index` = build +
+  - Blue/green `brace index alias --to <collection>`.
+- [ ] **03.3 Artifact:** `uv run brace index export` writes `data/index/{chunks.parquet,meta.json}`
+  (float16 dense, sparse, payload). `uv run brace index load` rebuilds from it. `make index` = build +
   export. Report the file sizes (must be < 50 MB per file, or 🛑 ask about Git LFS).
 - [ ] **03.4 Retriever:**
   - Variants: original + `query_en` + `query_ta`, deduplicated. Until Phase 05, accept the variants via
@@ -25,7 +25,7 @@ portable index artifact, and the first recall@k numbers on hand-written question
     `confidence` value.
 - [ ] **03.5 Scheme resolver:** alias index from `rules/registry.yaml` (TA/EN/Tanglish) with rapidfuzz and
   a confidence score, plus unit tests with spelling variants.
-- [ ] **03.6 Search CLI:** `uv run nalam search "<q>" [--lang ta|en] [--en "<q_en>"] [--ta "<q_ta>"]
+- [ ] **03.6 Search CLI:** `uv run brace search "<q>" [--lang ta|en] [--en "<q_en>"] [--ta "<q_ta>"]
   [--k 6] [--explain]` pretty-prints rank, scores (dense/sparse/RRF/rerank), section, doc, page and a
   snippet.
 - [ ] **03.7 Split config:** create `eval/golden/split_config.yaml` (`seed: 13`, `dev_ratio: 0.4`). It is
@@ -34,7 +34,7 @@ portable index artifact, and the first recall@k numbers on hand-written question
   - Evidence ↔ chunk matching (`06` §5.1).
   - Recall@{1,3,5,10}, Hit@k, MRR@10 and nDCG@10, both pre- and post-rerank.
   - Slices: language, category and cross-lingual.
-  - `uv run nalam eval retrieval --split dev|test` writes `eval/reports/<run>/retrieval.{json,md}`.
+  - `uv run brace eval retrieval --split dev|test` writes `eval/reports/<run>/retrieval.{json,md}`.
   - Create `eval/baselines/retrieval.json` from the current **test** split numbers. This baseline is a CI
     regression floor, not a tuning target.
 - [ ] **03.9 Bake-off (time-box ½ session, dev split only):**
@@ -50,15 +50,15 @@ portable index artifact, and the first recall@k numbers on hand-written question
 
 ## 🧑 Human
 Keep writing. **Have ≥ 40 verified golden items by the end of this phase.** Spot-check
-`nalam search --explain` on a few of your own questions.
+`brace search --explain` on a few of your own questions.
 
 ## Definition of Done
 | # | Check | Command / evidence |
 |---|---|---|
 | 1 | Index from scratch | `make index` (build + export) → artifact sizes listed |
-| 2 | Artifact round-trip | `uv run nalam index load` into embedded mode, then the same top-5 for 5 queries |
-| 3 | Sensible results | `uv run nalam search` for 6 queries (2 Tamil, 2 Tanglish, 2 English) pasted |
-| 4 | Recall v0 | `uv run nalam eval retrieval --split dev` (and test) → table with N per slice |
+| 2 | Artifact round-trip | `uv run brace index load` into embedded mode, then the same top-5 for 5 queries |
+| 3 | Sensible results | `uv run brace search` for 6 queries (2 Tamil, 2 Tanglish, 2 English) pasted |
+| 4 | Recall v0 | `uv run brace eval retrieval --split dev` (and test) → table with N per slice |
 | 5 | Bake-off | results table + ADR-013 in `docs/DECISIONS.md` |
 | 6 | Latency | p50/p95 per stage reported |
 | 7 | Green | `make check` |

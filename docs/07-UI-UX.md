@@ -10,7 +10,7 @@ cheap Android phone, and for an e-Sevai operator helping 20 people a day.
    shadcn.
 2. Generate and **persist** the design system:
    ```bash
-   python3 <skill>/scripts/search.py "civic welfare information service, bilingual Tamil English, low literacy older users and helpers, mobile-first Android, trustworthy warm calm, accessible" --design-system --persist -p "Nalam"
+   python3 <skill>/scripts/search.py "civic welfare information service, bilingual Tamil English, low literacy older users and helpers, mobile-first Android, trustworthy warm calm, accessible" --design-system --persist -p "BRACE"
    ```
 3. Run domain lookups as needed: style, color, typography (must cover Tamil), UX guidelines for forms,
    wizards and chat, and small charts for the Trust page.

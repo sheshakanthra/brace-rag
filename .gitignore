@@ -1,0 +1,48 @@
+# --- secrets: every .env* except the documented example
+.env*
+!.env.example
+deploy/.env
+.claude/settings.local.json
+
+# --- python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# --- node / web
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.pnpm-store/
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/blob-report/
+apps/web/coverage/
+
+# --- data and runtime state (large or private)
+data/raw/
+data/processed/
+eval/cache/
+eval/runs/
+var/
+*.sqlite*
+.cache/
+
+# --- editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+*.swp

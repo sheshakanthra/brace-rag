@@ -185,20 +185,20 @@ Phase 04.
 ## 8. Rule lifecycle
 ```mermaid
 stateDiagram-v2
-    [*] --> draft: nalam rules draft
+    [*] --> draft: brace rules draft
     draft --> draft: edits (validator must pass)
-    draft --> verified: human runs nalam rules review
+    draft --> verified: human runs brace rules review
     verified --> draft: any logic change, explicit demotion
     verified --> retired: scheme closed or superseded
     retired --> [*]
 ```
-- **Draft** (`uv run nalam rules draft <scheme_id>`): an LLM reads the scheme's eligibility, benefits,
+- **Draft** (`uv run brace rules draft <scheme_id>`): an LLM reads the scheme's eligibility, benefits,
   documents and process chunks and emits YAML with a `cite` on every node. The validator rejects any quote
   not found on the cited page (rapidfuzz `partial_ratio ≥ 95` on normalized text). Anything uncertain
   becomes an `unclear` node, never a guess.
-- **Validate** (`uv run nalam rules validate`): schema, facts exist, op/type compatibility, values in
+- **Validate** (`uv run brace rules validate`): schema, facts exist, op/type compatibility, values in
   domain, cites resolvable, every active scheme has a rule file, scenario tests pass.
-- **Review** (`uv run nalam rules review <scheme_id>`, **human only**, deny-listed for Claude): a Rich TUI
+- **Review** (`uv run brace rules review <scheme_id>`, **human only**, deny-listed for Claude): a Rich TUI
   shows each condition next to its quote and the surrounding page text (TA and EN). Actions: accept / edit
   (opens `$EDITOR`) / mark unclear / skip. If everything is accepted, it stamps `status: verified`,
   `verified_by: $REVIEWER_NAME`, `verified_on: <today>` and runs the scenario tests.
@@ -228,7 +228,7 @@ cases:
 
 ## 10. Interfaces
 ```python
-from nalam_engine import load_registry, load_rules, evaluate_all, next_questions, render_rule
+from brace_engine import load_registry, load_rules, evaluate_all, next_questions, render_rule
 reg = load_registry("rules/facts.yaml")
 rules = load_rules("rules/schemes", reg)          # validates; raises RuleSchemaError at load only
 results = evaluate_all(rules, facts, as_of=date(2026, 12, 2))   # only verified rules can be decisive

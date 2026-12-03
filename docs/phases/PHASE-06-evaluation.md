@@ -6,13 +6,13 @@ verdict.
 **Read first:** `docs/06-EVALUATION.md` (all), `.claude/rules/golden-set.md`
 
 ## Tasks
-- [ ] **06.1 Readiness gate:** `uv run nalam golden stats`.
+- [ ] **06.1 Readiness gate:** `uv run brace golden stats`.
   - Need ≥ 100 verified non-example items, composition close to `06` §3, ≥ 20 cross-lingual items, and
     ≥ 3 per scheme.
   - If short: **stop and list exactly which strata need how many items** (you never write them). 🛑 Wait
     for the human.
-- [ ] **06.2 Evidence assist:** `uv run nalam golden suggest-evidence <id>` writes candidate spans to
-  `eval/golden/suggestions/<id>.yaml`. The human accepts them with `uv run nalam golden accept <id>`.
+- [ ] **06.2 Evidence assist:** `uv run brace golden suggest-evidence <id>` writes candidate spans to
+  `eval/golden/suggestions/<id>.yaml`. The human accepts them with `uv run brace golden accept <id>`.
   Use it for answer items that lack evidence.
 - [ ] **06.3 Faithfulness judge:**
   - `prompts/judge_faithfulness.md` (versioned).
@@ -26,19 +26,19 @@ verdict.
 - [ ] **06.6 Secondary metrics:** citation precision, latency p50/p95 per stage, tokens per provider,
   cache hit rate, invalid-item count (D1).
 - [ ] **06.7 Judge audit:**
-  - `uv run nalam eval judge-sample --n 30` (stratified) → `eval/judge_audit/sample-<date>.csv`.
+  - `uv run brace eval judge-sample --n 30` (stratified) → `eval/judge_audit/sample-<date>.csv`.
   - 🧑 The human labels it into `eval/judge_audit/labels-<date>.csv` (human-only file).
-  - `uv run nalam eval judge-agreement …` reports agreement and κ. If κ < 0.60, switch the judge model or
+  - `uv run brace eval judge-agreement …` reports agreement and κ. If κ < 0.60, switch the judge model or
     prompt, re-run, and report both.
-- [ ] **06.8 Calibration (dev only):** `uv run nalam eval calibrate --split dev` (`06` §7). Write
+- [ ] **06.8 Calibration (dev only):** `uv run brace eval calibrate --split dev` (`06` §7). Write
   `config/thresholds.yaml` v2 with a `calibration:` block.
 - [ ] **06.9 Official run (test, once):**
-  - `uv run nalam eval full --split test` → `eval/reports/<date>-<sha>/` with `report.md` containing:
+  - `uv run brace eval full --split test` → `eval/reports/<date>-<sha>/` with `report.md` containing:
     ship-gate table ✅/❌, all slices with N, confusion matrix, the 10 worst cases with traces, versions,
     cost (₹0) and tokens.
   - Update `eval/reports/latest.json`.
 - [ ] **06.10 Exports and CI:**
-  - `uv run nalam export web-content` writes `apps/web/content/eval-latest.json` (+ `schemes.json` for
+  - `uv run brace export web-content` writes `apps/web/content/eval-latest.json` (+ `schemes.json` for
     static scheme pages).
   - Update `eval/baselines/retrieval.json` with a justification line.
   - Confirm the CI retrieval gate works (simulate a regression in a test, then revert).
@@ -56,7 +56,7 @@ them.
 ## Definition of Done
 | # | Check | Command / evidence |
 |---|---|---|
-| 1 | Golden set ready | `uv run nalam golden stats` → ≥ 100 verified, composition table |
+| 1 | Golden set ready | `uv run brace golden stats` → ≥ 100 verified, composition table |
 | 2 | Judge validated | κ and raw agreement reported (≥ 0.60 or documented action) |
 | 3 | Calibrated | `config/thresholds.yaml` v2 with calibration block (dev split) |
 | 4 | Official numbers | test-split report with the ship-gate table and every slice with N |

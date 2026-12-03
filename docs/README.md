@@ -1,4 +1,4 @@
-# Nalam (நலம்): build and ship plan
+# BRACE (Bilingual Retrieval, Abstention & Code-checked Eligibility): build and ship plan
 
 **What we're building:** a bilingual (தமிழ் + English) welfare-scheme finder for Tamil Nadu. It answers
 questions with RAG over official scheme PDFs. **Eligibility is computed by deterministic code, not by the

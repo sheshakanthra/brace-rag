@@ -6,7 +6,7 @@
 
 ## Tasks
 - [ ] **08.1 Fix list:** take the Phase 06 error analysis and close every item assigned to Phase 08. If
-  generation or retrieval changed, re-run `make eval-retrieval` and `uv run nalam eval full --split dev`.
+  generation or retrieval changed, re-run `make eval-retrieval` and `uv run brace eval full --split dev`.
 - [ ] **08.2 Abuse controls:** verify rate limits (429 + `Retry-After`), the daily LLM budget guard
   (degraded mode), body/question/time limits, and the bounded inference queue (503 when overloaded), with
   tests.

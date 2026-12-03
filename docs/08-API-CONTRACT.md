@@ -6,7 +6,7 @@ In prod the browser calls `/api/v1/...` on the same origin; Caddy strips `/api`.
   errors.
 - **Every response** has an `X-Trace-Id` header. Rate-limit headers are on limited routes.
 - **Errors:** RFC 9457 `application/problem+json`.
-- **OpenAPI:** `/openapi.json`. Swagger UI is dev only. `uv run nalam export openapi` writes
+- **OpenAPI:** `/openapi.json`. Swagger UI is dev only. `uv run brace export openapi` writes
   `apps/api/openapi.json` (committed), and the web generates `src/lib/api/types.gen.ts` from it
   (`pnpm run gen:api`).
 
@@ -106,7 +106,7 @@ data: {…AskResponse…}
 
 ## Errors (problem+json)
 ```json
-{"type": "https://nalam.example/problems/rate-limited", "title": "Too many requests", "status": 429,
+{"type": "https://brace.example/problems/rate-limited", "title": "Too many requests", "status": 429,
  "detail": "Try again in 40 seconds.", "trace_id": "01JE…", "title_localized": "சிறிது நேரம் கழித்து மீண்டும் முயலவும்"}
 ```
 | Status | When |

@@ -22,7 +22,7 @@ documents:
     publisher: "Department of …"
     published_on: 2025-03-14             # from the document itself; null if unknown
     retrieved_on: 2026-12-03
-    sha256: null                         # filled by `nalam corpus fetch`
+    sha256: null                         # filled by `brace corpus fetch`
     pages: null
     status: active                       # active | superseded
     supersedes: []
@@ -98,8 +98,8 @@ lexicon in `config/sections.yaml`, check accuracy against a 50-chunk labeled sam
 - **Collection:** `chunks_<corpus_version>_<model>` with alias **`chunks`**.
   - Named vectors: `dense` (1024, Cosine) and sparse `sparse`.
   - Payload indexes: `scheme_ids`, `section`, `lang`, `doc_id`, `doc_status`.
-- **Artifact:** `nalam index export` writes `data/index/{chunks.parquet,meta.json}` (payload + float16
-  dense + sparse indices and values). `nalam index load` rebuilds the collection from it.
+- **Artifact:** `brace index export` writes `data/index/{chunks.parquet,meta.json}` (payload + float16
+  dense + sparse indices and values). `brace index load` rebuilds the collection from it.
   **Production never runs ingestion.**
 - **Dual mode:** `QDRANT_URL` set → server; otherwise `QDRANT_PATH` → embedded local mode (tests/CI).
   Same code path.

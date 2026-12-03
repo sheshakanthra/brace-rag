@@ -1,0 +1,108 @@
+[project]
+name = "brace"
+version = "0.0.0"
+description = "BRACE: Tamil + English welfare scheme finder. uv workspace root (virtual)."
+requires-python = ">=3.12,<3.13"
+dependencies = ["brace-api", "brace-engine", "brace-rag", "brace-evals", "brace-cli"]
+
+[dependency-groups]
+dev = [
+  "ruff>=0.14",
+  "pyright>=1.1.400",
+  "pytest>=8.4",
+  "pytest-cov>=6.0",
+  "hypothesis>=6.130",
+  "httpx>=0.28",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["apps/api", "packages/*"]
+
+# Sources declared here apply to every workspace member unless a member overrides them.
+[tool.uv.sources]
+brace-api = { workspace = true }
+brace-engine = { workspace = true }
+brace-rag = { workspace = true }
+brace-evals = { workspace = true }
+brace-cli = { workspace = true }
+# CPU-only torch on x86_64 Linux. Windows (platform_machine == 'AMD64') and aarch64 use PyPI wheels,
+# which are CPU-only there anyway (see ADR-013).
+torch = [{ index = "pytorch-cpu", marker = "platform_machine == 'x86_64'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+# Markdown is excluded: ruff also formats code fences in .md, and the plan docs are human-owned.
+extend-exclude = ["apps/web", "data", "eval/cache", "eval/runs", "var", "*.md"]
+
+[tool.ruff.lint]
+select = [
+  "E", "W", "F",  # pycodestyle, pyflakes
+  "I",            # isort
+  "B",            # bugbear
+  "UP",           # pyupgrade
+  "N",            # pep8-naming
+  "SIM",          # simplify
+  "C4",           # comprehensions
+  "RUF",          # ruff-specific
+  "PT",           # pytest style
+  "RET",          # returns
+  "ARG",          # unused arguments
+  "S",            # bandit (security)
+  "PTH",          # pathlib over os.path
+  "DTZ",          # timezone-aware datetimes
+  "T20",          # no print(): use structlog or typer.echo
+  "ASYNC",        # async pitfalls
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "ARG001", "ARG002"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["brace_api", "brace_engine", "brace_rag", "brace_evals", "brace_cli"]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+# ---------------------------------------------------------------- pyright
+[tool.pyright]
+pythonVersion = "3.12"
+venvPath = "."
+venv = ".venv"
+include = ["apps/api/src", "apps/api/tests", "packages"]
+exclude = ["**/node_modules", "**/__pycache__", "**/.*", "apps/web", "data", "var"]
+typeCheckingMode = "standard"
+strict = ["packages/engine"]
+reportUnnecessaryTypeIgnoreComment = "error"
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = [
+  "apps/api/tests",
+  "packages/engine/tests",
+  "packages/rag/tests",
+  "packages/evals/tests",
+  "packages/cli/tests",
+]
+addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib", "-m", "not slow"]
+markers = ["slow: loads models or large data; excluded by default (run with: pytest -m slow)"]
+
+# ---------------------------------------------------------------- coverage
+[tool.coverage.run]
+branch = true
+source_pkgs = ["brace_api", "brace_engine", "brace_rag", "brace_evals", "brace_cli"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "if __name__ == .__main__.:"]

@@ -32,7 +32,7 @@
   notes: ""
 ```
 `page` is the 1-based PDF page index as shown in a PDF viewer. A JSON Schema is generated into
-`eval/golden/schema/`, and `uv run nalam golden validate` enforces it, along with: unique ids, known
+`eval/golden/schema/`, and `uv run brace golden validate` enforces it, along with: unique ids, known
 scheme_ids and doc_ids, quotes found on the cited page (fuzzy ≥ 90), profile keys in the facts registry,
 and `expected_verdicts` only when `profile` is complete for that scheme's rule.
 
@@ -61,7 +61,7 @@ language ≠ evidence document language). **Coverage:** ≥ 3 items per scheme.
 `eval/golden/split_config.yaml` holds `{seed, dev_ratio: 0.4}`. It is created once in Phase 03 and then
 **frozen**. Each item's split is computed, never stored by hand:
 `split = dev if int(sha1(f"{seed}:{id}"), 16) % 100 < dev_ratio*100 else test`.
-New items land in a split automatically, and existing items never move. `nalam golden stats` shows the
+New items land in a split automatically, and existing items never move. `brace golden stats` shows the
 per-split balance by category × language and warns when a stratum is badly skewed. Fix skew by **writing
 more items** in that stratum, never by changing the seed.
 
@@ -89,9 +89,9 @@ summary `[E]`. In **one call** per answer it decomposes the answer into atomic c
 - **Judge:** a different model family from the generator (default Groq `gpt-oss-120b`), temperature 0,
   cached, prompt `prompts/judge_faithfulness.md` (versioned). The deterministic numeric-grounding results
   are reported alongside.
-- **Judge validation (human):** `uv run nalam eval judge-sample --n 30` writes
+- **Judge validation (human):** `uv run brace eval judge-sample --n 30` writes
   `eval/judge_audit/sample-<date>.csv`, stratified by label × language. The human writes
-  `eval/judge_audit/labels-<date>.csv` (a human-only file). `uv run nalam eval judge-agreement` reports raw
+  `eval/judge_audit/labels-<date>.csv` (a human-only file). `uv run brace eval judge-agreement` reports raw
   agreement and **Cohen's κ** (supported vs not). κ ≥ 0.60 means the judge is accepted. Otherwise change
   the judge model or prompt, re-run, and say so.
 
@@ -117,14 +117,14 @@ explicitly).
 
 ## 6. Harness (`packages/evals`)
 ```
-uv run nalam golden validate | stats
-uv run nalam golden suggest-evidence <id>              # writes eval/golden/suggestions/<id>.yaml (human accepts)
-uv run nalam eval retrieval --split dev|test            # no LLM; deterministic; runs in CI
-uv run nalam eval full --split dev|test [--limit N]     # full pipeline + judge; cached; local/manual
-uv run nalam eval calibrate --split dev
-uv run nalam eval judge-sample --n 30 | judge-agreement <labels.csv>
-uv run nalam eval report                                # writes eval/reports/<date>-<sha>/ + latest.json
-uv run nalam export web-content                         # copies summary → apps/web/content/eval-latest.json
+uv run brace golden validate | stats
+uv run brace golden suggest-evidence <id>              # writes eval/golden/suggestions/<id>.yaml (human accepts)
+uv run brace eval retrieval --split dev|test            # no LLM; deterministic; runs in CI
+uv run brace eval full --split dev|test [--limit N]     # full pipeline + judge; cached; local/manual
+uv run brace eval calibrate --split dev
+uv run brace eval judge-sample --n 30 | judge-agreement <labels.csv>
+uv run brace eval report                                # writes eval/reports/<date>-<sha>/ + latest.json
+uv run brace export web-content                         # copies summary → apps/web/content/eval-latest.json
 ```
 - System outputs go to `eval/runs/<run_id>/outputs.jsonl` (gitignored). Reports go to
   `eval/reports/<run_id>/{report.json,report.md,worst_cases.md}` (committed).
@@ -155,8 +155,8 @@ If a target is missed, do error analysis on the worst cases (retrieval miss? chu
 fix the cause, re-run on dev, and only then re-run test. Never hide a miss. Report it with a plan.
 
 ## 9. CI
-- Every push: `make check`, `nalam rules validate`, `nalam golden validate`.
-- On changes to `packages/rag/**`, `config/**` or `data/index/**`: `nalam eval retrieval --split test
+- Every push: `make check`, `brace rules validate`, `brace golden validate`.
+- On changes to `packages/rag/**`, `config/**` or `data/index/**`: `brace eval retrieval --split test
   --ci`. It **fails** if Recall@5 or Hit@5 drops > 0.03 vs `eval/baselines/retrieval.json`. The baseline is
   updated only in a phase that reports why.
 - Full eval: `workflow_dispatch` or local only, because of LLM quotas and secrets.
