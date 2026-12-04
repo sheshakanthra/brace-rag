@@ -29,10 +29,11 @@ def test_stub_subcommands_print_todo_and_exit_zero(group: str, name: str) -> Non
     assert "TODO: Phase" in result.output
 
 
-def test_search_stub_accepts_planned_signature() -> None:
-    result = runner.invoke(app, ["search", "முதியோர் ஓய்வூதியம்", "--lang", "ta", "--explain"])
+def test_search_help_lists_planned_options() -> None:
+    result = runner.invoke(app, ["search", "--help"])
     assert result.exit_code == 0, result.output
-    assert "TODO: Phase 03" in result.output
+    for option in ("--lang", "--en", "--ta", "--k", "--explain"):
+        assert option in result.output
 
 
 def test_version() -> None:

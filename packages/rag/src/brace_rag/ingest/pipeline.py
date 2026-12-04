@@ -26,7 +26,7 @@ Progress = Callable[[str], None]
 
 # Bump when extraction code changes output (layout, repair chain, OCR, reconciliation): it is part
 # of the cache key, so cached pages are re-extracted.
-EXTRACTOR_VERSION = 4
+EXTRACTOR_VERSION = 5  # 5: OCR numbers aligned with the text layer's digits
 
 
 class OcrUnavailableError(RuntimeError):

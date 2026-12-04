@@ -109,6 +109,34 @@ class RepoPaths:
     def split_config(self) -> Path:
         return self.root / "eval" / "golden" / "split_config.yaml"
 
+    @property
+    def chunks(self) -> Path:
+        return self.processed_dir / "chunks.jsonl"
+
+    @property
+    def thresholds(self) -> Path:
+        return self.root / "config" / "thresholds.yaml"
+
+    @property
+    def index_dir(self) -> Path:
+        return self.root / "data" / "index"
+
+    @property
+    def embedding_cache_dir(self) -> Path:
+        return self.root / "data" / "index" / "cache"
+
+    @property
+    def qdrant_path(self) -> Path:
+        return self.root / "var" / "qdrant"
+
+    @property
+    def eval_reports(self) -> Path:
+        return self.root / "eval" / "reports"
+
+    @property
+    def retrieval_baseline(self) -> Path:
+        return self.root / "eval" / "baselines" / "retrieval.json"
+
     def rel(self, path: Path) -> str:
         """``path`` relative to the repo root, with forward slashes."""
         try:

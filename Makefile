@@ -30,10 +30,11 @@ help: ## List targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
 
 # ------------------------------------------------------------------ setup and services
-setup: ## uv sync + pnpm install + model pre-download (bge-m3 tokenizer; models in Phase 03)
+setup: ## uv sync + pnpm install + model pre-download (bge-m3 + bge-reranker-v2-m3, PyTorch weights)
 	$(UV) sync --all-packages
 	$(PNPM) --dir $(WEB) install
 	$(UV) run python -c "from brace_rag.ingest.tokens import hf_counter; hf_counter()"
+	$(UV) run python -c "from brace_rag.index.embed import DEFAULT_MODEL, local_model_path; from brace_rag.retrieve.rerank import DEFAULT_RERANKER; local_model_path(DEFAULT_MODEL); local_model_path(DEFAULT_RERANKER)"
 	@echo "Tesseract 5 with the 'tam' language pack is a system package: see docs/03-TECH-STACK.md."
 
 up: ## docker compose up: qdrant (PROFILE=full adds the api)
@@ -109,11 +110,12 @@ corpus-audit: ## Audit the corpus -> docs/reports/CORPUS_AUDIT.md
 ingest: ## Extract + chunk -> data/processed/ (make ingest DOC=<doc_id> for one document)
 	$(UV) run brace ingest run $(if $(DOC),--doc $(DOC))
 
-index: ## Build + export the index artifact
-	$(call todo,03)
+index: ## Build the Qdrant collection (alias `chunks`) + export data/index/{chunks.parquet,meta.json}
+	$(UV) run brace index build
+	$(UV) run brace index export
 
-search: ## Search the index: make search Q="..."
-	$(call todo,03)
+search: ## Search the index: make search Q="..." [ARGS="--explain --k 5"]
+	$(UV) run brace search "$(Q)" $(ARGS)
 
 rules-validate: ## Validate rules/registry.yaml + rules/facts.yaml (rule files: Phase 04)
 	$(UV) run brace rules validate
@@ -127,8 +129,8 @@ golden-stats: ## Golden set coverage matrix -> eval/golden/STATS.md
 schemas: ## Regenerate JSON Schemas from the Pydantic models
 	$(UV) run brace schemas
 
-eval-retrieval: ## recall@k on the golden set
-	$(call todo,03)
+eval-retrieval: ## recall@k on the golden set (verified items only, ADR-022): make eval-retrieval SPLIT=dev
+	$(UV) run brace eval retrieval --split $(or $(SPLIT),dev)
 
 eval-full: ## Full eval
 	$(call todo,06)

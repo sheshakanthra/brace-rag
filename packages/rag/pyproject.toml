@@ -5,8 +5,11 @@ description = "BRACE corpus, ingestion, indexing, retrieval, LLM layer and groun
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "httpx>=0.28",
+    "pyarrow>=18",
     "pydantic>=2.11",
     "pyyaml>=6.0.2",
+    "qdrant-client>=1.15",
+    "rapidfuzz>=3.13",
     "truststore>=0.10",
 ]
 
@@ -19,6 +22,10 @@ ingest = [
     "pillow>=11.0",
     "tokenizers>=0.23.3",
     "huggingface-hub>=2.5.0",
+]
+models = [
+    "flagembedding>=1.3",
+    "torch>=2.6",
 ]
 
 [build-system]

@@ -57,3 +57,11 @@ def test_normalize_whitespace_and_hyphenation() -> None:
 
 def test_normalize_is_nfc() -> None:
     assert normalize_text("கொ") == "கொ"
+
+
+def test_grouped_number_keeps_its_decimals() -> None:
+    # "₹2,761.80 lakh" was read as ₹2761 plus "80 lakh" (Phase 03 cross-check finding).
+    got = [
+        (n.kind, n.canonical) for n in extract_numbers("a sum of ₹2,761.80 lakh and ₹1,23,456.5")
+    ]
+    assert got == [("amount", "₹276180000"), ("amount", "₹123456.5")]

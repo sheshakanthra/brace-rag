@@ -1,0 +1,6 @@
+# Dev/test split of the golden set (docs/06-EVALUATION.md §4). Created in Phase 03 and FROZEN from now on:
+# never change seed or dev_ratio. Each item's split is computed, never stored:
+#   split = dev if int(sha1(f"{seed}:{id}"), 16) % 100 < dev_ratio*100 else test
+# Fix a skewed stratum by writing more items in it, never by changing the seed.
+seed: 13
+dev_ratio: 0.4

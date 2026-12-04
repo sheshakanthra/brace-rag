@@ -227,3 +227,165 @@ fill the index with off-topic text.
 - Parity gaps: the EN ranges `swwe-en` 53–59 and `hfw-en` 93–99 have no registry page in the TA
   counterpart, so TA coverage there is missing until a human adds those pages to the registry and
   re-runs `brace corpus scope --write`.
+
+### ADR-022 · The golden set is AI-drafted, human-verified; metrics count verified items only · Accepted · 2026-12-03
+**Context:** `docs/06-EVALUATION.md` assumed a hand-written golden set. The owner had Claude (claude.ai chat,
+not Claude Code) draft 128 items into `eval/golden/golden.yaml`, each with `author: claude-draft` and
+`verified: false`. CLAUDE.md non-negotiable 6 still holds: Claude Code never writes golden items and never
+sets `verified`. A hook blocks edits to `golden.yaml`.
+**Decision:**
+- The set is described as **AI-drafted, human-verified**, never as "hand-written".
+- An item counts toward any metric (recall@k, hit@k, MRR, nDCG, and later answer metrics) only once a human
+  has set `verified: true`, after checking the question, the cited PDF page, the quote and the expected
+  behaviour. `brace_evals.retrieval.eligible` enforces this (reasons: `example`, `unverified`,
+  `not_answer`, `no_evidence`), and every report prints N together with the skip reasons.
+- The dev/test split (`eval/golden/split_config.yaml`, seed 13, dev ratio 0.4) is computed over all items by
+  id hash, so verifying an item never moves it between splits.
+- While N = 0, a baseline gates nothing, and model choices use the registry probe (ADR-024) as a labelled
+  proxy that needs no golden items.
+**Consequences:**
+- Phase 03 retrieval tables report N = 0 (n/a) until verification starts. Recall numbers become meaningful
+  only as items are verified.
+- Unverified AI-drafted items carry the drafter's blind spots. The draft notes that some Tamil numbers were
+  wrong in the OCR text (fixed by ADR-023), so a reviewer should check the amounts against the PDF.
+
+### ADR-023 · Tamil OCR numbers take the text layer's digits; the English edition cross-checks them · Accepted · 2026-12-03
+**Context:** Tesseract's `tam` model misreads digits on the TAU-Marutham Policy Notes, mostly `1` as `4`
+(`₹1,000` → `₹4,000`, `₹1,329 crore` → `₹4,329 crore`), and sometimes drops an integer part (`₹1.20 lakh` →
+`₹20 lakh`). ADR-020's reconciliation fixed only punctuation (equal digit sequences). The text layer's
+Tamil letters are garbled, but its ASCII digits are correct on every page checked.
+**Decision:**
+1. Per OCR line or table cell, OCR number tokens are aligned in reading order with the text-layer tokens at
+   the same position (an LCS-style dynamic programme that prefers equal pairs).
+2. An aligned pair with different digits takes the **layer's value** only when it is a plausible misreading:
+   - both have ≥ 3 digits and the digit edit distance is ≤ max(1, len/4); or
+   - the layer token is `<int>.<ocr>` (dropped integer part).
+
+   One- and two-digit numbers are otherwise never overwritten, because the garbled layer also yields stray
+   digits.
+3. Each page records `number_corrections`, and every correction is logged (`OCR 4,000 -> 1,000`).
+   `EXTRACTOR_VERSION` 5.
+4. Independent check: every Tamil page is matched to the English twin page sharing the most significant
+   numbers. Each Tamil number is then looked up there (± 1 page, with or without a currency marker).
+   `INGESTION_SUMMARY.md` lists any number that is not confirmed. The cross-check reports only and changes
+   nothing, because the editions may legitimately differ.
+5. Fixed while doing this: `extract_numbers` lost the decimals of comma-grouped numbers
+   (`₹2,761.80 lakh` read as `₹2761` + `80 lakh`).
+**Consequences:**
+- 30 numbers changed on 22 of 99 Tamil pages, all in the owner's examples or the same `1`→`4` pattern
+  (e.g. `13.41`, `149.77`, `10,000`, section numbers `1.1.5`).
+- English cross-check: 489 of 582 Tamil numbers are confirmed and 21 are unconfirmed (all OCR noise: stray
+  digits, chart junk, a garbled acronym). The other 72 are on pages with no English match.
+- The gaps from ADR-021 are closed: swwe-ta 68–74 (EN 53–59) and hfw-ta 100–106 (EN 93–99) are now in the
+  registry and scope.
+- Remaining risk: a misread number with no layer counterpart (an image-only figure) is still only flagged,
+  not fixed.
+
+### ADR-024 · Retrieval bake-off: keep bge-m3 dense + sparse, 450-token chunks, query variants; the CPU reranker is a human decision · Accepted (reranker: 🛑 open) · 2026-12-04
+(The phase file says "append ADR-013", but that number is taken.)
+
+**Context:** Phase 03.9 compares embeddings, sparse on/off, rerankers, query variants and chunk size, and
+picks the best by dev Recall@5 with latency as the tie-breaker. The dev split has **N = 0** verified items
+(ADR-022), so Recall@5 cannot select anything.
+
+**Method:**
+- **Proxy: the registry probe** (`brace_evals/probe.py`).
+  - For each of the 22 schemes, it asks with the English name, the Tamil name and the first Tanglish alias:
+    66 queries.
+  - The variant is the other-language name, standing in for Phase 05's `query_en`/`query_ta`.
+  - A hit is a chunk overlapping a registry-cited page (eligibility or status evidence).
+  - It needs no golden items. It is also easy: scheme names, not real questions, so it saturates at hit@5,
+    and MRR@10 does the ranking.
+- **Two stages, because bge-reranker-v2-m3 costs about 2.8 s per (query, chunk) pair on this CPU**
+  (12th-gen Intel mobile, 12 torch threads). Tamil chunks fill the 512-token window, so a shorter
+  max_length does not help.
+  - Stage A: every first-stage dimension on the fused (RRF) ranking, with no reranker.
+  - Stage B: the reranker once, on the stage-A baseline, with a 20-candidate pool.
+- `gte-multilingual-reranker-base` was **not tested**: it needs `trust_remote_code=True`, which executes
+  Python from the model repo. That is a supply-chain risk not to take silently. A human can approve it
+  with a pinned revision.
+- **Qwen3-Embedding-0.6B was stopped:**
+  - Embedding 116 chunks took over 60 min (its tokenizer splits Tamil into many tokens, and chunks hit the
+    1024 cap).
+  - Query encoding measured ~3.4 s per query, most of the PRD's `/v1/ask` p95 budget of 6 s on 2 vCPU.
+  - Its quality was not validly measured: the first run hit a cache-key bug (below).
+- Licenses: bge-m3 MIT, bge-reranker-v2-m3 Apache-2.0, multilingual-e5-large-instruct MIT,
+  Qwen3-Embedding Apache-2.0. None are non-commercial.
+
+**Results (probe, N = 66 queries: 22 en / 22 ta / 22 tanglish; latency = mean ms per query on this CPU):**
+
+| Config | embed | sparse | reranker | variants | chunk | hit@1 | hit@5 | MRR@10 | ms/query |
+|---|---|---|---|---|---|---|---|---|---|
+| fused (stage-A baseline) | bge-m3 | on | none | on | 450 | 0.742 | 1.000 | 0.859 | 650¹ |
+| fused-dense-only | bge-m3 | off | none | on | 450 | 0.773 | 1.000 | 0.884 | 34 |
+| fused-no-variants | bge-m3 | on | none | **off** | 450 | 0.652 | **0.818** | **0.734** | 40 |
+| fused-chunk-300 | bge-m3 | on | none | on | **300** | 0.894 | 1.000 | **0.939** | 78 |
+| fused-chunk-600 | bge-m3 | on | none | on | 600 | 0.848 | 1.000 | 0.910 | 68 |
+| fused-e5+bge-sparse | e5-large-instruct | on (bge-m3) | none | on | 450 | 0.773 | 1.000 | 0.874 | 2,661 |
+| fused-e5-dense | e5-large-instruct | off | none | on | 450 | 0.788 | 0.955 | 0.864 | 2,826 |
+| rerank-bge@20 (stage B) | bge-m3 | on | bge-reranker-v2-m3, 20 candidates | on | 450 | 0.742 | 0.985 | 0.848 | **79,507** |
+| qwen3 (+sparse / dense) | Qwen3-Embedding-0.6B | — | none | on | 450 | — | — | — | stopped² |
+
+Per-form hit@5:
+- Without variants, Tanglish falls to **0.455** (EN and TA stay at 1.000).
+- With the reranker, Tanglish falls to 0.955.
+
+Full table with per-form columns: `eval/reports/2026-12-04-a9fc400-bakeoff/bakeoff.md`.
+
+Footnotes:
+- ¹ The first configuration pays the bge-m3 query encoding. Later configs reuse the query LRU, which is why
+  they show 0 ms embed.
+- ² Over 60 min to embed 116 chunks; ~3.4 s query encoding (see Method).
+
+**Decision:**
+- **Embedding: bge-m3**, dense + sparse in one model.
+  - e5-large-instruct is not better: MRR@10 0.874 with bge sparse vs 0.859 for bge-m3 fused, which is
+    within the probe's noise. Dense-only e5 is worse (hit@5 0.955).
+  - e5 is also ~2.6 s per query on CPU and truncates Tamil at 512 tokens.
+- **Sparse: keep it.**
+  - On the probe, dense-only ranks slightly higher (MRR 0.884 vs 0.859). But the probe asks with scheme
+    names only.
+  - The sparse half is there for exact terms in real questions (amounts, G.O. numbers, scheme acronyms),
+    which the probe does not test.
+  - Re-check on dev once it has verified items.
+- **Query variants: keep them.** They are the largest effect measured: without them hit@5 falls from 1.000
+  to 0.818 and MRR from 0.859 to 0.734. Phase 05 must produce `query_en`/`query_ta`.
+- **Chunk target: keep 450 for now.**
+  - 300 scores best on the probe (MRR 0.939) and 600 is second (0.910).
+  - Short name-queries favour small chunks, and the probe is saturated. Changing chunking re-ingests the
+    corpus and changes citations.
+  - So 300 is the leading candidate, to confirm on dev Recall@5 when ≥ 40 verified items exist. It needs
+    no other change.
+- **Reranker: open 🛑, see the report.**
+  - On the probe, bge-reranker-v2-m3 adds nothing (MRR 0.848 vs 0.859, hit@5 0.985 vs 1.000) and costs
+    **~80 s per query** on this 16-thread laptop with a 20-candidate pool.
+  - Production is an Oracle Ampere A1 with 2 OCPU (arm64), so it would be several times slower. Even the
+    Phase 08 ONNX-int8 plan (~2–3×) cannot reach the PRD's `/v1/ask` p95 < 6 s.
+  - The probe is the reranker's weakest test: its queries are bare names, not questions. In the 6 DoD
+    searches, it scored the correct #1 chunk 0.95–0.99 on all four EN/TA queries. On the two Tanglish
+    queries it scored every chunk ≤ 0.13, including the right one, which would trigger abstention rather
+    than a confident wrong answer.
+  - For the Pudhumai Penn Tanglish query, the **fused ranking had the correct chunk at #1**: swwe-en
+    p21–23, which contains "financial assistance of Rs.1,000". The reranker scored it 0.026 and demoted
+    it, because the chunk starts with §1.1.4 Protective Homes and only later reaches §1.1.5.
+  - Mixed-section chunks hurt the cross-encoder. This is one more argument for confirming the 300-token
+    target, or for splitting chunks at every numbered heading.
+  - So its *quality* stays plausible, but its *cost* on CPU does not.
+  - Options for the human:
+    - (a) No cross-encoder at query time. Fused ranking plus a calibrated dense-similarity confidence
+      for abstention (Phase 06). The reranker stays available offline for eval and calibration.
+    - (b) Approve `gte-multilingual-reranker-base`, a base-size encoder with roughly 3–4× fewer FLOPs (not measured), with `trust_remote_code` pinned to a
+      reviewed revision. Benchmark it with a 5–10 candidate pool, int8.
+    - (c) Keep bge-reranker-v2-m3 and accept the latency (violates NFR-2).
+  - Recommendation: (a) for v1, with (b) as a Phase 08 experiment. Until decided, `config` and code
+    keep the reranker on, because it is the documented baseline. `--rerank/--no-rerank` exists on
+    `brace search`.
+
+**Consequences:**
+- `config/thresholds.yaml` is unchanged.
+- Re-run `brace eval bakeoff` on dev once verified items exist.
+- Bug found and fixed during the bake-off:
+  - The embedding cache keyed files by the last path segment of the model id, so
+    `e5+sparse:BAAI/bge-m3` reused bge-m3's document vectors with e5 query vectors.
+  - All three models output 1024 dimensions, so nothing failed.
+  - Fixed by `cache_slug`, with a regression test. Pair configs now reuse the two single-model caches.

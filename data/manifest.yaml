@@ -144,6 +144,7 @@ documents:
   notes: ''
   ingest_pages:
   - 22-35
+  - 68-74
 - doc_id: tn-pn-2026-27-wdap-en
   scheme_ids:
   - da-maintenance-grant
@@ -230,6 +231,7 @@ documents:
   notes: ''
   ingest_pages:
   - 21-27
+  - 100-106
   - 367-373
 - doc_id: tn-pn-2026-27-bcmbc-en
   scheme_ids:

@@ -7,7 +7,7 @@ dependencies = [
   "typer>=0.16",
   "rich>=14.0",
   "brace-engine",
-  "brace-rag[ingest]",
+  "brace-rag[ingest,models]",
   "brace-evals",
   "brace-api",
 ]

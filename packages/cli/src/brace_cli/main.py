@@ -9,11 +9,20 @@ import io
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Annotated, TextIO
+from typing import TextIO
 
 import typer
 
-from brace_cli import __version__, corpus_cmd, golden_cmd, ingest_cmd, rules_cmd
+from brace_cli import (
+    __version__,
+    corpus_cmd,
+    eval_cmd,
+    golden_cmd,
+    index_cmd,
+    ingest_cmd,
+    rules_cmd,
+    search_cmd,
+)
 from brace_cli.schemas import schemas
 
 
@@ -33,15 +42,7 @@ STUB_GROUPS: dict[str, tuple[str, tuple[Stub, ...]]] = {
         "Tamil-aware extraction, normalization and chunking.",
         (),
     ),
-    "index": (
-        "Embedding, Qdrant collections and the index artifact.",
-        (
-            Stub("build", "03", "Embed chunks and build a Qdrant collection."),
-            Stub("export", "03", "Write data/index/{chunks.parquet,meta.json}."),
-            Stub("load", "03", "Rebuild a collection from the data/index artifact."),
-            Stub("alias", "03", "Point the `chunks` alias at a collection (--to <name>)."),
-        ),
-    ),
+    "index": ("Embedding, Qdrant collections and the index artifact.", ()),
     "rules": (
         "Eligibility rules: draft, validate, render, human review.",
         (
@@ -62,7 +63,6 @@ STUB_GROUPS: dict[str, tuple[str, tuple[Stub, ...]]] = {
     "eval": (
         "Evaluation runs and reports.",
         (
-            Stub("retrieval", "03", "recall@k / MRR on the golden set."),
             Stub("full", "06", "End-to-end: faithfulness, abstention, eligibility."),
             Stub("judge-sample", "06", "Sample judge decisions for human labeling."),
             Stub("judge-agreement", "06", "Judge vs human agreement (kappa)."),
@@ -112,8 +112,20 @@ COMMANDS: dict[str, tuple[tuple[str, Callable[..., None]], ...]] = {
         ("sections-sample", ingest_cmd.sections_sample),
         ("sections-score", ingest_cmd.sections_score),
     ),
+    "index": (
+        ("build", index_cmd.build),
+        ("export", index_cmd.export),
+        ("load", index_cmd.load),
+        ("alias", index_cmd.alias_cmd),
+        ("status", index_cmd.status),
+    ),
     "rules": (("validate", rules_cmd.validate),),
     "golden": (("validate", golden_cmd.validate), ("stats", golden_cmd.stats)),
+    "eval": (
+        ("retrieval", eval_cmd.retrieval),
+        ("bakeoff", eval_cmd.bakeoff),
+        ("latency", eval_cmd.latency),
+    ),
 }
 
 
@@ -129,19 +141,7 @@ def _register_groups(root: typer.Typer) -> None:
 
 _register_groups(app)
 app.command("schemas")(schemas)
-
-
-@app.command("search")
-def search(
-    query: Annotated[str, typer.Argument(help="The question, in Tamil, English or Tanglish.")],
-    lang: Annotated[str | None, typer.Option(help="Force query language: ta or en.")] = None,
-    en: Annotated[str | None, typer.Option("--en", help="English query variant.")] = None,
-    ta: Annotated[str | None, typer.Option("--ta", help="Tamil query variant.")] = None,
-    explain: Annotated[bool, typer.Option(help="Show retrieval scores per stage.")] = False,
-) -> None:
-    """Hybrid search over the index, printing top chunks. [Phase 03]"""
-    del query, lang, en, ta, explain
-    _todo("search", "03")
+app.command("search")(search_cmd.search)
 
 
 @app.command("version")

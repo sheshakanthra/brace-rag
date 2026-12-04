@@ -46,3 +46,6 @@ var/
 Thumbs.db
 .idea/
 *.swp
+
+# Embedding cache (rebuildable; Phase 03)
+data/index/cache/

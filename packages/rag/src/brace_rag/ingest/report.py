@@ -9,6 +9,7 @@ from statistics import mean, median
 
 from brace_rag.corpus.manifest import Manifest
 from brace_rag.ingest.config import IngestConfig
+from brace_rag.ingest.crosscheck import crosscheck, render_crosscheck
 from brace_rag.ingest.models import EXTRACTION_METHODS, Chunk, PageRecord
 
 SAMPLES_PER_DOC = 5
@@ -86,6 +87,9 @@ def render_summary(
         f"{cfg.detectors.integrity_max}/100 |",
         f"| OCR pages with mean confidence < {cfg.ocr.min_conf:.0f} | {len(low)} |",
         f"| Pages with OCR numbers not confirmed by the text layer | {len(unconfirmed)} |",
+        f"| OCR numbers corrected from the text layer (digit misreads) | "
+        f"{sum(p.number_corrections for p in all_pages)} on "
+        f"{sum(1 for p in all_pages if p.number_corrections)} page(s) |",
         f"| Chunks | {len(chunks)} |",
         "| Chunk tokens (min / median / max) | "
         + (f"{min(tokens)} / {median(tokens):.0f} / {max(tokens)}" if tokens else "—")
@@ -121,7 +125,9 @@ def render_summary(
             else f"| `{doc_id}` | {doc.lang} | 0 ({doc.pages}) | {ranges} | — |"
         )
 
-    lines += ["", "## Pages needing human review", ""]
+    corrections = {d: sum(p.number_corrections for p in ps) for d, ps in pages_by_doc.items()}
+    lines += ["", *render_crosscheck(crosscheck(manifest, pages_by_doc), corrections)]
+    lines += ["## Pages needing human review", ""]
     bad_ta = [p for p in ta if not integrity_ok(p, cfg)]
     if not (low or unconfirmed or bad_ta):
         lines.append("None.")

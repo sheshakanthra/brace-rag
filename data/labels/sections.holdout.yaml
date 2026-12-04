@@ -1,0 +1,454 @@
+# Section-classifier HELD-OUT sample (Phase 03, follow-up to Phase 02 DoD 4). A DEV ARTIFACT, not ground
+# truth. 50 chunks not in sections.sample.yaml (seeded draw 'sections-holdout-v1'); `label` filled in by
+# reading each excerpt WITHOUT looking at any classifier output. Used once, to compare the lexicon
+# classifier with an embedding classifier fitted only on sections.sample.yaml.
+version: 1
+items:
+- chunk_id: 24e8861e0871bc3d
+  doc_id: pmkisan-revised-operational-guidelines-en
+  page: 1
+  heading: 1. Scheme
+  excerpt: PRADHAN MANTRI KISAN SAMMAN NIDHI SCHEME (PM-KISAN SCHEME) OPERATIONAL GUIDELINES (REVISED AS ON 29.03.2020)
+    MINISTRY OF AGRICULTURE & FARMERS’ WELFARE DEPARTMENT OF AGRICULTURE, COOPERATION & FARMERS’ WELFARE (DAC&FW)
+    PRADHAN MANTRI KISAN SAMMAN NIDHI (PM-KISAN) SCHEME OPERATIONAL GUIDELINES 1. Scheme With a view to provide
+    income support to all landholding farmers’ families in the country, having cultivable land, t
+  label: general
+- chunk_id: 6bc9955f491e7d60
+  doc_id: pmkisan-revised-operational-guidelines-en
+  page: 2
+  heading: 4 Exclusions > 4.1 The following categories of beneficiaries of higher economic status shall not be
+  excerpt: 'iii) All serving or retired officers and employees of Central / State Government Ministries / Offices
+    / Departments and their field units, Central or State PSEs and Attached offices / Autonomous Institutions under
+    Government as well as regular employees of the Local Bodies (Excluding Multi Tasking Staff / Class IV / Group
+    D employees) iv) All superannuated / retired pensioners whose monthly pension is Rs.10,000/- or '
+  label: eligibility
+- chunk_id: 21f7fb951a7ad088
+  doc_id: pmkisan-revised-operational-guidelines-en
+  page: 4
+  heading: 5. Methodology for calculation of benefit
+  excerpt: 5.3.4 The State Governments have to put in place the administrative mechanism based on their existing
+    land revenue administrative regime to take care of formulations. There should be clear cut responsibility entrusted
+    to the officials responsible for undertaking mutation of land records. i) In case of correction of land record
+    for recording land ownership accrued due to inheritance before 01.12.2018 then the eligibil
+  label: eligibility
+- chunk_id: b1d42a2d1e859450
+  doc_id: pmkisan-revised-operational-guidelines-en
+  page: 4
+  heading: 5. Methodology for calculation of benefit
+  excerpt: 5.3.3 Subsequent to 01.02.2019, there could be change in ownership due to the following reasons:- i)
+    Transfer of ownership due to inheritance resulting out of death of the land owner. In such cases the family
+    of the successors would be entitled to the benefits, if otherwise eligible as per scheme guidelines. ii) In
+    cases of cultivable land transferred to other persons through Sale Deed, Partition Deed, Gift Deed, etc
+  label: eligibility
+- chunk_id: e584b4753c713a26
+  doc_id: pmkisan-revised-operational-guidelines-en
+  page: 6
+  heading: 6. Strategy for Implementation
+  excerpt: 6. Strategy for Implementation 6.1 The States shall prepare database of eligible beneficiary land holder
+    farmer families in the villages capturing the Name, Age, Gender, Category (SC/ST), Aadhaar Number, Bank Account
+    Number and the Mobile Number of the beneficiaries. Responsibility of identifying the land holder farmer family
+    eligible for benefit under the scheme shall be of the State / UT Government. In case of bene
+  label: process
+- chunk_id: 1b981b40224e5e07
+  doc_id: tn-pn-2026-27-agri-en
+  page: 79
+  heading: '1.15. Staff Structure in Department of Agriculture > Table: 1.9 – Technical Officers'
+  excerpt: 76 77 S. Sanctioned Name of the Post No Strength 18 Telephone Operator 2 19 Other Staff 549 Total Ministerial
+    and other 5,514 staff 78
+  label: general
+- chunk_id: 42f7e6d83af33859
+  doc_id: tn-pn-2026-27-agri-ta
+  page: 101
+  heading: ''
+  excerpt: இத்திட்டத்தை டுசயல்படுத்துவதற்காக, 2026-27 ஆம் ஆண்டில் மொத்தம் ரூ.5.00 இலட்சம் நிதி ஒதுக்கீடு செய்யப்படும்.
+    1.12.5. சிறந்த உயிர்ம விவசாயிக்கான நம்மாழ்வார் விருது உயிர்ம வேளாண்மையைச் சிறப்பாக மேற்கொண்டு, இதர உழவர்களையும்
+    உயிர்ம வேளாண்மையைப் பின்பற்ற ஊக்குவிக்கும் வகையில், ஒவ்வொரு ஆண்டும் 3 விவசாயிகளுக்கு “நம்மாழ்வார் விருது” வழங்கப்படுகிறது.
+    2026-27 ஆம் ஆண்டிலும் இவ்வகையில் ஐந்து விவசாயிகளுக்கு பாராட்டுப் பத்திரத்துடன
+  label: general
+- chunk_id: 6439b742c5b9b84f
+  doc_id: tn-pn-2026-27-agri-ta
+  page: 105
+  heading: ''
+  excerpt: 102 அட்டவணை :1.10.- அமைச்சு மற்றும் இதர பணியாளர்கள் | வ. எண் | | ஒப்பளிக்கப்பட்ட பணியிடங்கள் | |---|---|---|
+    | 1 | துணை இயக்குநர் நிர்வாகம்) | 2 | | 2 | | 34 | | 3 | கண்காணிப்பாளர் | 185 | | 4 | | 642 | | 5 | இளநிலை உதவியாளர்
+    | 388 | | 6 | | 366 | | 7 | கண்காணிப்பாளர் யிணையம்) | 148 | | 8 | ம் ௱ளர்மிணைய | 249 | | 9 | இளநிலை உதவியாளர்
+    (பிணையம்) | 572 | | 10 | சுருக்குத் தட்டச்சர் குரம்% | 1 | | 11 | சுருக்குத் தட்டச்ச
+  label: general
+- chunk_id: e4b45bd246d8f9e6
+  doc_id: tn-pn-2026-27-bcmbc-ta
+  page: 12
+  heading: ''
+  excerpt: சார்ந்த மக்கள் கல்வியில் முன்னேற்றம் அடையும் வகையில் விடுதி வசதிகள் ஏற்படுத்தித் தருதல், கல்வி உதவித்தொகை
+    வழங்குதல், சீருடை வழங்குதல், சிறப்பு வழிகாட்டி நூல்கள் வழங்குதல், கிராமப்புற மாணவியருக்கு ஊக்கத்தொகை வழங்குதல்,
+    மிதிவண்டிகள் வழங்குதல், மதுரை, தேனி மற்றும் திண்டுக்கல் மாவட்டங்களில் பிரமலைக் கள்ளருக்கென கள்ளர் சீரமைப்புப்
+    பள்ளிகள் நடத்துதல் ஆகிய பல்வேறு திட்டங்களை அரசு செயல்படுத்தி வருகிறது. 3.1. கல்வி உதவித்தொகை
+  label: general
+- chunk_id: a1124e0cf2d75996
+  doc_id: tn-pn-2026-27-fisheries-en
+  page: 24
+  heading: 6.1 Marine Fishers Welfare Schemes > 6.1.1 Special Allowance for Lean Fishing Period
+  excerpt: 6.1.1 Special Allowance for Lean Fishing Period Fishing operations are often curtailed during the lean
+    fishing seasons, owing to adverse weather conditions and safety advisories. To compensate for the resultant
+    loss of income, the Government provides a special allowance of Rs.6,000/- per marine fishermen family during
+    this challenging period. Table No. 4 Lean Fishing Period in Tamil Nadu | Sl.No. | Districts | Period
+  label: benefits
+- chunk_id: ceaf696286ad7d58
+  doc_id: tn-pn-2026-27-fisheries-ta
+  page: 25
+  heading: ''
+  excerpt: '| வ. எண் | | காலம் | |---|---|---| | 1. | திருவள்ளூர் - இராமநாதபுரம் (11-மாவட்டங்கள்) | அக்டோபர் - டி
+    சம்பர் | | 2. | தூத்துக்குடி மற்றும் திருநெல்வேலி மாவட்டம் | | | 3. | | | கடந்த ஆண்டில், 1,90,661 மீனவக் குடும்பங்களுக்கு
+    ரூ.6,000. விதம் நிவாரணத்தொகை ளூ:114.39 கோடி விடுவிக்கப்பட்டுள்ளது. நடப்பாண்டின் திருத்த வரவு-செலவு திட்ட மதிப்பீட்டு
+    அறிக்கையில் அறிவித்தவாறு, 22 இந்நிவாரணத்தொகை ரூ.6,000-லிருந்து ரூ.7,000ஆக உயர்த'
+  label: benefits
+- chunk_id: df2a9021e142eadc
+  doc_id: tn-pn-2026-27-fisheries-ta
+  page: 29
+  heading: ''
+  excerpt: 2026 வரையில் ரூ.96.55 கோடி வரிவிலக்குடன் 25,270 கி.லி எரியெண்ணெய் விநியோகிக்கப்பட்டுள்ளது. 26 6.1.6 மானிய
+    விலையில் தொழிலக மண்ணெண்ணெய் வழங்குதல் தூத்துக்குடி, திருநெல்வேலி மற்றும் கன்னியாகுமரி மாவட்டங்களில் பதிவு செய்யப்பட்ட
+    இயந்திரம் பொருத்தப்பட்ட மீன்பிடி படகுகளுக்கு, லிட்டருக்கு ரூ.25 என்ற மானிய விலையில் ஒரு படகிற்கு, ஆண்டுன்றுக்கு
+    3,700 லிட்டர் கதொழிலகை மண்ணெண்ணெய் வழங்கப்பட்டு வருகிறது. தூத்துக்குடி மற்றும் திருந
+  label: benefits
+- chunk_id: 90e77c5e7017a735
+  doc_id: tn-pn-2026-27-hfw-en
+  page: 20
+  heading: 1.6. Ensuring Financial Protection as a Public Health Commitment
+  excerpt: 1.6. Ensuring Financial Protection as a Public Health Commitment Reducing Out-of-Pocket Expenditure (OOPE)
+    for health care remains a cornerstone of Tamil Nadu's commitment to Universal Health Coverage. As per the NSSO,
+    Medicines and diagnostics constitute the largest share of healthcare expenditure borne by households, often
+    resulting in delayed care-seeking and financial hardship. Tamil Nadu has addressed this chall
+  label: general
+- chunk_id: bb3f6d27245c6728
+  doc_id: tn-pn-2026-27-hfw-en
+  page: 23
+  heading: '1.7. The Road Ahead: A Health System equal to its Promise'
+  excerpt: 20 responsibility for health and stronger partnerships with communities, local governments, academic
+    institutions and development partners. A resilient health system requires a competent, motivated and equitably
+    distributed workforce. To address challenges related to workforce availability, skill mix, deployment, retention
+    and governance, Tamil Nadu is developing a Comprehensive Human Resources for Health Strategy un
+  label: general
+- chunk_id: b018e3ab99e74dec
+  doc_id: tn-pn-2026-27-hfw-en
+  page: 93
+  heading: ''
+  excerpt: Acute Malnutrition (SAM) and Moderate Acute Malnutrition (MAM), particularly those with medical complications.
+    NRCs provide facility-based care through therapeutic feeding, medical treatment, growth monitoring and nutritional
+    rehabilitation under the supervision of trained healthcare personnel. These centres also focus on counselling
+    mothers and caregivers regarding appropriate infant and young child feeding practice
+  label: general
+- chunk_id: 65b6c1236e1f1cf3
+  doc_id: tn-pn-2026-27-hfw-en
+  page: 96
+  heading: 3.9.2. Community Based Child Health Interventions (April 2025 - March 2026) > 3.9.2.1. Home Based Newborn
+    Care (HBNC)
+  excerpt: emphasis on reaching families in rural and remote areas. During the period April 2025 – March 2026, 7,03,346
+    newborns received HBNC services through the frontline health worker network. Home-based support to children
+    aged 3 to 15 months through five scheduled visits at 3rd, 6th, 9th, 12th and 15th months by Village Health Nurses
+    (VHNs) and Urban Health Nurses (UHNs) focus on promoting early childhood development, mon
+  label: general
+- chunk_id: 63f611e995e3ddef
+  doc_id: tn-pn-2026-27-hfw-en
+  page: 97
+  heading: 3.9.3. Mother's Absolute Affection (MAA) Programme
+  excerpt: 3.9.3. Mother's Absolute Affection (MAA) Programme The Mother's Absolute Affection (MAA) Programme is
+    an initiative aimed at promoting, protecting and supporting breastfeeding and optimal Infant and Young Child
+    Feeding (IYCF) 94 practices. The programme focuses on improving early initiation of breastfeeding within one
+    hour of birth, exclusive breastfeeding for the first six months of birth, continued breastfeeding up
+  label: general
+- chunk_id: e5224a41d8499764
+  doc_id: tn-pn-2026-27-hfw-en
+  page: 99
+  heading: 3.9.5. Vitamin A Supplementation Programme
+  excerpt: 3.9.5. Vitamin A Supplementation Programme The Vitamin A Supplementation Programme is a targeted public
+    health initiative aimed at providing paediatric dose Vitamin A syrup to infants and children aged 6 to 59 months,
+    biannually ensuring wide coverage across all Districts. The 96
+  label: general
+- chunk_id: 4ece9f4b9a509dbb
+  doc_id: tn-pn-2026-27-hfw-en
+  page: 335
+  heading: '6.6. MMR and IMR Trend as per SRS > 6.6.1. Dr. Muthulakshmi Reddy Maternity Benefit Scheme (MRMBS) >
+    Table 6.1: Dr. MRMBS-PMMVY Scheme Installment details'
+  excerpt: '| Installment | Term of Installment | Total Amount (In Rs.) | First Pregnancy (For both Male and Female
+    Child) | | 2nd Female Child | | 2nd Male Child | Higher Order Birth mothers & Migrant mothers from other state
+    | |---|---|---|---|---|---|---|---|---| | | | | MRMBS (IFHRMS Treasury) | PMMVY 2.0 (DBT from SNA) | MRMBS (IFHRMS
+    Treasury) | PMMVY 2.0 (DBT from SNA) | | | | Nutrition Kit-1 | 3rd month of pregnancy | 2,'
+  label: benefits
+- chunk_id: 7cd49d428f273c4d
+  doc_id: tn-pn-2026-27-hfw-en
+  page: 336
+  heading: 6.6. MMR and IMR Trend as per SRS > 6.6.2 Thaimaaman Thanga Mothiram Thittam
+  excerpt: 6.6.2 Thaimaaman Thanga Mothiram Thittam To further strengthen maternal and newborn welfare and to reinforce
+    public confidence in Government health institutions, the Government of Tamil Nadu has launched the Thaimaaman
+    Thanga Mothiram Thittam. Rooted in the cultural tradition 333 of “Thaimaaman Seer”, the scheme provides a onegram
+    gold ring to every newborn delivered in Government health facilities, symbolising the S
+  label: benefits
+- chunk_id: ce3148c81a6d2007
+  doc_id: tn-pn-2026-27-hfw-ta
+  page: 25
+  heading: ''
+  excerpt: 22 சேவைகளை தமிழ்நாடு மேலும் வலுப்படுத்தும். அதேபோன்று, மனநலமும் அனைவருக்கும் நலவாழ்வு (Universal Health
+    Coverage) அணுகுமுறையின் முக்கிய அங்கமாக ஒருங்கிணைக்கப்பட்டு, மனநல பாதிப்பினை ஆரம்ப நிலையிலேயே கண்டறிதல், சுயதீங்கு
+    (Self-harm) தடுப்பு, போதைப்பழக்கத்திற்கான மீட்பு சேவைகள், மனநல சிகிச்சை, உளவியல், சமூக ஆதரவு மற்றும் சமூக அளவிலான
+    மறுவாழ்வு சேவைகள் ஆகியவற்றிற்கான அமைப்புகள் வலுப்படுத்தப்படும். சுகாதார மேம்பாட்டு ஆதாய
+  label: general
+- chunk_id: c2f560a13c73621b
+  doc_id: tn-pn-2026-27-hfw-ta
+  page: 100
+  heading: ''
+  excerpt: ஆலோசனை வழங்கி ஊட்டச்சத்துக் குறைபாடு மீண்டும் ஏற்படாமல் தடுக்கின்றன. ஏப்ரல் 2025 - மார்ச் 2026 வரை மாநிலம்
+    முழுவதும் உள்ள 12 ஊட்டச்சத்து மறுவாழ்வு மையங்களில் 5,668 SAM மற்றும் MAM குழந்தைகள் அனுமதிக்கப்பட்டு சிகிச்சை
+    பெற்றுள்ளனர். 3.9.1.10. பாலூட்டல் மேலாண்மை நோய்வாய்ப்பட்ட மற்றும் குறைப்பிரசவ பச்சிளம் குழந்தைகளுக்கு தாய்ப்பாலே
+    மிகவும் சத்தான, சரியான ஊட்டச்சத்தை தரக்கூடிய தவிர்க்க முடியாத உணவாகும். பாதுகாப்பான, பதப்ப
+  label: general
+- chunk_id: 65919c2279a5f6b6
+  doc_id: tn-pn-2026-27-hfw-ta
+  page: 100
+  heading: 3.9.1.10. பாலூட்டல் மேலாண்மை
+  excerpt: '97 சேகரிக்கப்பட்டு 60,597 நோய்வாய்ப்பட்ட பச்சிளம் குழந்தைகள் பயணடைந்துள்ளனர். ஆ. பாலூட்டல் மேலாண்மை
+    அலகுகள் (LMU): தாய்மார்களுக்கு நேரடி பாலூட்டல் வழிகாட்டுதல் வழங்கி, சிறப்பு பச்சிளம் குழந்தை பராமரிப்பு பிரிவில்
+    அனுமதிக்கப்பட்ட பச்சிளம் குழந்தைகளுக்கு தேவையான தாய்ப்பாலை தனது தாயிடம் இருந்தே சேகரித்து சேமித்து விநியோகம்செய்யப்படுகிறது,
+    மிகையாக பெறப்பட்ட பாலை பதப்படுத்துதலுக்காக ஒருங்கிணைந்த பாலூட்டல் மேலாண்மை மையங்கள'
+  label: general
+- chunk_id: 5c8013d5bace7d6d
+  doc_id: tn-pn-2026-27-hfw-ta
+  page: 102
+  heading: 3.9.1.10. பாலூட்டல் மேலாண்மை
+  excerpt: 3.9.2.1. விட்டளவிலான பச்சிளம் குழந்தைகள் பராமரிப்பு (HBNC) கிராம சுகாதார செவிலியர்கள் (VHN), நகர்ப்புர
+    சுகாதார செவிலியர்கள் (UHN) மற்றும் ஆஷாக்கள் மூலம் பிறந்து முதல் 42 நாட்களில் 1, 3, 7, 14, 21, 28 மற்றும் 42
+    ஆம் நாட்களில் மொத்தம் 7 திட்டமிட்ட வீட்டு வருகைகள் நடத்தப்படுகின்றன. இந்த வருகைகள், அத்தியாவசிய பச்சிளம் குழந்தை
+    பராமரிப்பு, தாய்ப்பால் மட்டுமே கொடுப்பதை ஊக்குவித்தல், ஆபத்து அறிகுறிகளை கண்டறிதல், நோய்வாய்ப்பட
+  label: general
+- chunk_id: 49de44f53324a7e4
+  doc_id: tn-pn-2026-27-hfw-ta
+  page: 103
+  heading: 3.9.1.10. பாலூட்டல் மேலாண்மை
+  excerpt: 6 மற்றும் 9-ஆம் மாத HBYC வருகையின் போது, 9 மாதங்களில் செலுத்தப்படவேண்டிய MR தடுப்பூசியுடன் சேர்த்து,
+    டாக்டர் முத்துலட்சுமி ரெட்டி மகப்பேறு நிதி உதவித் திட்டத்தின் கீழ் இறுதி தவணையான ரூபாய் 2,000/- வழங்கப்படுகிறது.
+    ஏப்ரல் 2025 முதல் மார்ச் 2026 வரை கிராம சுகாதார செவிலியர்கள் மற்றும் நகர்ப்புர சுகாதார செவிலியர்கள் மூலம் 43,76,030
+    இல்லம் சார்ந்த சந்திப்புகள் நிகழ்ந்துள்ளன. 100 ஆ. அங்கன்வாடிப் பணியாளர்கள் மூலம் விட்டளவில
+  label: benefits
+- chunk_id: b8c9b49036386331
+  doc_id: tn-pn-2026-27-hfw-ta
+  page: 371
+  heading: ''
+  excerpt: '| | | aan | முதல் கர்ப்பம் (ஆண் மற்றும் பெண் குழந்தை இருவருக்கும்) | | இரண்டாவது பெண் குழந்தை | | மந்தை
+    | உயிருள்ள தாய்மார்கள் லிருந்து ௱£ர்கள் | |---|---|---|---|---|---|---|---|---| | ல் | தவணை காலம் | மொத்தத்
+    தொகை (emu | எம்.ஆர்.எம்.பி.எஸ் (ஐ.எஃப்.எச்.ஆர்.எம்.எஸ் கருவூலம்) | PMMVY 2.0 (SNA- இலிருந்து DBT) | எம்.ஆர்.எம்.பி.எஸ்
+    (ஐ.எஃப்.எச்.ஆர்.எம்.எஸ் கருவூலம்) | PMMVY 2.0 (SNA- இலிருந்து DBT) | இரண்டாவது ஆண் GL | இ'
+  label: benefits
+- chunk_id: af372d6a7774470d
+  doc_id: tn-pn-2026-27-hfw-ta
+  page: 373
+  heading: ''
+  excerpt: a5 இன்ற 96 Af மேறிரம், நமா க்ரந்த ரதிர்கந்திற்கன பென பக்கத் தாய் மற்றும் சேய்களின் நலனை மேலும் மேம்படுத்துவதற்கும்,
+    அரசு மருத்துவமனைகளின் மீது பொதுமக்கள் கொண்டுள்ள நம்பிக்கையை மேலும் வலுப்படுத்துவதற்கும், தமிழ்நாடு அரசு "தாய்மாமன்
+    தங்க மோதிரத் திட்டத்தை" அறிமுகப்படுத்தியுள்ளது. தமிழர் பண்பாட்டில் முக்கிய இடம் பெறும் "தாய்மாமன் சீர்" என்ற
+    பாரம்பரிய மரபை அடிப்படையாகக் கொண்ட இத்திட்டத்தின் கீழ், அரசு மருத்துவமனைகளில் பி
+  label: benefits
+- chunk_id: 7248a7ee3ade08cc
+  doc_id: tn-pn-2026-27-rd-ta
+  page: 293
+  heading: ''
+  excerpt: 'தொழில்நுட்பங்களைப் பயன்படுத்தி 6,175 கி.மீ நீளமுள்ள சாலைப் பணிகள் ரூ.3,666 கோடி செலவில் மேற்கொள்ளப்பட்டுள்ளன.
+    288 தமிழ்நாடு, 2026-ஆம் ஆண்டில் நடைபெற்ற பிரதம மந்திரி கிராம சாலைத் திட்டத்தின் 25-வது ஆண்டு விழாவின் போது,
+    பசுமை மற்றும் புதுமையான தொழில்நுட்பங்களைப் பயன்படுத்தி சாலை அமைக்கும் பணிகளைச் சிறப்பாகச் செயல்படுத்தியதற்காக,
+    மத்திய அரசின் ஊரக வளர்ச்சி அமைச்சகத்திடமிருந்து பாராட்டு சான்றிதழ் பெற்றுள்ளது. 7.5. பிரதம '
+  label: general
+- chunk_id: 48df0bb262cc7b5f
+  doc_id: tn-pn-2026-27-revenue-en
+  page: 31
+  heading: 2.11 Social Security Schemes (SSS) > 2.11.3 Beneficiaries under Social Security Schemes
+  excerpt: '2.11.3 Beneficiaries under Social Security Schemes As per July 2026 pension payment data, 35,29,716
+    persons have been benefitted under the following pension schemes. Table-2.5 | Sl. No. | Name of the Scheme |
+    Total Beneficiaries | |---|---|---| | 1 | Indira Gandhi National Old Age Pension Scheme | 13,93,015 | | 2 |
+    Indira Gandhi National Disability Pension Scheme | 66,969 | | 3 | Indira Gandhi National Widow Pension '
+  label: general
+- chunk_id: c5fdc0d5eb77614e
+  doc_id: tn-pn-2026-27-revenue-en
+  page: 32
+  heading: 2.11 Social Security Schemes (SSS) > 2.11.5 Disbursement of Pension through Direct Benefit Transfer (DBT)
+  excerpt: 2.11.5 Disbursement of Pension through Direct Benefit Transfer (DBT) As per G.O.(Ms) No.333, Revenue
+    and Disaster Management Department, dated 31.08.2024, the pension payments under Social Security Schemes are
+    centralized. Since September 2024, bills are prepared after due 29 validation through Global Beneficiary Master
+    (GBM) by the Directorate of Treasuries and Accounts and disbursed to the beneficiaries by the Comm
+  label: process
+- chunk_id: 5414106e9b870402
+  doc_id: tn-pn-2026-27-revenue-ta
+  page: 25
+  heading: ''
+  excerpt: 2.10 டிஜிட்டல் பயிராய்வு மஜிட்டல் பயிராய்வு செயலி வேளாண்மை துறையால் தமிழ்நாடு மின்ஆளுமை முகமையின் உதவியுடன்
+    உருவாக்கப்பட்டுள்ளது. பயிராய்வு செயலி புல எண், உட்பிரிவு எண், பயிர் பரப்பு, பயிரிடப்பட்ட பயிர்கள் ஆகிய தரவுகளை
+    பதிவு செய்ய ஏற்றதாக வடிவமைக்கப்பட்டுள்ளது. மீஜிட்டல் பயிராய்வு பணியை திறம்பட மேற்கொள்ள, செயல்பாட்டு வழிகாட்டுதல்கள்
+    அரசாணை (நிலை) எண்.15. வேளாண்மை-உழவர் நலத்துறை, நாள் 20.01.2026-இல் அரசு வெளியிட்டுள்ள
+  label: general
+- chunk_id: c47839cb65faf93b
+  doc_id: tn-pn-2026-27-revenue-ta
+  page: 27
+  heading: ''
+  excerpt: முதலமைச்சரின் உழவர் பாதுகாப்புத் திட்டம் ஆதரவற்ற/கணவரால் கைவிடப்பட்ட பெண்களுக்கான ஓய்வூதியத் திட்டம்
+    50 வயதிற்கு மேற்பட்ட ஆதரவற்ற திருமணமாகாத ஏழைப் பெண்களுக்கான ஓய்வூதியத் திட்டம் முகாம் வாழ் இலங்கைத் தமிழர் ஒய்வூதியத்
+    திட்டம் (OAP, DAP, DWP, DDWP) தகுதிகள் தமிழ்நாடு அரசின் முழு நிதி ஆதாரத்துடன் செயல்படுத்தப்பட்டு வரும் பின்வரும்
+    சமூக பாதுகாப்புத் திட்டங்களின் கீழ் பயன்பெற கீழ்க்காணும் தகுதிகளை அரசு நிர்ணயம் செய்துள்
+  label: eligibility
+- chunk_id: b52f17e8db755202
+  doc_id: tn-pn-2026-27-revenue-ta
+  page: 31
+  heading: ''
+  excerpt: '| | திட்டம் | தகுதிகள் | |---|---|---| | 1. | இந்திராகாந்தி தேசிய முதியோர் ஓய்வூதியத் திட்டம் | ஆதரவற்றவராகவும்,
+    வறுமைக்கோட்டிற்கு கீழ் உள்ளவராகவும் மற்றும் வயது- 60 மற்றும் அதற்கு மேல் உள்ளவராகவும் இருத்தல் வேண்டும். | |
+    2. | இந்திராகாந்தி தேசிய விதவையர் ஓய்வூதியத் திட்டம் | ஆதரவற்ற விதவையாகவும், வறுமைக்கோட்டிற்கு கீழ் உள்ளவராகவும்,
+    வயது - 40 மற்றும் அதற்கு மேல் உள்ளவராகவும் இருத்தல் வேண்டும். | | 3. | இந்திராகாந்தி'
+  label: eligibility
+- chunk_id: 4f829834599a24a7
+  doc_id: tn-pn-2026-27-revenue-ta
+  page: 33
+  heading: ''
+  excerpt: '| 3. | இந்திராகாந்தி தேசிய விதவையர் ஓய்வூதியத் திட்டம் | 300 | 900 | 1,200 | |---|---|---|---|---| |
+    4. | மாற்றுத் திறனுடையோர் ஓய்வூதியத் திட்டம் | - | 1,500 | 1,500 | | 5. | ஓய்வூதியத் திட்டம் | - | 1,200 | 1,200
+    | | 6. | முதலமைச்சரின் உழவர் பாதுகாப்புத் திட்டம் | - | 1,200 | 1,200 | | 7. | ஆதரவற்ற கணவரால் கைவிடப்பட்ட பெண்கள்
+    ஓய்வூதியத் திட்டம் | - | 1,200 | 1,200 | | 8. | 50 வயதிற்கு மேற்பட்ட திருமணமாகாத ஏழைப் பெண்'
+  label: benefits
+- chunk_id: d3b450142d3517bf
+  doc_id: tn-pn-2026-27-spi-en
+  page: 50
+  heading: 16. Way Forward
+  excerpt: '16. Way Forward Tamil Nadu''s flagship short-term skilling programme shall continue to provide industryaligned
+    training and employment opportunities to the youth. Building upon the foundation already laid through sector-specific
+    skilling, industry partnerships and placement support, the next phase of the programme shall focus on establishing
+    a comprehensive skilling-to-employment ecosystem which enables youth to move '
+  label: general
+- chunk_id: d3c1434ca5dfef38
+  doc_id: tn-pn-2026-27-spi-ta
+  page: 65
+  heading: ''
+  excerpt: தொழில்துறையின் தேவைகளுக்கு ஏற்ப திறன் பயிற்சியையும் தரமான வேலைவாய்ப்புகளையும் தொடர்ந்து வழங்கும். இதுவரை
+    துறைசார் திறன் பயிற்சி, தொழில்துறை கூட்டாண்மை மற்றும் வேலைவாய்ப்பு ஆதரவு ஆகியவற்றின் மூலம் உருவாக்கப்பட்ட வலுவான
+    அடீத்தளத்தை மேலும் வலுப்படுத்தும் வகையில், அடுத்த கட்டத்தில் பயிற்சியிலிருந்து வேலைவாய்ப்பிற்கு எனும் முழுமையான
+    திறன் மேம்பாட்டு சூழலை உருவாக்குவதில் கவனம் செலுத்தப்படும். இதன் மூலம், இளைஞர்கள் திறன் பய
+  label: general
+- chunk_id: b88fea898c4ef38b
+  doc_id: tn-pn-2026-27-spi-ta
+  page: 67
+  heading: III. மகளிர் உரிமைத் திட்டம்
+  excerpt: 64 ஓய்வூதியதாரர் அல்லாத தகுதி வாய்ந்த டெண்களும் இத்திட்டத்தின் பிற தகுதிகளைப் பூர்த்தி செய்து எவ்வித
+    தகுதியின்மை வகைபாட்டிலும் வரவில்லை எனில், மகளிர் உரிமைத் திட்டத்தில் விண்ணப்பிக்கத் தகுதியானவர்கள். பல்வேறு
+    அரசு துறைகளின் கீழ் சிறப்பு காலமுறை ஊதியம் (Special Time Scale) பெற்று பணியாற்றி, தற்போது ஓய்வூதியம் பெறும்
+    ஓய்வூதியதாரர்களின் குடும்பங்களில் உள்ள ஓய்வூதியதாரர்கள் அல்லாத தகுதி வாய்ந்த டுபண்கள், இத்திட்டத்தின் ப
+  label: eligibility
+- chunk_id: cc9e96880b96db80
+  doc_id: tn-pn-2026-27-swwe-en
+  page: 28
+  heading: 1.1.7 Marriage Assistance Schemes
+  excerpt: 25 In Tamil Nadu, lakhs of marriages are solemnized every year. In Tamil tradition, the ‘seer’ presented
+    by a brother symbolises love, affection, protection and family responsibility. The Government reaffirms its
+    commitment to stand by women in their safety and welfare by institutionalising this tradition as a welfare scheme.
+    Accordingly, under the Annan Seer Scheme the Government shall provide a gift of 8 grams of g
+  label: benefits
+- chunk_id: 140f9bdc5da7ded2
+  doc_id: tn-pn-2026-27-swwe-en
+  page: 53
+  heading: ''
+  excerpt: quality of life of transgender and intersex persons by ensuring esteem, equality and equitable access
+    to essential services. 1.4.2 Transgender Welfare Board Tamil Nadu Transgender Welfare Board established in the
+    year 2008 coordinates welfare measures through targeted interventions to secure dignity and socio-economic upliftment
+    of transgender persons. 1.4.3 Transgender Identity Card An initiative to provide an ident
+  label: general
+- chunk_id: 2054a03017bffecf
+  doc_id: tn-pn-2026-27-swwe-en
+  page: 58
+  heading: 1.4.11 Induction into Home Guard Force
+  excerpt: 1.4.11 Induction into Home Guard Force A special initiative has been launched to induct transgender persons
+    into Home Guard service to enhance employment opportunities, social recognition and participation of transgender
+    persons in public service. In the first phase, 50 transgender persons were trained and appointed in 6 Police
+    Commissionerates viz., Chennai, Avadi, Tambaram, Tiruchirapalli, Coimbatore and Madurai. 1
+  label: general
+- chunk_id: 0fc2ce03f0f25072
+  doc_id: tn-pn-2026-27-swwe-ta
+  page: 22
+  heading: ''
+  excerpt: செயல்பட்டு வருகின்றன. இம்மையங்கள் மூலம், தற்காலிக தங்குமிட வசதி, மருத்துவ உதவி, உளவியல் ஆலோசனை, இலவச
+    சட்ட உதவி, காவல்துறை உதவி மற்றும் பரிந்துரைச் சேவைகள் உள்ளிட்ட முழுமையான சேவைகள் பாதிக்கப்பட்ட பெண்கள் மற்றும்
+    அவர்களது குழந்தைகளுக்கு (அனைத்து வயதுடைய பெண் குழந்தைகள் மற்றும் 12 வயது வரை உள்ள ஆண் குழந்தைகள்) வழங்கப்படுகின்றன.
+    இம்மையங்கள் மகளிர் உதவி எண் (181) உடன் இணைக்கப்பட்டுள்ளன. மேலும், அவசரகால மீட்பு மற்றும் வெள
+  label: general
+- chunk_id: e0d7c3156fd69ce1
+  doc_id: tn-pn-2026-27-swwe-ta
+  page: 24
+  heading: ''
+  excerpt: உதவியுடன், காவல் துறை மூலம் பாதிக்கப்பட்ட பெண்களுக்கான நிவாரண நிதியிலிருந்து ஒவ்வொரு 21 பெண்ணுக்கும்
+    ரூ.10,000 நிவாரணத் தொகையாக வழங்கப்படுகிறது. சென்னை மற்றும் மதுரையில் செயல்படும் இரண்டு விழிப்புப்பணி இல்லங்கள்
+    தற்சமயம் பாதுகாப்பு இல்லங்களாக செயல்பட்டு வருகின்றன. 1.1.5. உயர்கல்வி சார் நிதியுதவி மூவலூர் இராமாமிர்தம் அம்மையார்
+    உயர்கல்வி உறுதித்திட்டம் - புதுமைப்பெண் திட்டம், மாணவிகள் இடைநிற்றல் இன்றி உயர்கல்வியைத் தொட
+  label: benefits
+- chunk_id: 0ca1a4c329e8560e
+  doc_id: tn-pn-2026-27-swwe-ta
+  page: 27
+  heading: ''
+  excerpt: சேர்க்கை மற்றும் வெளியேறுதல், கண்காணிப்பு மற்றும் அறிக்கை ஆகியவை இணைவயவழியில் பிரத்யேக வலைதளம் மூலம்
+    நிர்வகிக்கப்படுகின்றன. போட்டித் தேர்வுகள், நேர்காணல்கள், பயிலரங்குகள் அல்லது கூட்டங்களில் கலந்துகொள்ள நகரங்களுக்கு
+    வருகை தரும் பெண்களின் வசதிக்காக, இந்த விடுதிகள் ஒரு நாள் முதல் ஒரு வாரம் வரையிலான குறுகிய கால தங்குமிட வசதிகளையும்
+    வழங்குகின்றன. 24 இதுவரை, 21 மாவட்டங்களில் 2,282 பணிபுரியும் பெண்கள் தங்கும் வகையிலான 25 த
+  label: general
+- chunk_id: d249c84dbdf6b4be
+  doc_id: tn-pn-2026-27-swwe-ta
+  page: 32
+  heading: ''
+  excerpt: 29 தம்பதியினருக்கு உதவி வழங்குவதை நோக்கமாகக் கொண்டுள்ளது. டாக்டர் தர்மாம்பாள் அம்மையார் நினைவு விதவை
+    மறுமண உதவித் திட்டம் (1975) மறுமணம் செய்து கொள்ளும் விதவைகளுக்கு திருமண உதவி வழங்குகிறது. இதன் மூலம் அவர்களின்
+    சமூக மற்றும் பொருளாதார மறுவாழ்வுக்கு ஆதரவளிக்கப்படுகிறது. ஈ.வெ.ரா. மணியம்மையார் நினைவு ஏழை விதவைகளின் மகள்களுக்கான
+    திருமண உதவித் திட்டம் (1982) எழை விதவைகளின் மகள்களுக்கு திருமண் உதவி வழங்குகிறது. பொருளாதார ர
+  label: benefits
+- chunk_id: 742f52fa44866547
+  doc_id: tn-pn-2026-27-swwe-ta
+  page: 35
+  heading: ''
+  excerpt: ஒன்பது உறுப்பினர்களைக் கொண்டு செயல்படுகிறது. இது பெண்களின் அரசியலமைப்பு மற்றும் சட்டரீதியான பாதுகாப்புகளை
+    ஆராய்ந்து விசாரணை சய்கிறது. மேலும் அவற்றின் செயலாக்கத்தை கண்காணிக்கிறது. பெண்களைப் பாதிக்கும் நடைமுறையிலுள்ள
+    சட்டங்கள் மற்றும் கொள்கை விதிகளை இந்த 32
+  label: general
+- chunk_id: 5e3d279c9a570bb9
+  doc_id: tn-pn-2026-27-swwe-ta
+  page: 68
+  heading: ''
+  excerpt: 1.4.3 திருநர் அடையாள அட்டை திருநரின் பாலின அடையாளத்திற்கு சட்டப்பூர்வ அங்கீகாரம் வழங்குவதற்கும், அரசின்
+    நலத்திட்டங்களை எளிதில் பெறுவதற்கும் "திருநர்கள்" என்ற கைப்பேசி செயலி மூலம் இணையவழியில் அடையாள அட்டைகள் வழங்கப்பட்டு
+    வருகின்றன. தற்போது 11,938 அடையாள அட்டைகள் வழங்கப்பட்டுள்ளன. 1.4.4 மாதாந்திர உதவித்தொகை 40 வயதிற்கு மேற்பட்ட
+    ஆதரவற்ற திருநர்களுக்கு சமூகப் பாதுகாப்பு மற்றும் நிதி ஆதரவு வழங்கும் வகையில் இத்திட்டம் செயல
+  label: process
+- chunk_id: 2f8113a27ccb12e8
+  doc_id: tn-pn-2026-27-swwe-ta
+  page: 71
+  heading: ''
+  excerpt: 1.4.8 உயர்கல்வி உதவித்திட்டம் திருநர்கள் இடையூறு இன்றி உயர்கல்வியைத் தொடர்வதை உறுதி செய்யும் வகையில்,
+    கல்லூரிக் கல்விக் கட்டணம், விடுதிக் கட்டணம் மற்றும் தொடர்புடைய கல்விச் செலவுகளுக்கு நிதியுதவி வழங்கப்படுகிறது.
+    இதுவரை 24 திருநர் மாணவர்களுக்கு ரூ.21.80 இலட்சம் செலவிடப்பட்டுள்ளது. மேலும், புதுமைப் பெண் மற்றும் தமிழ் புதல்வன்
+    ஆகிய உயர்கல்வி உதவி திட்டங்களின் பயன்கள் திருநர் மாணவர்களுக்கும் விரிவுபடுத்தப்பட்டுள்ளன. தனி
+  label: benefits
+- chunk_id: 3367c1cd18bf9bae
+  doc_id: tn-pn-2026-27-wdap-en
+  page: 56
+  heading: 12.2. Replacement of Specific Assistive Devices
+  excerpt: 12.2. Replacement of Specific Assistive Devices New devices are replaced for the old/damaged ones to
+    ensure that the daily activities of Differently Abled Persons are not interrupted. Retrofitted petrol scooters
+    and motorised sewing machines are replaced after 10 years if it is found to be not in working condition. Similarly,
+    hearing aids and Braille 47 watches are replaced after 3 years if they are not in working co
+  label: benefits
+- chunk_id: 1e95f417d6ed99c9
+  doc_id: tn-pn-2026-27-wdap-ta
+  page: 71
+  heading: ''
+  excerpt: பழைய அல்லது சேதமடைந்த உதவி உபகரணங்களுக்குப் பதிலாக புதிய உபகரணங்கள் வழங்கப்படுகின்றன. மாற்றியமைக்கப்பட்ட
+    பெட்ரோல் ஸ்கூட்டர்கள் மற்றும் மோட்டார் மூலம் இயங்கும் தையல் இயந்திரங்கள் செயல்படும் நிலையில் இல்லாதது என கண்டறியப்பட்டால்,
+    அவை 10 ஆண்டுகளுக்குப் பிறகு மாற்றி வழங்கப்படுகின்றன. அதேபோல், கேட்கும் கருவிகள் மற்றும் பிரெய்லி கைக்கடிகாரங்கள்
+    செயல்படும் நிலையில் இல்லாவிட்டால், அவை 3 ஆண்டுகளுக்குப் பிறகு மாற்றி வழங்கப்படு
+  label: benefits
+- chunk_id: c2eefb8d00750038
+  doc_id: tn-pn-2026-27-wdap-ta
+  page: 76
+  heading: ''
+  excerpt: கூடுதலாக வழங்கப்பட்டு வருகிறது. "அதிக உதவி தேவைப்படும் மாற்றுத்திறனாளி" (High Support Needs) என மருத்துவக்
+    குழுவினரால் பறிந்துரைக்கப்படும் நபர்களுக்கு, இந்த உதவித்தொகை வழங்கப்படுகிறது. 65 இத்திட்டத்திற்காக 2026-2027-ஆம்
+    நிதியாண்டு வரவு செலவுத் கிட்டத்தில் ரூ.2761.80 இலட்சம் நிதி ஒதுக்கீடு செய்யப்பட்டுள்ளது. 14. படித்த வேலைவாய்ப்பற்ற
+    மாற்றுத் திறனாளிகளுக்கான நிவாரணத் தொகை படித்து முடித்து வேலைவாய்ப்பற்ற மாற்றுத்திறணாள
+  label: benefits

@@ -26,7 +26,7 @@ from brace_rag.ingest.extract import BBox, Line, PageLayout, TableLayout, union,
 from brace_rag.ingest.models import ExtractionMethod, Item, PageRecord
 from brace_rag.ingest.normalize import normalize_text
 from brace_rag.ingest.ocr import OcrLine, OcrResult, PageOcr, RegionMode, mean_conf
-from brace_rag.ingest.reconcile import BULLETS, ENUMERATOR, SAFE_CELL, reconcile
+from brace_rag.ingest.reconcile import BULLETS, ENUMERATOR, SAFE_CELL, reconcile_detail
 from brace_rag.ingest.tamil import (
     Converter,
     assess,
@@ -281,6 +281,14 @@ def layer_text_at(
 class _Ocrd:
     confs: list[float] = field(default_factory=list)
     mismatches: int = 0
+    corrections: list[tuple[str, str]] = field(default_factory=list)
+
+    def take(self, ocr_text: str, layer_text: str) -> str:
+        """Reconcile OCR text with the layer text at the same place; keep the counts."""
+        res = reconcile_detail(ocr_text, layer_text)
+        self.mismatches += res.mismatches
+        self.corrections += res.corrections
+        return res.text
 
 
 # --------------------------------------------------------------------------- page paths
@@ -303,10 +311,9 @@ def _text_path(
             p.text = ""
             continue
         res = ocr.region(p.bbox, p.mode)
-        p.text, mism = reconcile(" ".join(res.text.split()), p.raw)
+        p.text = acc.take(" ".join(res.text.split()), p.raw)
         p.confs = res.confs
         acc.confs += res.confs
-        acc.mismatches += mism
     styled = [Styled(p.text, p.bbox, p.size, p.bold, p.status == "ocr") for p in line_pieces]
     delta = cfg.layout.heading_size_delta
     positioned = [(it.y0, 0.0, it) for it in group_paragraphs(styled, layout.height, lang, delta)]
@@ -341,10 +348,8 @@ def _ocr_table(table: TableLayout, layout: PageLayout, ocr: PageOcr, acc: _Ocrd)
                 continue
             box = ocr.snap_cell(cell.bbox)
             res = ocr.region(box, "block", _cell_rotation(layout, cell.bbox))
-            text, mism = reconcile(" ".join(res.text.split()).strip("| "), cell.text)
-            out.append(text)
+            out.append(acc.take(" ".join(res.text.split()).strip("| "), cell.text))
             acc.confs += res.confs
-            acc.mismatches += mism
         rows.append(out)
     return rows
 
@@ -387,8 +392,7 @@ def _ocr_lines(
         layer = layer_text_at(layout, line.bbox, rotation)
         text, size, bold = line.text, body, False
         if layer is not None:
-            text, mism = reconcile(line.text, layer[0])
-            acc.mismatches += mism
+            text = acc.take(line.text, layer[0])
             size, bold = (layer[1], layer[2]) if rotation == 0 else (body, False)
         styled.append(Styled(text, line.bbox, size, bold, True))
     return styled
@@ -526,6 +530,8 @@ def process_page(
     ocr_conf = mean_conf(acc.confs)
     if acc.mismatches:
         log.append(f"number mismatches vs text layer: {acc.mismatches}")
+    for ocr_num, layer_num in acc.corrections:
+        log.append(f"number from text layer: OCR {ocr_num} -> {layer_num}")
 
     text = "\n\n".join(it.text for it in items if it.text)
     return PageRecord(
@@ -540,6 +546,7 @@ def process_page(
         ocr_conf=_round(ocr_conf, 2),
         low_confidence=ocr_conf is not None and ocr_conf < cfg.ocr.min_conf,
         number_mismatches=acc.mismatches,
+        number_corrections=len(acc.corrections),
         detectors_fired=fired,
         legacy_fonts=legacy,
         repair_log=log,

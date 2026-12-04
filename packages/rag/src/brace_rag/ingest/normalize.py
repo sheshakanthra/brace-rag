@@ -57,7 +57,7 @@ def join_lines(text: str, lang: str = "en") -> str:
 
 # --------------------------------------------------------------------------- numbers
 _CURRENCY = r"(?:₹|Rs\.?|INR|ரூபாய்|ரூ\.?)"
-_NUM = r"\d{1,3}(?:,\d{2})+,\d{3}|\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?"
+_NUM = r"(?:\d{1,3}(?:,\d{2})+,\d{3}|\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
 _SCALE_WORDS: tuple[tuple[re.Pattern[str], int], ...] = (
     (re.compile(r"^(?:lakhs?|lacs?|lakh|இலட்ச\S*|லட்ச\S*)$", re.I), 100_000),
     (re.compile(r"^(?:crores?|கோடி\S*)$", re.I), 10_000_000),

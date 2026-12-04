@@ -264,6 +264,7 @@ schemes:
       - {doc_id: tn-pn-2026-27-swwe-en, page: 22}
       - {doc_id: tn-pn-2026-27-swwe-en, page: 56, note: "extended to transgender students, relaxed criteria"}
       - {doc_id: tn-pn-2026-27-swwe-ta, page: 25}
+      - {doc_id: tn-pn-2026-27-swwe-ta, page: 71, note: "§1.4.8 (TA counterpart of EN p. 56, located by OCR in Phase 03)"}
     needs_review: true
     notes: "The TA edition says உறுதித்திட்டம் ('assurance scheme'); the 2026-27 EN edition says 'Assistance Scheme'."
 
@@ -287,6 +288,7 @@ schemes:
       - {doc_id: tn-pn-2026-27-swwe-en, page: 22}
       - {doc_id: tn-pn-2026-27-swwe-en, page: 56}
       - {doc_id: tn-pn-2026-27-swwe-ta, page: 26}
+      - {doc_id: tn-pn-2026-27-swwe-ta, page: 71, note: "§1.4.8 (TA counterpart of EN p. 56, located by OCR in Phase 03)"}
     needs_review: true
     notes: ""
 
@@ -407,6 +409,7 @@ schemes:
       - {doc_id: tn-pn-2026-27-hfw-en, page: 334, note: "co-branded MRMBS-PMMVY 2.0 framework"}
       - {doc_id: tn-pn-2026-27-hfw-en, page: 335, note: "eligible categories (cont.); Table 6.1 installments by parity"}
       - {doc_id: tn-pn-2026-27-hfw-ta, page: 370}
+      - {doc_id: tn-pn-2026-27-hfw-ta, page: 103, note: "§3.9.2.2 HBYC, final ₹2,000 instalment (TA counterpart of EN p. 96, located by OCR in Phase 03)"}
     needs_review: true
     notes: "In TN, PMMVY 2.0 is delivered co-branded with MRMBS (HFW p. 334), so PMMVY names are aliases here."
 

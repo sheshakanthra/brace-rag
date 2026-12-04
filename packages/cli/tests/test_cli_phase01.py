@@ -42,7 +42,7 @@ def scratch(tmp_path: Path) -> Path:
     [
         ("corpus", "data/manifest.yaml is valid"),
         ("rules", "rules/registry.yaml and rules/facts.yaml are valid"),
-        ("golden", "3 item(s) valid"),
+        ("golden", " item(s) valid: 0 error(s)"),
     ],
 )
 def test_committed_files_validate(group: str, ok: str) -> None:

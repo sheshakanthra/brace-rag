@@ -60,6 +60,9 @@ class PageRecord(_Strict):
     number_mismatches: int = Field(
         default=0, ge=0, description="OCR numbers whose digits are absent from the text layer"
     )
+    number_corrections: int = Field(
+        default=0, ge=0, description="OCR numbers replaced by the text layer's digits (misreads)"
+    )
     extract_seconds: float = Field(default=0.0, ge=0, description="wall time for this page")
     detectors_fired: list[str] = Field(default_factory=list, description="on the raw text layer")
     legacy_fonts: list[str] = Field(default_factory=list)
