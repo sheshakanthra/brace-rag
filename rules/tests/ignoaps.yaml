@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../schema/scenarios.schema.json
+# Scenario tests for ignoaps. Generated from the draft's source text: a human confirms each case.
+scheme_id: ignoaps
+as_of: '2026-12-01'
+cases:
+  - name: age 59
+    facts: {age_years: 59, is_bpl_household: true}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: age 60
+    facts: {age_years: 60, is_bpl_household: true}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: age 61
+    facts: {age_years: 61, is_bpl_household: true}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: not BPL
+    facts: {age_years: 60, is_bpl_household: false}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: BPL not answered
+    facts: {age_years: 60}
+    expect: UNKNOWN
+    expect_reason: MISSING_FACTS
+    expect_missing:
+      - is_bpl_household
+    origin: generated
+    needs_review: true

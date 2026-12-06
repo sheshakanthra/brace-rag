@@ -90,6 +90,26 @@ class RepoPaths:
         return self.root / "rules" / "registry.yaml"
 
     @property
+    def rules_dir(self) -> Path:
+        return self.root / "rules"
+
+    @property
+    def rules_schemes(self) -> Path:
+        return self.root / "rules" / "schemes"
+
+    @property
+    def rules_tests(self) -> Path:
+        return self.root / "rules" / "tests"
+
+    @property
+    def rules_draft_summary(self) -> Path:
+        return self.root / "docs" / "reports" / "RULES_DRAFT_SUMMARY.md"
+
+    @property
+    def rules_rendered(self) -> Path:
+        return self.root / "docs" / "reports" / "RULES_RENDERED.md"
+
+    @property
     def facts(self) -> Path:
         return self.root / "rules" / "facts.yaml"
 

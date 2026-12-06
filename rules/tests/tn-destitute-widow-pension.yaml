@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../schema/scenarios.schema.json
+# Scenario tests for tn-destitute-widow-pension. Generated from the draft's source text: a human confirms each case.
+scheme_id: tn-destitute-widow-pension
+as_of: '2026-12-01'
+cases:
+  - name: age 17
+    facts: {gender: female, marital_status: widowed, age_years: 17, fixed_assets_value_inr: 100000}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: age 18, assets at the limit
+    facts: {gender: female, marital_status: widowed, age_years: 18, fixed_assets_value_inr: 100000}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: age 19
+    facts: {gender: female, marital_status: widowed, age_years: 19, fixed_assets_value_inr: 100000}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: assets 99,999
+    facts: {gender: female, marital_status: widowed, age_years: 18, fixed_assets_value_inr: 99999}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: assets 1,00,001, no free house
+    facts: {gender: female, marital_status: widowed, age_years: 18, fixed_assets_value_inr: 100001, has_free_government_house: false}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: assets 1,00,001, free house
+    facts: {gender: female, marital_status: widowed, age_years: 18, fixed_assets_value_inr: 100001, has_free_government_house: true}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: married
+    facts: {gender: female, marital_status: married, age_years: 18, fixed_assets_value_inr: 100000}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: assets 1,00,001, house not answered
+    facts: {gender: female, marital_status: widowed, age_years: 18, fixed_assets_value_inr: 100001}
+    expect: UNKNOWN
+    expect_reason: MISSING_FACTS
+    expect_missing:
+      - has_free_government_house
+    origin: generated
+    needs_review: true

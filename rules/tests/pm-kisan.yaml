@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../schema/scenarios.schema.json
+# Scenario tests for pm-kisan. Generated from the draft's source text: a human confirms each case.
+scheme_id: pm-kisan
+as_of: '2026-12-01'
+cases:
+  - name: no exclusion applies
+    facts: {family_owns_cultivable_land_in_records: true, land_recorded_by_feb_2019_or_inherited: true, is_institutional_landholder: false, family_member_holds_public_office: false, family_member_government_employee: false, family_member_monthly_pension_inr: 0, family_member_paid_income_tax: false, family_member_registered_professional: false, is_nri_family: false}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: pension 9,999
+    facts: {family_owns_cultivable_land_in_records: true, land_recorded_by_feb_2019_or_inherited: true, is_institutional_landholder: false, family_member_holds_public_office: false, family_member_government_employee: false, family_member_monthly_pension_inr: 9999, family_member_paid_income_tax: false, family_member_registered_professional: false, is_nri_family: false}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: pension 10,000
+    facts: {family_owns_cultivable_land_in_records: true, land_recorded_by_feb_2019_or_inherited: true, is_institutional_landholder: false, family_member_holds_public_office: false, family_member_government_employee: false, family_member_monthly_pension_inr: 10000, family_member_paid_income_tax: false, family_member_registered_professional: false, is_nri_family: false}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: pension 10,001
+    facts: {family_owns_cultivable_land_in_records: true, land_recorded_by_feb_2019_or_inherited: true, is_institutional_landholder: false, family_member_holds_public_office: false, family_member_government_employee: false, family_member_monthly_pension_inr: 10001, family_member_paid_income_tax: false, family_member_registered_professional: false, is_nri_family: false}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: paid income tax
+    facts: {family_owns_cultivable_land_in_records: true, land_recorded_by_feb_2019_or_inherited: true, is_institutional_landholder: false, family_member_holds_public_office: false, family_member_government_employee: false, family_member_monthly_pension_inr: 0, family_member_paid_income_tax: true, family_member_registered_professional: false, is_nri_family: false}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: no land in records
+    facts: {family_owns_cultivable_land_in_records: false, land_recorded_by_feb_2019_or_inherited: true, is_institutional_landholder: false, family_member_holds_public_office: false, family_member_government_employee: false, family_member_monthly_pension_inr: 0, family_member_paid_income_tax: false, family_member_registered_professional: false, is_nri_family: false}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: land bought after 2019
+    facts: {family_owns_cultivable_land_in_records: true, land_recorded_by_feb_2019_or_inherited: false, is_institutional_landholder: false, family_member_holds_public_office: false, family_member_government_employee: false, family_member_monthly_pension_inr: 0, family_member_paid_income_tax: false, family_member_registered_professional: false, is_nri_family: false}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: income tax not answered
+    facts: {family_owns_cultivable_land_in_records: true, land_recorded_by_feb_2019_or_inherited: true, is_institutional_landholder: false, family_member_holds_public_office: false, family_member_government_employee: false, family_member_monthly_pension_inr: 0, family_member_registered_professional: false, is_nri_family: false}
+    expect: UNKNOWN
+    expect_reason: MISSING_FACTS
+    expect_missing:
+      - family_member_paid_income_tax
+    origin: generated
+    needs_review: true

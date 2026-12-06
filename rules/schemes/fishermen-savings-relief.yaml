@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../schema/rule.schema.json
+# Savings-cum-Relief Scheme for Marine Fishermen. DRAFT: a human verifies it with `uv run brace rules review fishermen-savings-relief`.
+scheme_id: fishermen-savings-relief
+version: 1
+status: draft
+age_as_of: application_date
+
+eligibility:
+  all:
+    - cond: {fact: is_marine_fisher_family, op: is_true}
+      cite: {doc_id: tn-pn-2026-27-fisheries-en, page: 27, quote: Savings-cum-Relief Scheme for Marine Fishermen}
+    - any:
+        - cond: {fact: gender, op: eq, value: male}
+          cite: {doc_id: tn-pn-2026-27-fisheries-en, page: 27, quote: Savings-cum-Relief Scheme for Marine Fishermen}
+        - unclear:
+            about: {en: the separate savings scheme for marine fisherwomen, ta: கடல் மீனவப் பெண்களுக்கான தனிச் சேமிப்புத் திட்டம்}
+            cite: {doc_id: tn-pn-2026-27-fisheries-en, page: 27, quote: A similar scheme is implemented for marine fisherwomen}
+    - unclear:
+        about: {en: who can enrol and pay the contribution, ta: யார் பதிவு செய்து பங்களிப்புத் தொகை செலுத்தலாம்}
+        cite: {doc_id: tn-pn-2026-27-fisheries-en, page: 27, quote: 'each beneficiary contributes Rs.1,500/- which, along with the assistance of Rs.3,000/- from the State Government provides a relief of Rs.4,500/-'}
+
+display:
+  benefit:
+    en: '₹4,500 in the lean fishing months: your ₹1,500 plus ₹3,000 from the State.'
+    ta: 'மீன்பிடி குறைந்த மாதங்களில் ₹4,500: உங்கள் ₹1,500 மற்றும் மாநில அரசின் ₹3,000.'
+    cite: {doc_id: tn-pn-2026-27-fisheries-en, page: 27, quote: 'each beneficiary contributes Rs.1,500/- which, along with the assistance of Rs.3,000/- from the State Government provides a relief of Rs.4,500/-'}
+
+open_questions:
+  - The page does not say who can enrol, so the verdict can never be ELIGIBLE.
+  - Should the fisherwomen's scheme (p.27-28) be its own scheme?

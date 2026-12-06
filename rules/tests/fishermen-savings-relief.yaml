@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../schema/scenarios.schema.json
+# Scenario tests for fishermen-savings-relief. Generated from the draft's source text: a human confirms each case.
+scheme_id: fishermen-savings-relief
+as_of: '2026-12-01'
+cases:
+  - name: fisherman
+    facts: {is_marine_fisher_family: true, gender: male}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: fisherwoman
+    facts: {is_marine_fisher_family: true, gender: female}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: not a fishing family
+    facts: {is_marine_fisher_family: false}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: fishing family not answered
+    facts: {gender: male}
+    expect: UNKNOWN
+    expect_reason: MISSING_FACTS
+    expect_missing:
+      - is_marine_fisher_family
+    origin: generated
+    needs_review: true

@@ -150,12 +150,12 @@ points = client.query_points("chunks", prefetch=prefetch,
 - **Filter `flt`:** `doc_status = active` always. Add `scheme_ids ∈ resolved` when resolver confidence
   ≥ 0.9 and 1–2 schemes were resolved. If that returns fewer than 3 points, retry without the scheme
   filter.
-- **Rerank:** bge-reranker-v2-m3 on (original question, chunk text) for the `fused_k` candidates,
-  `normalize=True` (sigmoid → 0–1). Add a section boost (`+0.05` when the chunk section matches the
-  intent).
+- **Rerank: none at query time (ADR-025).** The fused order is the final order. `--rerank` on `brace search`
+  and `brace eval` runs bge-reranker-v2-m3 (and the section boost) for offline experiments. Phase 08 retries
+  it. Models that need `trust_remote_code` are never loaded.
 - **Diversity:** at most 3 chunks per document in the final `k` (default 6).
-- **Confidence:** `conf = max(reranked scores)`, compared against `τ_retrieval` (§8 A4). Calibrated in
-  Phase 06.
+- **Confidence:** `conf` is a dense-similarity score (defined in Phase 05, calibrated in Phase 06), compared
+  against `τ_retrieval` (§8 A4).
 
 ## 8. Abstention policy (reason codes)
 | Code | Trigger (deterministic) | Stage | `mode` | User gets |

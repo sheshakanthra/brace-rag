@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../schema/rule.schema.json
+# Annai Sathyavani Muthu Ammaiyar Ninaivu Free Supply of Sewing Machine Scheme. DRAFT: a human verifies it with `uv run brace rules review free-sewing-machine`.
+scheme_id: free-sewing-machine
+version: 1
+status: draft
+age_as_of: application_date
+
+eligibility:
+  all:
+    - any:
+        - cond: {fact: gender, op: eq, value: female}
+          cite: {doc_id: tn-pn-2026-27-swwe-en, page: 27, quote: 'eligible widows, destitute, deserted women and women belonging to economically weaker sections who are between 20 to 40 years of age.'}
+        - all:
+            - cond: {fact: gender, op: eq, value: transgender}
+              cite: {doc_id: tn-pn-2026-27-swwe-en, page: 27, quote: 'eligible widows, destitute, deserted women and women belonging to economically weaker sections who are between 20 to 40 years of age.'}
+            - unclear:
+                about: {en: whether transgender persons are covered, ta: திருநருக்கு இத்திட்டம் பொருந்துமா}
+                cite: {doc_id: tn-pn-2026-27-swwe-en, page: 27, quote: 'eligible widows, destitute, deserted women and women belonging to economically weaker sections who are between 20 to 40 years of age.'}
+    - cond: {fact: age_years, op: between, value: [20, 40]}
+      cite: {doc_id: tn-pn-2026-27-swwe-en, page: 27, quote: 'eligible widows, destitute, deserted women and women belonging to economically weaker sections who are between 20 to 40 years of age.'}
+    - unclear:
+        about: {en: 'who is an "eligible" widow, destitute or deserted woman, or in an economically weaker section', ta: '"தகுதியுள்ள" கணவரை இழந்த, ஆதரவற்ற, கைவிடப்பட்ட அல்லது பொருளாதாரத்தில் பின்தங்கிய பெண் யார்'}
+        cite: {doc_id: tn-pn-2026-27-swwe-en, page: 27, quote: 'eligible widows, destitute, deserted women and women belonging to economically weaker sections who are between 20 to 40 years of age.'}
+
+display:
+  benefit:
+    en: A free motorised sewing machine.
+    ta: மோட்டார் பொருத்திய இலவசத் தையல் இயந்திரம்.
+    cite: {doc_id: tn-pn-2026-27-swwe-en, page: 27, quote: motorized sewing machines are distributed}
+
+open_questions:
+  - '"eligible" is not defined (income limit, training certificate, priority order), so the verdict can never be ELIGIBLE. Add the Government Order.'
+  - The draft applies the 20 to 40 age limit to every group; the Tamil edition (p.32) supports that reading.
+  - The page does not say on which date age is counted; the draft uses the application date.

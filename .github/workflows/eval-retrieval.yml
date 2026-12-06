@@ -55,12 +55,11 @@ jobs:
         uses: actions/cache@v5
         with:
           path: .cache/huggingface
-          key: hf-bge-m3-reranker-v2-m3-v1
+          key: hf-bge-m3-v1
       - name: Pre-download models (PyTorch weights only)
         run: >-
           uv run python -c "from brace_rag.index.embed import DEFAULT_MODEL, local_model_path;
-          from brace_rag.retrieve.rerank import DEFAULT_RERANKER;
-          local_model_path(DEFAULT_MODEL); local_model_path(DEFAULT_RERANKER)"
+          local_model_path(DEFAULT_MODEL)"
       - name: Load the index artifact
         run: uv run brace index load
       - name: Retrieval eval, test split, gated on the baseline

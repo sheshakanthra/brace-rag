@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../schema/scenarios.schema.json
+# Scenario tests for ignwps. Generated from the draft's source text: a human confirms each case.
+scheme_id: ignwps
+as_of: '2026-12-01'
+cases:
+  - name: age 39
+    facts: {gender: female, marital_status: widowed, age_years: 39, is_bpl_household: true}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: age 40
+    facts: {gender: female, marital_status: widowed, age_years: 40, is_bpl_household: true}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: age 41
+    facts: {gender: female, marital_status: widowed, age_years: 41, is_bpl_household: true}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: married
+    facts: {gender: female, marital_status: married, age_years: 40, is_bpl_household: true}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: widower
+    facts: {gender: male, marital_status: widowed, age_years: 40, is_bpl_household: true}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: not BPL
+    facts: {gender: female, marital_status: widowed, age_years: 40, is_bpl_household: false}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: BPL not answered
+    facts: {gender: female, marital_status: widowed, age_years: 40}
+    expect: UNKNOWN
+    expect_reason: MISSING_FACTS
+    expect_missing:
+      - is_bpl_household
+    origin: generated
+    needs_review: true

@@ -62,7 +62,8 @@ def error_titles(lang: Lang) -> dict[str, str]:
 
 
 def _requested_lang(request: Request) -> Lang | None:
-    lang = request.query_params.get("lang")
+    """``?lang=``, else the body's ``lang`` when the route has parsed one."""
+    lang = request.query_params.get("lang") or getattr(request.state, "lang", None)
     return lang if lang in LANGS else None
 
 

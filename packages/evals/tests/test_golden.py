@@ -10,10 +10,9 @@ import yaml
 from brace_evals.golden import (
     Known,
     detect_script,
-    normalize_for_match,
-    processed_page_text,
     validate_golden,
 )
+from brace_rag.quotes import normalize_for_match, processed_page_text
 
 KNOWN = Known(
     scheme_ids=frozenset({"scheme-a", "scheme-b"}),

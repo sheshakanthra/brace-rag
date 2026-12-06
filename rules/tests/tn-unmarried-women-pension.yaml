@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=../schema/scenarios.schema.json
+# Scenario tests for tn-unmarried-women-pension. Generated from the draft's source text: a human confirms each case.
+scheme_id: tn-unmarried-women-pension
+as_of: '2026-12-01'
+cases:
+  - name: age 49
+    facts: {gender: female, marital_status: never_married, age_years: 49, fixed_assets_value_inr: 100000}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: age 50
+    facts: {gender: female, marital_status: never_married, age_years: 50, fixed_assets_value_inr: 100000}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: age 51
+    facts: {gender: female, marital_status: never_married, age_years: 51, fixed_assets_value_inr: 100000}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: married
+    facts: {gender: female, marital_status: married, age_years: 50, fixed_assets_value_inr: 100000}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: assets 1,00,001, no free house
+    facts: {gender: female, marital_status: never_married, age_years: 50, fixed_assets_value_inr: 100001, has_free_government_house: false}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: marital status not answered
+    facts: {gender: female, age_years: 50, fixed_assets_value_inr: 100000}
+    expect: UNKNOWN
+    expect_reason: MISSING_FACTS
+    expect_missing:
+      - marital_status
+    origin: generated
+    needs_review: true

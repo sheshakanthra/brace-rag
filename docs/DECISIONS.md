@@ -389,3 +389,50 @@ Footnotes:
     `e5+sparse:BAAI/bge-m3` reused bge-m3's document vectors with e5 query vectors.
   - All three models output 1024 dimensions, so nothing failed.
   - Fixed by `cache_slug`, with a regression test. Pair configs now reuse the two single-model caches.
+
+### ADR-025 · No reranker at query time; never load models that need `trust_remote_code` · Accepted (owner) · 2026-12-06
+**Context:** ADR-024 left the reranker open. On this CPU, bge-reranker-v2-m3 costs about 80 s per query and
+does not improve the probe.
+**Decision** (the owner chose option (a) of ADR-024):
+1. Queries are not reranked. The fused (RRF) order is the final order.
+2. **Models that need `trust_remote_code` are never loaded**, so ADR-024 option (b) is closed. A test fails
+   if any source file sets it to anything but `False`.
+3. Phase 08 retries bge-reranker-v2-m3 with `max_length` 512, batched inference and ONNX int8. It is kept
+   only if it beats no-rerank on the dev split within the latency budget.
+
+**Consequences:**
+- `brace search`, `brace eval retrieval` and `brace eval latency` default to `--no-rerank`. `make setup` and
+  CI no longer download the reranker. `/v1/meta` reports `"rerank": "none"`.
+- `confidence` is None without a reranker, so Phase 05 defines a dense-similarity confidence for A4 and
+  Phase 06 calibrates it.
+- The section boost was applied to rerank scores, so it is also off.
+
+### ADR-026 · Eligibility engine: where Phase 04 differs from docs/04 · Accepted · 2026-12-06
+**Decision:**
+1. **The engine reads no files.** docs/04 §10 showed `load_rules(path)` in the engine, but the engine must
+   have no I/O (ADR-017). `brace_rag.rulekit` loads files and checks quotes; the engine gets parsed data.
+2. **Exact age interval instead of "±1 year".** With only `age_years` and a fixed `age_as_of`, the engine
+   works out the one or two ages possible on that date. If they disagree, it asks for `date_of_birth`. This
+   is narrower than ±1 and still never off by one.
+3. **Digits in a quote must match exactly**, on top of fuzzy ≥ 95. A fuzzy match alone accepts "age 65" for
+   "age 60" in a long quote.
+4. **A quote that cannot be checked** (no page text, as in CI, because `data/processed/` is gitignored) is a
+   warning in `rules validate`, but it blocks `rules review`.
+5. **Display text (benefit, documents, how to apply) is withheld until the rule is verified**, because it is
+   reviewed together with the rule.
+
+**Consequences:** docs/04 §10 is updated. CI alone does not prove that quotes are on their pages; run
+`uv run brace rules validate` locally before verifying.
+
+### ADR-027 · First rule drafts written by Claude Code, not by DRAFT_CHAIN · Accepted · 2026-12-06
+**Context:** Task 04.7 drafts rules with the LLMs in `DRAFT_CHAIN`. No Gemini or Groq key is configured, and
+the only local model (qwen2.5 3B) is too weak for eligibility text in two languages.
+**Decision:**
+1. Claude Code wrote the 22 drafts and their scenario cases from the extracted page text. Every rule is
+   `status: draft`, every case is `origin: generated` and `needs_review: true`, and every quote passes the
+   same checks as an LLM draft.
+2. `brace rules draft` is built and tested with a fake provider. It keeps files that exist and drafts only
+   missing ones; `--force` redrafts, but never over a verified rule.
+
+**Consequences:** The same author wrote the rules and their tests, so passing scenarios show that a rule does
+what its author meant, not that the author read the document correctly. Only the human review shows that.

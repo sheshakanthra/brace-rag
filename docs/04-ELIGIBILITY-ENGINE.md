@@ -228,11 +228,11 @@ cases:
 
 ## 10. Interfaces
 ```python
-from brace_engine import load_registry, load_rules, evaluate_all, next_questions, render_rule
-reg = load_registry("rules/facts.yaml")
-rules = load_rules("rules/schemes", reg)          # validates; raises RuleSchemaError at load only
-results = evaluate_all(rules, facts, as_of=date(2026, 12, 2))   # only verified rules can be decisive
-questions = next_questions(results, reg, asked=set(), declined=set(), max_n=3)
+from brace_engine import evaluate_all, next_questions
+from brace_rag.rulekit import load_rulebook       # the engine does no file I/O (ADR-026)
+ruleset = load_rulebook(Path("rules")).ruleset    # validates; raises RulebookError at load only
+results = evaluate_all(ruleset, facts, as_of=date(2026, 12, 2))   # only verified rules can be decisive
+questions = next_questions(results, ruleset.facts, asked=set(), declined=set(), max_n=3)
 ```
 HTTP: `GET /v1/facts`, `POST /v1/eligibility/evaluate`, `GET /v1/schemes`, `GET /v1/schemes/{id}` (see
 `08-API-CONTRACT.md`).

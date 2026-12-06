@@ -1,0 +1,474 @@
+{
+  "$defs": {
+    "AllNode": {
+      "additionalProperties": false,
+      "description": "Every child must hold.",
+      "properties": {
+        "all": {
+          "items": {
+            "$ref": "#/$defs/Node"
+          },
+          "minItems": 1,
+          "title": "All",
+          "type": "array"
+        }
+      },
+      "required": [
+        "all"
+      ],
+      "title": "AllNode",
+      "type": "object"
+    },
+    "AnyNode": {
+      "additionalProperties": false,
+      "description": "At least one child must hold.",
+      "properties": {
+        "any": {
+          "items": {
+            "$ref": "#/$defs/Node"
+          },
+          "minItems": 1,
+          "title": "Any",
+          "type": "array"
+        }
+      },
+      "required": [
+        "any"
+      ],
+      "title": "AnyNode",
+      "type": "object"
+    },
+    "Bilingual": {
+      "additionalProperties": false,
+      "description": "User-facing text in both languages (bilingual parity is mandatory).",
+      "properties": {
+        "en": {
+          "minLength": 1,
+          "title": "En",
+          "type": "string"
+        },
+        "ta": {
+          "minLength": 1,
+          "title": "Ta",
+          "type": "string"
+        }
+      },
+      "required": [
+        "en",
+        "ta"
+      ],
+      "title": "Bilingual",
+      "type": "object"
+    },
+    "Cite": {
+      "additionalProperties": false,
+      "description": "The exact source text behind a node: document, 1-based PDF page, verbatim quote.",
+      "properties": {
+        "doc_id": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Doc Id",
+          "type": "string"
+        },
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "quote": {
+          "minLength": 3,
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "doc_id",
+        "page",
+        "quote"
+      ],
+      "title": "Cite",
+      "type": "object"
+    },
+    "Cond": {
+      "additionalProperties": false,
+      "description": "One testable condition on one fact.",
+      "properties": {
+        "fact": {
+          "title": "Fact",
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            "eq",
+            "ne",
+            "in",
+            "not_in",
+            "lt",
+            "lte",
+            "gt",
+            "gte",
+            "between",
+            "is_true",
+            "is_false",
+            "contains_any",
+            "contains_all"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "period": {
+          "anyOf": [
+            {
+              "enum": [
+                "annual",
+                "monthly",
+                "point_in_time"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Required on money facts: the period the value refers to",
+          "title": "Period"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "format": "date",
+                    "type": "string"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "fact",
+        "op"
+      ],
+      "title": "Cond",
+      "type": "object"
+    },
+    "CondNode": {
+      "additionalProperties": false,
+      "description": "A condition and the sentence it comes from.",
+      "properties": {
+        "cite": {
+          "$ref": "#/$defs/Cite"
+        },
+        "cond": {
+          "$ref": "#/$defs/Cond"
+        }
+      },
+      "required": [
+        "cond",
+        "cite"
+      ],
+      "title": "CondNode",
+      "type": "object"
+    },
+    "Display": {
+      "additionalProperties": false,
+      "description": "Cited scheme-page content, human-verified together with the rule.",
+      "properties": {
+        "benefit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DisplayItem"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "documents": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DisplayItem"
+          },
+          "title": "Documents",
+          "type": "array"
+        },
+        "how_to_apply": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DisplayItem"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "Display",
+      "type": "object"
+    },
+    "DisplayItem": {
+      "additionalProperties": false,
+      "description": "One cited, bilingual line on a scheme page.",
+      "properties": {
+        "cite": {
+          "$ref": "#/$defs/Cite"
+        },
+        "en": {
+          "minLength": 1,
+          "title": "En",
+          "type": "string"
+        },
+        "ta": {
+          "minLength": 1,
+          "title": "Ta",
+          "type": "string"
+        }
+      },
+      "required": [
+        "en",
+        "ta",
+        "cite"
+      ],
+      "title": "DisplayItem",
+      "type": "object"
+    },
+    "Node": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/AllNode"
+        },
+        {
+          "$ref": "#/$defs/AnyNode"
+        },
+        {
+          "$ref": "#/$defs/NotNode"
+        },
+        {
+          "$ref": "#/$defs/CondNode"
+        },
+        {
+          "$ref": "#/$defs/UnclearNode"
+        }
+      ]
+    },
+    "NotNode": {
+      "additionalProperties": false,
+      "description": "The child must not hold.",
+      "properties": {
+        "not": {
+          "$ref": "#/$defs/Node"
+        }
+      },
+      "required": [
+        "not"
+      ],
+      "title": "NotNode",
+      "type": "object"
+    },
+    "Unclear": {
+      "additionalProperties": false,
+      "description": "Something the source leaves open. Always UNKNOWN, so the engine abstains.",
+      "properties": {
+        "about": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "cite": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Cite"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Where the gap shows; null only when no source text exists"
+        }
+      },
+      "required": [
+        "about"
+      ],
+      "title": "Unclear",
+      "type": "object"
+    },
+    "UnclearNode": {
+      "additionalProperties": false,
+      "description": "See :class:`Unclear`.",
+      "properties": {
+        "unclear": {
+          "$ref": "#/$defs/Unclear"
+        }
+      },
+      "required": [
+        "unclear"
+      ],
+      "title": "UnclearNode",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Schema of one rule file. Only a human sets ``status: verified`` (``brace rules review``).",
+  "properties": {
+    "age_as_of": {
+      "anyOf": [
+        {
+          "const": "application_date",
+          "type": "string"
+        },
+        {
+          "format": "date",
+          "type": "string"
+        }
+      ],
+      "default": "application_date",
+      "title": "Age As Of"
+    },
+    "display": {
+      "$ref": "#/$defs/Display",
+      "default": {
+        "benefit": null,
+        "documents": [],
+        "how_to_apply": null
+      }
+    },
+    "effective_from": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Effective From"
+    },
+    "eligibility": {
+      "$ref": "#/$defs/Node"
+    },
+    "exclusions": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Node"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "open_questions": {
+      "default": [],
+      "description": "For the reviewer: what the drafter could not settle",
+      "items": {
+        "type": "string"
+      },
+      "title": "Open Questions",
+      "type": "array"
+    },
+    "review_notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Review Notes"
+    },
+    "scheme_id": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Scheme Id",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "verified",
+        "retired"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "verified_by": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Verified By"
+    },
+    "verified_on": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Verified On"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "scheme_id",
+    "version",
+    "status",
+    "eligibility"
+  ],
+  "title": "SchemeRule",
+  "type": "object"
+}

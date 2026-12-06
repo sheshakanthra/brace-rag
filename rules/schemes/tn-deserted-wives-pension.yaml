@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../schema/rule.schema.json
+# Destitute/Deserted Wives Pension Scheme. DRAFT: a human verifies it with `uv run brace rules review tn-deserted-wives-pension`.
+scheme_id: tn-deserted-wives-pension
+version: 1
+status: draft
+age_as_of: application_date
+
+eligibility:
+  all:
+    - any:
+        - cond: {fact: gender, op: eq, value: female}
+          cite: {doc_id: tn-pn-2026-27-revenue-en, page: 27, quote: Destitute/ Deserted Wives Pension Scheme}
+        - all:
+            - cond: {fact: gender, op: eq, value: transgender}
+              cite: {doc_id: tn-pn-2026-27-revenue-en, page: 27, quote: Destitute/ Deserted Wives Pension Scheme}
+            - unclear:
+                about: {en: whether transgender persons are covered, ta: திருநருக்கு இத்திட்டம் பொருந்துமா}
+                cite: {doc_id: tn-pn-2026-27-revenue-en, page: 27, quote: Destitute/ Deserted Wives Pension Scheme}
+    - cond: {fact: age_years, op: gte, value: 30}
+      cite: {doc_id: tn-pn-2026-27-revenue-en, page: 27, quote: 'Destitute. Age: 30 years and above. Must be legally divorced or deserted for not less than 5 years (or) obtained legal separation certificate from a competent Court of Law. Fixed assets: Not exceeding Rs.1,00,000'}
+    - any:
+        - cond: {fact: marital_status, op: in, value: [divorced, legally_separated]}
+          cite: {doc_id: tn-pn-2026-27-revenue-en, page: 27, quote: 'Destitute. Age: 30 years and above. Must be legally divorced or deserted for not less than 5 years (or) obtained legal separation certificate from a competent Court of Law. Fixed assets: Not exceeding Rs.1,00,000'}
+        - all:
+            - cond: {fact: marital_status, op: eq, value: deserted}
+              cite: {doc_id: tn-pn-2026-27-revenue-en, page: 27, quote: 'Destitute. Age: 30 years and above. Must be legally divorced or deserted for not less than 5 years (or) obtained legal separation certificate from a competent Court of Law. Fixed assets: Not exceeding Rs.1,00,000'}
+            - cond: {fact: years_deserted, op: gte, value: 5}
+              cite: {doc_id: tn-pn-2026-27-revenue-en, page: 27, quote: 'Destitute. Age: 30 years and above. Must be legally divorced or deserted for not less than 5 years (or) obtained legal separation certificate from a competent Court of Law. Fixed assets: Not exceeding Rs.1,00,000'}
+    - any:
+        - cond: {fact: fixed_assets_value_inr, op: lte, value: 100000, period: point_in_time}
+          cite: {doc_id: tn-pn-2026-27-revenue-en, page: 27, quote: 'Destitute. Age: 30 years and above. Must be legally divorced or deserted for not less than 5 years (or) obtained legal separation certificate from a competent Court of Law. Fixed assets: Not exceeding Rs.1,00,000'}
+        - all:
+            - cond: {fact: has_free_government_house, op: is_true}
+              cite: {doc_id: tn-pn-2026-27-revenue-en, page: 29, quote: The value of fixed assets or property of the applicant or beneficiary may not be taken into}
+            - unclear:
+                about: {en: whether a free Government house is left out of the asset limit for this pension, ta: இலவச அரசு வீடு இந்த ஓய்வூதியத்தின் சொத்து வரம்பில் சேர்க்கப்படுமா}
+                cite: {doc_id: tn-pn-2026-27-revenue-en, page: 29, quote: The value of fixed assets or property of the applicant or beneficiary may not be taken into}
+    - unclear:
+        about: {en: who counts as "destitute", ta: '"ஆதரவற்றவர்" என யார் கருதப்படுவர்'}
+        cite: {doc_id: tn-pn-2026-27-revenue-en, page: 27, quote: 'Destitute. Age: 30 years and above. Must be legally divorced or deserted for not less than 5 years (or) obtained legal separation certificate from a competent Court of Law. Fixed assets: Not exceeding Rs.1,00,000'}
+
+display:
+  benefit:
+    en: Pension of ₹1,200 a month.
+    ta: மாதம் ₹1,200 ஓய்வூதியம்.
+    cite: {doc_id: tn-pn-2026-27-revenue-en, page: 30, quote: Destitute / Deserted Wives Pension Scheme |  | - | Rs.1200 | Rs.1200}
+
+open_questions:
+  - The Policy Note says "destitute" but does not define it, so the verdict can never be ELIGIBLE. Add the Government Order that defines it.
+  - The free-house note (p.29-30) is printed under the NSAP table. Does it also apply to this State pension?
+  - The page does not say on which date age is counted; the draft uses the application date.
+  - Does "not less than 5 years" apply only to deserted wives (as drafted) or also to divorced ones?

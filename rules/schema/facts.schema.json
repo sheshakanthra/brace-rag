@@ -41,6 +41,10 @@
           "default": null,
           "title": "Derive From"
         },
+        "label": {
+          "$ref": "#/$defs/Bilingual",
+          "description": "Short noun phrase used in rendered rules and reasons"
+        },
         "labels": {
           "anyOf": [
             {
@@ -163,11 +167,17 @@
           ],
           "default": null,
           "title": "Values"
+        },
+        "why": {
+          "$ref": "#/$defs/Bilingual",
+          "description": "Why we ask, shown next to the question"
         }
       },
       "required": [
         "type",
+        "label",
         "ask",
+        "why",
         "sensitivity"
       ],
       "title": "Fact",

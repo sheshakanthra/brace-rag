@@ -30,9 +30,10 @@ async def healthz() -> HealthResponse:
 
 @router.get("/readyz", responses={503: {"description": "Not ready (problem+json)"}})
 async def readyz(request: Request) -> ReadyResponse:
-    """Readiness: pings Qdrant when ``QDRANT_URL`` is configured."""
+    """Readiness: the rules are loaded, and Qdrant answers when ``QDRANT_URL`` is configured."""
     settings: Settings = request.app.state.settings
-    checks: dict[str, CheckState] = {}
+    rules_ok = request.app.state.eligibility is not None
+    checks: dict[str, CheckState] = {"rules": "ok" if rules_ok else "fail"}
     if settings.qdrant_url:
         ok = await ping_qdrant(settings.qdrant_url, request.app.state.http_transport)
         checks["qdrant"] = "ok" if ok else "fail"

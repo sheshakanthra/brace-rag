@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=../schema/scenarios.schema.json
+# Scenario tests for cm-uzhavar-pathukappu-oap. Generated from the draft's source text: a human confirms each case.
+scheme_id: cm-uzhavar-pathukappu-oap
+as_of: '2026-12-01'
+cases:
+  - name: age 59
+    facts: {age_years: 59, is_landless_agricultural_labourer: true, fixed_assets_value_inr: 100000}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: age 60
+    facts: {age_years: 60, is_landless_agricultural_labourer: true, fixed_assets_value_inr: 100000}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: age 61
+    facts: {age_years: 61, is_landless_agricultural_labourer: true, fixed_assets_value_inr: 100000}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: owns land
+    facts: {age_years: 60, is_landless_agricultural_labourer: false, fixed_assets_value_inr: 100000}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: assets 1,00,001, no free house
+    facts: {age_years: 60, is_landless_agricultural_labourer: true, fixed_assets_value_inr: 100001, has_free_government_house: false}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: occupation not answered
+    facts: {age_years: 60, fixed_assets_value_inr: 100000}
+    expect: UNKNOWN
+    expect_reason: MISSING_FACTS
+    expect_missing:
+      - is_landless_agricultural_labourer
+    origin: generated
+    needs_review: true

@@ -12,7 +12,14 @@ USE = {"scheme_id": "scheme-a", "doc_id": "doc-a-en", "page": 3}
 
 
 def fact(**over: Any) -> dict[str, Any]:
-    base: dict[str, Any] = {"type": "boolean", "ask": ASK, "sensitivity": "low", "used_by": [USE]}
+    base: dict[str, Any] = {
+        "type": "boolean",
+        "label": {"en": "L", "ta": "பெ"},
+        "ask": ASK,
+        "why": {"en": "W", "ta": "ஏ"},
+        "sensitivity": "low",
+        "used_by": [USE],
+    }
     base.update(over)
     return base
 
@@ -86,6 +93,8 @@ def test_fact_errors(bad: dict[str, Any], needle: str) -> None:
         ({"BadKey": fact()}, "snake_case"),
         ({"a": fact(derive_from="a")}, "cannot point to itself"),
         ({"a": fact(derive_from="ghost")}, "not a known fact"),
+        ({"a": fact(type="integer", derive_from="b"), "b": fact()}, "from a date"),
+        ({"a": fact(derive_from="b"), "b": fact(type="date")}, "from a date"),
     ],
 )
 def test_registry_errors(facts: dict[str, Any], needle: str) -> None:

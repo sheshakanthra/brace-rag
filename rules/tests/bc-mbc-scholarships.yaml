@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../schema/scenarios.schema.json
+# Scenario tests for bc-mbc-scholarships. Generated from the draft's source text: a human confirms each case.
+scheme_id: bc-mbc-scholarships
+as_of: '2026-12-01'
+cases:
+  - name: IIT student, income 2,50,000
+    facts: {community: bc, student_level: higher_education, studies_in_central_institution: true, higher_education_course: undergraduate, annual_family_income_inr: 250000, resident_of_tamil_nadu: true, admitted_medical_dental_7_5_reservation: false}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: IIT student, income 2,50,001 (post-matric unclear)
+    facts: {community: bc, student_level: higher_education, studies_in_central_institution: true, higher_education_course: undergraduate, annual_family_income_inr: 250001, resident_of_tamil_nadu: true, admitted_medical_dental_7_5_reservation: false}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: Class 12 exam fee, income 2,50,000
+    facts: {community: bc, student_level: school_class_12, current_school_govt_or_aided_non_tamil_medium: true, annual_family_income_inr: 250000}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: Class 12 exam fee, income 2,50,001 (post-matric unclear)
+    facts: {community: bc, student_level: school_class_12, current_school_govt_or_aided_non_tamil_medium: true, annual_family_income_inr: 250001}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: rural girl Class 2
+    facts: {community: mbc, gender: female, student_level: school, school_class: 2, school_type: government, school_in_rural_area: true, annual_family_income_inr: 100000}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: rural girl Class 3
+    facts: {community: mbc, gender: female, student_level: school, school_class: 3, school_type: government, school_in_rural_area: true, annual_family_income_inr: 100000}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: rural girl Class 5
+    facts: {community: mbc, gender: female, student_level: school, school_class: 5, school_type: government, school_in_rural_area: true, annual_family_income_inr: 100000}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: rural girl Class 6
+    facts: {community: mbc, gender: female, student_level: school, school_class: 6, school_type: government, school_in_rural_area: true, annual_family_income_inr: 100000}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: rural girl, income 1,00,001
+    facts: {community: mbc, gender: female, student_level: school, school_class: 3, school_type: government, school_in_rural_area: true, annual_family_income_inr: 100001}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: DNC girl Class 9 in a Government school
+    facts: {community: dnc, gender: female, student_level: school, school_class: 9, school_type: government, school_in_rural_area: true, annual_family_income_inr: 250000}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: DNC girl Class 9, income 2,50,001
+    facts: {community: dnc, gender: female, student_level: school, school_class: 9, school_type: government, school_in_rural_area: true, annual_family_income_inr: 250001}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: BC girl Class 9 (OBC list unclear)
+    facts: {community: bc, gender: female, student_level: school, school_class: 9, school_type: government, school_in_rural_area: true, annual_family_income_inr: 250000}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: medical student under 7.5%
+    facts: {community: bc, student_level: higher_education, admitted_medical_dental_7_5_reservation: true}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: not studying
+    facts: {community: bc, student_level: not_studying}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: community and level not answered
+    facts: {annual_family_income_inr: 100000}
+    expect: UNKNOWN
+    expect_reason: MISSING_FACTS
+    origin: generated
+    needs_review: true

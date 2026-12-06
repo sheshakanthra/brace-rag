@@ -12,6 +12,8 @@ import typer
 
 from brace_cli.paths import RepoPaths
 from brace_engine.facts import FactsRegistry
+from brace_engine.rules import SchemeRule
+from brace_engine.scenarios import ScenarioFile
 from brace_evals.golden import GOLDEN_FILE_ADAPTER
 from brace_rag.corpus.manifest import Manifest
 from brace_rag.corpus.registry import SchemeRegistry, SelectedSchemes
@@ -27,6 +29,8 @@ def schema_documents() -> dict[str, dict[str, object]]:
         "data/schema/schemes.selected.schema.json": SelectedSchemes.model_json_schema(),
         "rules/schema/registry.schema.json": SchemeRegistry.model_json_schema(),
         "rules/schema/facts.schema.json": FactsRegistry.model_json_schema(),
+        "rules/schema/rule.schema.json": SchemeRule.model_json_schema(),
+        "rules/schema/scenarios.schema.json": ScenarioFile.model_json_schema(),
         "eval/golden/schema/golden.schema.json": golden,
     }
 
@@ -52,7 +56,7 @@ def schemas(
         bool, typer.Option(help="Only check that committed schemas are current.")
     ] = False,
 ) -> None:
-    """Write (or --check) the JSON Schemas for manifest, registry, facts and golden files."""
+    """Write (or --check) the JSON Schemas for manifest, registry, facts, rules and golden files."""
     paths = RepoPaths.resolve(root)
     stale = stale_schemas(paths.root)
     if check:

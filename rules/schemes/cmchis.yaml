@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../schema/rule.schema.json
+# Chief Minister's Comprehensive Health Insurance Scheme. DRAFT: a human verifies it with `uv run brace rules review cmchis`.
+scheme_id: cmchis
+version: 1
+status: draft
+age_as_of: application_date
+
+eligibility:
+  cond: {fact: annual_family_income_inr, op: lte, value: 120000, period: annual}
+  cite: {doc_id: tn-pn-2026-27-hfw-en, page: 21, quote: Operating under an enhanced annual income eligibility ceiling of Rs.1.20 lakh}
+
+display:
+  benefit:
+    en: Health insurance that protects families from very high medical costs.
+    ta: மிக அதிக மருத்துவச் செலவிலிருந்து குடும்பங்களைப் பாதுகாக்கும் மருத்துவக் காப்பீடு.
+    cite: {doc_id: tn-pn-2026-27-hfw-en, page: 21, quote: 'serves as Tamil Nadu''s flagship financial protection mechanism, shielding vulnerable families from catastrophic health expenditure'}
+
+open_questions:
+  - p.21 is a summary that gives only the income ceiling. Is that enough for an ELIGIBLE verdict, or should other conditions be added as unclear?
+  - The page does not say whether the ceiling is for the family or the person; the draft uses family income.

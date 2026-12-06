@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../schema/rule.schema.json
+# Pradhan Mantri Kisan Samman Nidhi. DRAFT: a human verifies it with `uv run brace rules review pm-kisan`.
+scheme_id: pm-kisan
+version: 1
+status: draft
+age_as_of: application_date
+
+eligibility:
+  all:
+    - cond: {fact: family_owns_cultivable_land_in_records, op: is_true}
+      cite: {doc_id: pmkisan-revised-operational-guidelines-en, page: 2, quote: 'a family comprising of husband, wife and minor children who owns cultivable land as per land records of the concerned State/UT'}
+    - any:
+        - cond: {fact: land_recorded_by_feb_2019_or_inherited, op: is_true}
+          cite: {doc_id: pmkisan-revised-operational-guidelines-en, page: 3, quote: The cut-off date for determination of eligibility of beneficiaries under the scheme shall be 01.02.2019 and no changes thereafter shall be considered for eligibility of benefit under the scheme for next 5 years.}
+        - unclear:
+            about: {en: whether land bought after 01.02.2019 counts now that the 5-year period has ended, ta: '5 ஆண்டுக் காலம் முடிந்தபின், 01.02.2019க்குப் பிறகு வாங்கிய நிலம் கணக்கில் கொள்ளப்படுமா'}
+            cite: {doc_id: pmkisan-revised-operational-guidelines-en, page: 3, quote: The cut-off date for determination of eligibility of beneficiaries under the scheme shall be 01.02.2019 and no changes thereafter shall be considered for eligibility of benefit under the scheme for next 5 years.}
+
+exclusions:
+  any:
+    - cond: {fact: is_institutional_landholder, op: is_true}
+      cite: {doc_id: pmkisan-revised-operational-guidelines-en, page: 2, quote: All Institutional Land holders}
+    - cond: {fact: family_member_holds_public_office, op: is_true}
+      cite: {doc_id: pmkisan-revised-operational-guidelines-en, page: 2, quote: 'Former and present Ministers / State Ministers and former / present Members of Lok Sabha / Rajya Sabha / State Legislative Assemblies / State Legislative Councils, former and present Mayors of Municipal Corporations, former and present Chairpersons of District Panchayats.'}
+    - cond: {fact: family_member_government_employee, op: is_true}
+      cite: {doc_id: pmkisan-revised-operational-guidelines-en, page: 2, quote: All serving or retired officers and employees of Central / State Government Ministries / Offices / Departments and their field units}
+    - cond: {fact: family_member_monthly_pension_inr, op: gte, value: 10000, period: monthly}
+      cite: {doc_id: pmkisan-revised-operational-guidelines-en, page: 3, quote: 'All superannuated / retired pensioners whose monthly pension is Rs.10,000/- or more (Excluding Multi Tasking Staff / Class IV / Group D employees)'}
+    - cond: {fact: family_member_paid_income_tax, op: is_true}
+      cite: {doc_id: pmkisan-revised-operational-guidelines-en, page: 3, quote: All Persons who paid Income Tax in last assessment year.}
+    - cond: {fact: family_member_registered_professional, op: is_true}
+      cite: {doc_id: pmkisan-revised-operational-guidelines-en, page: 3, quote: 'Professionals like Doctors, Engineers, Lawyers, Chartered Accountants, and Architects registered with Professional bodies and carrying out profession by undertaking practices.'}
+    - cond: {fact: is_nri_family, op: is_true}
+      cite: {doc_id: pmkisan-revised-operational-guidelines-en, page: 3, quote: 'all land holding farmers’ families who are Non-resident Indians (NRIs) in terms of the provisions of the Income Tax Act, 1961 shall be excluded'}
+
+display:
+  benefit:
+    en: ₹6,000 a year, paid into your bank account.
+    ta: ஆண்டுக்கு ₹6,000 உங்கள் வங்கிக் கணக்கில் செலுத்தப்படும்.
+    cite: {doc_id: pmkisan-revised-operational-guidelines-en, page: 2, quote: an amount of Rs.6000/- per year is released by the Central Government online directly into the bank accounts of the eligible farmers}
+
+open_questions:
+  - The guidelines are dated 29.03.2020. The 5-year freeze on land changes ended on 01.02.2024; has a newer cut-off been notified?
+  - The NRI exclusion is stated for new beneficiaries only.

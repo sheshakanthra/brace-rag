@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../schema/scenarios.schema.json
+# Scenario tests for da-unemployment-relief. Generated from the draft's source text: a human confirms each case.
+scheme_id: da-unemployment-relief
+as_of: '2026-12-01'
+cases:
+  - name: registered 1 year
+    facts: {is_person_with_disability: true, education_completed: class_10, employment_status: unemployed, years_registered_unemployed: 1}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: registered 0.9 years
+    facts: {is_person_with_disability: true, education_completed: class_10, employment_status: unemployed, years_registered_unemployed: 0.9}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: registered 2 years
+    facts: {is_person_with_disability: true, education_completed: class_10, employment_status: unemployed, years_registered_unemployed: 2}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: below Class 10
+    facts: {is_person_with_disability: true, education_completed: below_class_10, employment_status: unemployed, years_registered_unemployed: 1}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: has a job
+    facts: {is_person_with_disability: true, education_completed: class_10, employment_status: private_employee, years_registered_unemployed: 1}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: no disability
+    facts: {is_person_with_disability: false, education_completed: class_10, employment_status: unemployed, years_registered_unemployed: 1}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: education not answered
+    facts: {is_person_with_disability: true, employment_status: unemployed, years_registered_unemployed: 1}
+    expect: UNKNOWN
+    expect_reason: MISSING_FACTS
+    expect_missing:
+      - education_completed
+    origin: generated
+    needs_review: true

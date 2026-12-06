@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../schema/rule.schema.json
+# Pradhan Mantri Awaas Yojana - Gramin. DRAFT: a human verifies it with `uv run brace rules review pmay-g`.
+scheme_id: pmay-g
+version: 1
+status: draft
+age_as_of: application_date
+
+eligibility:
+  all:
+    - cond: {fact: lives_in_rural_area, op: is_true}
+      cite: {doc_id: tn-pn-2026-27-rd-en, page: 210, quote: ensuring the timely completion of quality rural housing}
+    - cond: {fact: housing_status, op: in, value: [houseless, kutcha_or_dilapidated]}
+      cite: {doc_id: tn-pn-2026-27-rd-en, page: 209, quote: aims to provide pucca houses with basic amenities to eligible houseless households and those living in kutcha or dilapidated houses.}
+    - unclear:
+        about: {en: how an "eligible" household is chosen, ta: '"தகுதியுள்ள" குடும்பம் எப்படித் தேர்ந்தெடுக்கப்படுகிறது'}
+        cite: {doc_id: tn-pn-2026-27-rd-en, page: 209, quote: aims to provide pucca houses with basic amenities to eligible houseless households and those living in kutcha or dilapidated houses.}
+
+display:
+  benefit:
+    en: ₹1,20,000 per house.
+    ta: ஒரு வீட்டுக்கு ₹1,20,000.
+    cite: {doc_id: tn-pn-2026-27-rd-en, page: 209, quote: The scheme provides a unit assistance of ₹1.20 lakh per house}
+
+open_questions:
+  - '"eligible" is not defined (the official beneficiary list is not in the corpus), so the verdict can never be ELIGIBLE.'
+  - The State also pays ₹1.20 lakh towards RCC roofing (p.209); the benefit line shows only the scheme's unit assistance.

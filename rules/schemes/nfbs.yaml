@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../schema/rule.schema.json
+# National Family Benefit Scheme. DRAFT: a human verifies it with `uv run brace rules review nfbs`.
+scheme_id: nfbs
+version: 1
+status: draft
+age_as_of: application_date
+
+eligibility:
+  all:
+    - cond: {fact: is_bpl_household, op: is_true}
+      cite: {doc_id: tn-pn-2026-27-revenue-en, page: 29, quote: 'Bread winner of the Below Poverty Line family, Age: 18 to 59 years'}
+    - unclear:
+        about: {en: 'which event the benefit is paid for, and whose age (18 to 59) counts', ta: 'எந்த நிகழ்வுக்கு உதவி வழங்கப்படுகிறது, யாருடைய வயது (18 முதல் 59) கணக்கிடப்படும்'}
+        cite: {doc_id: tn-pn-2026-27-revenue-en, page: 29, quote: 'Bread winner of the Below Poverty Line family, Age: 18 to 59 years'}
+
+open_questions:
+  - 'p.29 gives only "Bread winner of the Below Poverty Line family, Age: 18 to 59 years": no event, no amount, no applicant. Add the NSAP guidelines.'

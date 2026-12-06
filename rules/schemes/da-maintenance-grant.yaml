@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../schema/rule.schema.json
+# Maintenance Grant for Differently Abled Persons. DRAFT: a human verifies it with `uv run brace rules review da-maintenance-grant`.
+scheme_id: da-maintenance-grant
+version: 1
+status: draft
+age_as_of: application_date
+
+eligibility:
+  any:
+    - all:
+        - cond: {fact: disability_type, op: eq, value: intellectual_disability}
+          cite: {doc_id: tn-pn-2026-27-wdap-en, page: 59, quote: Intellectual Disability | 40% and above}
+        - cond: {fact: disability_percent, op: gte, value: 40}
+          cite: {doc_id: tn-pn-2026-27-wdap-en, page: 59, quote: Intellectual Disability | 40% and above}
+    - all:
+        - cond: {fact: disability_type, op: eq, value: locomotor_disability}
+          cite: {doc_id: tn-pn-2026-27-wdap-en, page: 59, quote: Severe Locomotor disability | 75% and above}
+        - cond: {fact: disability_percent, op: gte, value: 75}
+          cite: {doc_id: tn-pn-2026-27-wdap-en, page: 59, quote: Severe Locomotor disability | 75% and above}
+    - all:
+        - cond: {fact: disability_type, op: eq, value: parkinsons_ms_spinal_cord_injury}
+          cite: {doc_id: tn-pn-2026-27-wdap-en, page: 59, quote: Parkinson’s Disease / Multiple Sclerosis / Spinal Cord Injured | 40% and above}
+        - cond: {fact: disability_percent, op: gte, value: 40}
+          cite: {doc_id: tn-pn-2026-27-wdap-en, page: 59, quote: Parkinson’s Disease / Multiple Sclerosis / Spinal Cord Injured | 40% and above}
+    - all:
+        - cond: {fact: disability_type, op: eq, value: autism_spectrum_disorder}
+          cite: {doc_id: tn-pn-2026-27-wdap-en, page: 59, quote: Autism Spectrum Disorder | 40% and above}
+        - cond: {fact: disability_percent, op: gte, value: 40}
+          cite: {doc_id: tn-pn-2026-27-wdap-en, page: 59, quote: Autism Spectrum Disorder | 40% and above}
+    - all:
+        - cond: {fact: disability_type, op: eq, value: muscular_dystrophy}
+          cite: {doc_id: tn-pn-2026-27-wdap-en, page: 59, quote: Muscular Dystrophy | 40% and above}
+        - cond: {fact: disability_percent, op: gte, value: 40}
+          cite: {doc_id: tn-pn-2026-27-wdap-en, page: 59, quote: Muscular Dystrophy | 40% and above}
+    - all:
+        - cond: {fact: disability_type, op: eq, value: leprosy_cured}
+          cite: {doc_id: tn-pn-2026-27-wdap-en, page: 59, quote: Leprosy cured | 40% and above}
+        - cond: {fact: disability_percent, op: gte, value: 40}
+          cite: {doc_id: tn-pn-2026-27-wdap-en, page: 59, quote: Leprosy cured | 40% and above}
+
+display:
+  benefit:
+    en: Maintenance grant of ₹2,000 a month, with no income limit.
+    ta: மாதம் ₹2,000 பராமரிப்பு உதவித்தொகை. வருமான வரம்பு இல்லை.
+    cite: {doc_id: tn-pn-2026-27-wdap-en, page: 58, quote: 'monthly maintenance grant of ₹2,000/-, without any income ceiling'}
+
+open_questions:
+  - The table lists six categories. People with more than one disability are not covered by a separate row.

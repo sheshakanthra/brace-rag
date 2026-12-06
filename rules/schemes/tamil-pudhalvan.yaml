@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../schema/rule.schema.json
+# Tamil Pudhalvan Scheme. DRAFT: a human verifies it with `uv run brace rules review tamil-pudhalvan`.
+scheme_id: tamil-pudhalvan
+version: 1
+status: draft
+age_as_of: application_date
+
+eligibility:
+  any:
+    - all:
+        - cond: {fact: gender, op: eq, value: male}
+          cite: {doc_id: tn-pn-2026-27-swwe-en, page: 22, quote: 'assistance of Rs.1,000 for higher education to male students who have studied from class VI to XII in Government and Government-aided schools in Tamil medium.'}
+        - cond: {fact: studied_class_6_to_12_govt_tamil_medium, op: is_true}
+          cite: {doc_id: tn-pn-2026-27-swwe-en, page: 22, quote: 'assistance of Rs.1,000 for higher education to male students who have studied from class VI to XII in Government and Government-aided schools in Tamil medium.'}
+        - cond: {fact: student_level, op: eq, value: higher_education}
+          cite: {doc_id: tn-pn-2026-27-swwe-en, page: 22, quote: 'assistance of Rs.1,000 for higher education to male students who have studied from class VI to XII in Government and Government-aided schools in Tamil medium.'}
+    - all:
+        - cond: {fact: gender, op: eq, value: transgender}
+          cite: {doc_id: tn-pn-2026-27-swwe-en, page: 56, quote: The eligibility criteria for the schemes are relaxed to include transgender who have completed schooling from private schools and non-Tamil medium.}
+        - cond: {fact: student_level, op: eq, value: higher_education}
+          cite: {doc_id: tn-pn-2026-27-swwe-en, page: 56, quote: Pudhumai Penn and Tamil Pudhalvan Schemes have been extended to transgender students for pursuing higher education}
+
+display:
+  benefit:
+    en: Assistance of ₹1,000 for higher education.
+    ta: உயர்கல்விக்கு ₹1,000 உதவி.
+    cite: {doc_id: tn-pn-2026-27-swwe-en, page: 22, quote: 'assistance of Rs.1,000 for higher education to male students who have studied from class VI to XII in Government and Government-aided schools in Tamil medium.'}
+
+open_questions:
+  - The English pages do not list which courses or institutions count as higher education.
+  - The English page states ₹1,000 without a period; the Tamil edition says monthly (swwe-ta). Confirm the benefit text.

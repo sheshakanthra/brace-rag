@@ -1,0 +1,4 @@
+# Wizard texts (Tamil). Keys must match eligibility.en.yaml exactly (tested).
+# Draft wording by Claude: a native speaker should review in Phase 07 (copy pass).
+needed_one: "1 திட்டத்துக்குத் தேவை"
+needed_many: "{n} திட்டங்களுக்குத் தேவை"

@@ -1,0 +1,112 @@
+{
+  "$defs": {
+    "ScenarioCase": {
+      "additionalProperties": false,
+      "description": "One person and the verdict the source document implies for them.",
+      "properties": {
+        "expect": {
+          "enum": [
+            "ELIGIBLE",
+            "NOT_ELIGIBLE",
+            "UNKNOWN"
+          ],
+          "title": "Expect",
+          "type": "string"
+        },
+        "expect_missing": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expect Missing"
+        },
+        "expect_reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "RULE_UNVERIFIED",
+                "FAILED_CONDITIONS",
+                "MISSING_FACTS",
+                "RULE_UNCLEAR"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expect Reason"
+        },
+        "facts": {
+          "additionalProperties": true,
+          "title": "Facts",
+          "type": "object"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "needs_review": {
+          "default": false,
+          "title": "Needs Review",
+          "type": "boolean"
+        },
+        "origin": {
+          "enum": [
+            "human",
+            "generated"
+          ],
+          "title": "Origin",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "facts",
+        "expect",
+        "origin"
+      ],
+      "title": "ScenarioCase",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Schema of ``rules/tests/<scheme_id>.yaml``.",
+  "properties": {
+    "as_of": {
+      "format": "date",
+      "title": "As Of",
+      "type": "string"
+    },
+    "cases": {
+      "items": {
+        "$ref": "#/$defs/ScenarioCase"
+      },
+      "minItems": 1,
+      "title": "Cases",
+      "type": "array"
+    },
+    "scheme_id": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Scheme Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "scheme_id",
+    "as_of",
+    "cases"
+  ],
+  "title": "ScenarioFile",
+  "type": "object"
+}

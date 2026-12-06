@@ -18,7 +18,7 @@ The minimums below are floors, not targets.
 | Tamil utils | `open-tamil` (legacy encodings → Unicode), stdlib `unicodedata` | Bamini/TSCII-era PDFs | MIT |
 | Fuzzy match | rapidfuzz | quote validation, evidence matching | MIT |
 | Embeddings | **BAAI/bge-m3** via FlagEmbedding (dense 1024 + sparse lexical) | multilingual, hybrid from one model, 8k ctx | MIT |
-| Reranker | **BAAI/bge-reranker-v2-m3** (ONNX int8 in Phase 08) | strong multilingual cross-encoder | Apache-2.0 |
+| Reranker | **none at query time** (ADR-025); bge-reranker-v2-m3 offline, retried in Phase 08 | too slow on CPU | Apache-2.0 |
 | Vector DB | **Qdrant OSS** (server ≥ 1.15) via Docker; `qdrant-client` local mode in tests | hybrid prefetch + RRF, payload filters | Apache-2.0 |
 | App DB | **SQLite** (WAL) | feedback, LLM cache, answer cache; zero ops | public domain |
 | LLM client | `openai` SDK with per-provider `base_url` | one code path for Gemini, Groq, Ollama | Apache-2.0 |
@@ -56,7 +56,7 @@ The minimums below are floors, not targets.
 | Embedding | Qwen/Qwen3-Embedding-0.6B | Apache-2.0 | dense, instruction-aware |
 | Embedding | newer model topping MMTEB Tamil retrieval at build time | check | only if license is permissive |
 | Reranker | **BAAI/bge-reranker-v2-m3** (baseline) | Apache-2.0 | 568M; ONNX int8 later |
-| Reranker | Alibaba-NLP/gte-multilingual-reranker-base | Apache-2.0 | faster (≈306M) |
+| Reranker | ~~Alibaba-NLP/gte-multilingual-reranker-base~~ | Apache-2.0 | excluded: needs `trust_remote_code` (ADR-025) |
 | Reranker | Qwen/Qwen3-Reranker-0.6B | Apache-2.0 | LLM-style reranker |
 | ✗ excluded | jina-reranker-v2-base-multilingual | CC-BY-NC-4.0 | non-commercial license |
 

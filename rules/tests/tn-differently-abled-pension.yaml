@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../schema/scenarios.schema.json
+# Scenario tests for tn-differently-abled-pension. Generated from the draft's source text: a human confirms each case.
+scheme_id: tn-differently-abled-pension
+as_of: '2026-12-01'
+cases:
+  - name: age 17
+    facts: {age_years: 17, disability_percent: 40, employment_status: unemployed}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: age 18, 40%, not working
+    facts: {age_years: 18, disability_percent: 40, employment_status: unemployed}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: age 19
+    facts: {age_years: 19, disability_percent: 40, employment_status: unemployed}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: 39%
+    facts: {age_years: 18, disability_percent: 39, employment_status: unemployed}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: 41%
+    facts: {age_years: 18, disability_percent: 41, employment_status: unemployed}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: private job, income 2,99,999
+    facts: {age_years: 18, disability_percent: 40, employment_status: private_employee, annual_personal_income_inr: 299999}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: private job, income 3,00,000
+    facts: {age_years: 18, disability_percent: 40, employment_status: private_employee, annual_personal_income_inr: 300000}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: private job, income 3,00,001
+    facts: {age_years: 18, disability_percent: 40, employment_status: private_employee, annual_personal_income_inr: 300001}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: government job
+    facts: {age_years: 18, disability_percent: 40, employment_status: government_employee}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: private job, income not answered
+    facts: {age_years: 18, disability_percent: 40, employment_status: private_employee}
+    expect: UNKNOWN
+    expect_reason: MISSING_FACTS
+    expect_missing:
+      - annual_personal_income_inr
+    origin: generated
+    needs_review: true

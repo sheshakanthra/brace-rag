@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../schema/scenarios.schema.json
+# Scenario tests for free-sewing-machine. Generated from the draft's source text: a human confirms each case.
+scheme_id: free-sewing-machine
+as_of: '2026-12-01'
+cases:
+  - name: age 19
+    facts: {gender: female, age_years: 19}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: age 20
+    facts: {gender: female, age_years: 20}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: age 21
+    facts: {gender: female, age_years: 21}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: age 40
+    facts: {gender: female, age_years: 40}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: age 41
+    facts: {gender: female, age_years: 41}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: man
+    facts: {gender: male, age_years: 20}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: age not answered
+    facts: {gender: female}
+    expect: UNKNOWN
+    expect_reason: MISSING_FACTS
+    expect_missing:
+      - age_years
+    origin: generated
+    needs_review: true

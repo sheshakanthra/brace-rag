@@ -30,11 +30,11 @@ help: ## List targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
 
 # ------------------------------------------------------------------ setup and services
-setup: ## uv sync + pnpm install + model pre-download (bge-m3 + bge-reranker-v2-m3, PyTorch weights)
+setup: ## uv sync + pnpm install + model pre-download (bge-m3, PyTorch weights)
 	$(UV) sync --all-packages
 	$(PNPM) --dir $(WEB) install
 	$(UV) run python -c "from brace_rag.ingest.tokens import hf_counter; hf_counter()"
-	$(UV) run python -c "from brace_rag.index.embed import DEFAULT_MODEL, local_model_path; from brace_rag.retrieve.rerank import DEFAULT_RERANKER; local_model_path(DEFAULT_MODEL); local_model_path(DEFAULT_RERANKER)"
+	$(UV) run python -c "from brace_rag.index.embed import DEFAULT_MODEL, local_model_path; local_model_path(DEFAULT_MODEL)"
 	@echo "Tesseract 5 with the 'tam' language pack is a system package: see docs/03-TECH-STACK.md."
 
 up: ## docker compose up: qdrant (PROFILE=full adds the api)
@@ -117,7 +117,7 @@ index: ## Build the Qdrant collection (alias `chunks`) + export data/index/{chun
 search: ## Search the index: make search Q="..." [ARGS="--explain --k 5"]
 	$(UV) run brace search "$(Q)" $(ARGS)
 
-rules-validate: ## Validate rules/registry.yaml + rules/facts.yaml (rule files: Phase 04)
+rules-validate: ## Validate rules/: registry, facts, rule files (quotes on page) and scenarios
 	$(UV) run brace rules validate
 
 golden-validate: ## Validate the golden set (golden.yaml, else the template)

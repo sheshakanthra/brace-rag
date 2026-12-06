@@ -19,7 +19,7 @@ async def test_healthz_ok_with_trace_header(client: httpx.AsyncClient) -> None:
 async def test_readyz_skips_qdrant_when_not_configured(client: httpx.AsyncClient) -> None:
     r = await client.get("/readyz")
     assert r.status_code == 200
-    assert r.json() == {"status": "ready", "checks": {"qdrant": "skipped"}}
+    assert r.json() == {"status": "ready", "checks": {"rules": "ok", "qdrant": "skipped"}}
 
 
 async def test_readyz_ok_when_qdrant_answers(
@@ -36,7 +36,7 @@ async def test_readyz_ok_when_qdrant_answers(
     async with client_for(app) as c:
         r = await c.get("/readyz")
     assert r.status_code == 200
-    assert r.json()["checks"] == {"qdrant": "ok"}
+    assert r.json()["checks"] == {"rules": "ok", "qdrant": "ok"}
     assert seen == ["http://qdrant:6333/readyz"]
 
 
@@ -56,17 +56,18 @@ async def test_readyz_503_problem_when_qdrant_down(
     assert r.headers["Retry-After"] == "5"
     body = r.json()
     assert body["type"].endswith("/not-ready")
-    assert body["checks"] == {"qdrant": "fail"}
+    assert body["checks"] == {"rules": "ok", "qdrant": "fail"}
     assert body["trace_id"] == r.headers["X-Trace-Id"]
     assert body["title_localized"]
 
 
-async def test_meta_stub_versions_are_dev(client: httpx.AsyncClient) -> None:
+async def test_meta_versions(client: httpx.AsyncClient) -> None:
     r = await client.get("/v1/meta")
     assert r.status_code == 200
     body = r.json()
-    for key in ("corpus_version", "rules_version", "index", "thresholds_version"):
+    for key in ("corpus_version", "index", "thresholds_version"):
         assert body[key] == "dev"
+    assert len(body["rules_version"]) == 12
     assert body["features"] == {"streaming": True, "voice": False}
     assert body["models"]["embed"] == "BAAI/bge-m3"
     assert body["eval"] is None

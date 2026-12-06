@@ -1,9 +1,12 @@
 """Hybrid multi-variant retrieval (docs/05 §7).
 
 One ``query_points`` call: for every query variant (original, ``query_en``, ``query_ta``,
-deduplicated) a dense and a sparse prefetch, fused with RRF. Then a cross-encoder rerank on the
-original question, a section boost, at most ``max_chunks_per_doc`` chunks per document, and a
-``confidence`` (the best rerank score) for the abstention check in Phase 05.
+deduplicated) a dense and a sparse prefetch, fused with RRF, then at most ``max_chunks_per_doc``
+chunks per document. Production has no reranker (ADR-025).
+
+With a reranker (offline experiments), candidates are also rescored on the original question, get a
+section boost, and ``confidence`` is the best rerank score. Without one ``confidence`` is None:
+Phases 05-06 derive it from dense similarity.
 
 Filters: ``doc_status = active`` always; ``scheme_ids`` when the resolver is confident about one or
 two schemes, retried without it when that returns fewer than three points.

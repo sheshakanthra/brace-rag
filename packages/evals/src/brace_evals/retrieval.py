@@ -11,7 +11,7 @@ of the gold page, and ``rapidfuzz.partial_ratio(norm(quote), norm(chunk.text)) �
   chunk matched; DCG = Σ rel_r / log2(r + 1); IDCG uses min(|Gᵢ|, 10) relevant chunks at the top.
 
 Means are macro over items. Slices: language, category, cross-lingual vs same-language, each with
-N. Both the fused list (pre-rerank) and the final list (post-rerank) are scored.
+N. Both the fused list (pre) and the final list (post: diversified, reranked if on) are scored.
 
 **Eligible items:** ``verified: true``, ``example: false``, ``expected_behavior: answer``, at least
 one gold span. Everything else is counted as excluded, by reason.
@@ -279,10 +279,10 @@ def to_markdown(report: RetrievalReport) -> str:
     for name, n, g in rows:
         for stage in ("post", "pre"):
             vals = " | ".join(_f(g[stage][m]) for m in SHOWN)
-            label = "post-rerank" if stage == "post" else "fused (pre)"
+            label = "final" if stage == "post" else "fused (pre)"
             lines.append(f"| {name} | {n} | {label} | {vals} |")
     worst = sorted(report.items, key=lambda r: (r.post["recall@5"], r.post["mrr@10"], r.id))[:10]
-    lines += ["", "## 10 worst items (post-rerank recall@5, then MRR)", ""]
+    lines += ["", "## 10 worst items (final recall@5, then MRR)", ""]
     if not worst:
         lines.append("none")
     for r in worst:

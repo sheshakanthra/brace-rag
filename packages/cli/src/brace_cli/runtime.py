@@ -40,6 +40,13 @@ ModelOption = Annotated[
 RerankerOption = Annotated[
     str, typer.Option("--reranker", envvar="RERANK_MODEL", help="Reranker model id.")
 ]
+RerankOption = Annotated[
+    bool,
+    typer.Option(
+        "--rerank/--no-rerank",
+        help="Rerank with the cross-encoder. Off by default, as in production (ADR-025).",
+    ),
+]
 
 
 def make_embedder(model_id: str = DEFAULT_MODEL) -> Embedder:  # pragma: no cover - loads a model

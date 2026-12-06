@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../schema/scenarios.schema.json
+# Scenario tests for magalir-urimai-thittam. Generated from the draft's source text: a human confirms each case.
+scheme_id: magalir-urimai-thittam
+as_of: '2026-12-01'
+cases:
+  - name: all criteria met
+    facts: {gender: female, annual_family_income_inr: 249999, annual_domestic_electricity_units: 3599, family_wetland_acres: 4.9, family_dryland_acres: 0}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: income 2,50,000
+    facts: {gender: female, annual_family_income_inr: 250000, annual_domestic_electricity_units: 3599, family_wetland_acres: 4.9, family_dryland_acres: 0}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: income 2,50,001
+    facts: {gender: female, annual_family_income_inr: 250001, annual_domestic_electricity_units: 3599, family_wetland_acres: 4.9, family_dryland_acres: 0}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: 3,600 units
+    facts: {gender: female, annual_family_income_inr: 249999, annual_domestic_electricity_units: 3600, family_wetland_acres: 4.9, family_dryland_acres: 0}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: over both land limits
+    facts: {gender: female, annual_family_income_inr: 249999, annual_domestic_electricity_units: 3599, family_wetland_acres: 5, family_dryland_acres: 10}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: over the wetland limit only
+    facts: {gender: female, annual_family_income_inr: 249999, annual_domestic_electricity_units: 3599, family_wetland_acres: 5, family_dryland_acres: 0}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: man
+    facts: {gender: male, annual_family_income_inr: 249999, annual_domestic_electricity_units: 3599, family_wetland_acres: 4.9, family_dryland_acres: 0}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: income not answered
+    facts: {gender: female, annual_domestic_electricity_units: 3599, family_wetland_acres: 4.9, family_dryland_acres: 0}
+    expect: UNKNOWN
+    expect_reason: MISSING_FACTS
+    expect_missing:
+      - annual_family_income_inr
+    origin: generated
+    needs_review: true

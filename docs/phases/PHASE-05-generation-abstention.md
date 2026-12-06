@@ -16,6 +16,9 @@ feedback), `docs/09-SECURITY-PRIVACY.md` §2, `.claude/rules/rag.md`
   in Tamil and English, including false-positive guards so income amounts are not scrubbed.
 - [ ] **05.3 Query understanding:** `prompts/understand.md` (versioned) with the output schema in `05`
   §7, plus the heuristic fallback (script, lexicon intent, original-only variants).
+  - **Tanglish (owner, 2026-12-06):** romanized Tamil input must produce both `query_ta` (Tamil script) and
+    `query_en`. Report Tanglish hit@5 **before and after** on the registry probe. Before: 0.455 (original
+    query only, ADR-024). The probe's 1.000 used registry names as variants, so it is not the "after" figure.
 - [ ] **05.4 Fact grounding:** auto-accept rules (`05` §7) with `config/fact_lexicon.yaml` (TA/EN/Tanglish
   terms → fact values), tested with grounded and ungrounded proposals.
 - [ ] **05.5 Orchestrator (`answer/pipeline.py`):**
@@ -29,6 +32,7 @@ feedback), `docs/09-SECURITY-PRIVACY.md` §2, `.claude/rules/rag.md`
   Every outcome goes into the trace.
 - [ ] **05.8 Abstention:** the A1–A8 and D1 policy (`05` §8), bilingual templates in
   `apps/api/src/brace_api/templates/abstain.{en,ta}.yaml`, thresholds from `config/thresholds.yaml`.
+  - There is no reranker (ADR-025), so A4's `conf` is a dense-similarity score. Phase 06 calibrates it.
 - [ ] **05.9 Conflicts:** field extraction (amount, age limit, income limit) + date preference + A7
   (`05` §11), with fixture-based tests.
 - [ ] **05.10 API:**
@@ -59,7 +63,8 @@ writing golden items. Keep verifying rules.
 | 4 | Contracts | `/v1/ask` + `/v1/ask/stream` contract tests green; SSE order verified |
 | 5 | No unguarded path | test asserts every `mode=answer` response passed all guards (trace check) |
 | 6 | Live smoke | 10 dev items with real providers: table + 3 answers + p50/p95 latency |
-| 7 | Green | `make check` |
+| 7 | Tanglish | `query_ta` and `query_en` produced for romanized input; Tanglish hit@5 before/after |
+| 8 | Green | `make check` |
 
 ## Report and git
 Suggested commit: `feat(answer): grounded bilingual generation with citation, numeric and verdict guards plus abstention`.

@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../schema/rule.schema.json
+# Differently Abled Pension Scheme. DRAFT: a human verifies it with `uv run brace rules review tn-differently-abled-pension`.
+scheme_id: tn-differently-abled-pension
+version: 1
+status: draft
+age_as_of: application_date
+
+eligibility:
+  all:
+    - cond: {fact: age_years, op: gte, value: 18}
+      cite: {doc_id: tn-pn-2026-27-revenue-en, page: 27, quote: 'Unemployed (or) If private/ self-employed, the annual income of the beneficiary should not exceed Rs.3 Lakh. Age: 18 years and above. Disability level: 40% and above'}
+    - cond: {fact: disability_percent, op: gte, value: 40}
+      cite: {doc_id: tn-pn-2026-27-revenue-en, page: 27, quote: 'Unemployed (or) If private/ self-employed, the annual income of the beneficiary should not exceed Rs.3 Lakh. Age: 18 years and above. Disability level: 40% and above'}
+    - any:
+        - cond: {fact: employment_status, op: eq, value: unemployed}
+          cite: {doc_id: tn-pn-2026-27-revenue-en, page: 27, quote: 'Unemployed (or) If private/ self-employed, the annual income of the beneficiary should not exceed Rs.3 Lakh. Age: 18 years and above. Disability level: 40% and above'}
+        - all:
+            - cond: {fact: employment_status, op: in, value: [private_employee, self_employed]}
+              cite: {doc_id: tn-pn-2026-27-revenue-en, page: 27, quote: 'Unemployed (or) If private/ self-employed, the annual income of the beneficiary should not exceed Rs.3 Lakh. Age: 18 years and above. Disability level: 40% and above'}
+            - cond: {fact: annual_personal_income_inr, op: lte, value: 300000, period: annual}
+              cite: {doc_id: tn-pn-2026-27-revenue-en, page: 27, quote: 'Unemployed (or) If private/ self-employed, the annual income of the beneficiary should not exceed Rs.3 Lakh. Age: 18 years and above. Disability level: 40% and above'}
+
+display:
+  benefit:
+    en: Pension of ₹1,500 a month.
+    ta: மாதம் ₹1,500 ஓய்வூதியம்.
+    cite: {doc_id: tn-pn-2026-27-revenue-en, page: 30, quote: Differently Abled Pension Scheme |  | - | Rs.1500 | Rs.1500}
+
+open_questions:
+  - The page does not say on which date age is counted; the draft uses the application date.

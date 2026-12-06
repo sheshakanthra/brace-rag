@@ -94,6 +94,7 @@ def retrieval(
     qdrant_url: runtime.QdrantUrlOption = None,
     qdrant_path: runtime.QdrantPathOption = None,
     model: runtime.ModelOption = DEFAULT_MODEL,
+    rerank: runtime.RerankOption = False,
     reranker: runtime.RerankerOption = DEFAULT_RERANKER,
     ci: Annotated[
         bool, typer.Option(help="Fail if Recall@5 or Hit@5 drops > 0.03 vs the baseline.")
@@ -124,7 +125,10 @@ def retrieval(
         report: RetrievalReport
         if needs_models:
             retriever = Retriever(
-                client, runtime.make_embedder(model), cfg, reranker=runtime.make_reranker(reranker)
+                client,
+                runtime.make_embedder(model),
+                cfg,
+                reranker=runtime.make_reranker(reranker) if rerank else None,
             )
 
             def search(q: str) -> Any:
@@ -141,7 +145,7 @@ def retrieval(
             report = evaluate(items, split, split_cfg, known.doc_langs, _no_search)
     report.provenance = {
         "golden file": paths.rel(golden),
-        **_provenance(paths, collection, model, reranker),
+        **_provenance(paths, collection, model, reranker if rerank else "none"),
     }
     out = _run_dir(paths, split)
     _write_json(out / "retrieval.json", to_json(report))
@@ -347,6 +351,7 @@ def latency(
     qdrant_url: runtime.QdrantUrlOption = None,
     qdrant_path: runtime.QdrantPathOption = None,
     model: runtime.ModelOption = DEFAULT_MODEL,
+    rerank: runtime.RerankOption = False,
     reranker: runtime.RerankerOption = DEFAULT_RERANKER,
 ) -> None:
     """p50/p95 per stage (embed, qdrant, rerank, total) over probe queries on this machine."""
@@ -358,7 +363,10 @@ def latency(
     stages: dict[str, list[float]] = {"embed": [], "qdrant": [], "rerank": [], "total": []}
     with runtime.client_for(paths, qdrant_url, qdrant_path) as client:
         retriever = Retriever(
-            client, runtime.make_embedder(model), cfg, reranker=runtime.make_reranker(reranker)
+            client,
+            runtime.make_embedder(model),
+            cfg,
+            reranker=runtime.make_reranker(reranker) if rerank else None,
         )
         for t in texts[:warmup]:
             retriever.search(f"{t} warmup")

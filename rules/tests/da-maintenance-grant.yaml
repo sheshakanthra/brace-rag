@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../schema/scenarios.schema.json
+# Scenario tests for da-maintenance-grant. Generated from the draft's source text: a human confirms each case.
+scheme_id: da-maintenance-grant
+as_of: '2026-12-01'
+cases:
+  - name: intellectual disability 39%
+    facts: {disability_type: intellectual_disability, disability_percent: 39}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: intellectual disability 40%
+    facts: {disability_type: intellectual_disability, disability_percent: 40}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: intellectual disability 41%
+    facts: {disability_type: intellectual_disability, disability_percent: 41}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: locomotor 74%
+    facts: {disability_type: locomotor_disability, disability_percent: 74}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: locomotor 75%
+    facts: {disability_type: locomotor_disability, disability_percent: 75}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: locomotor 76%
+    facts: {disability_type: locomotor_disability, disability_percent: 76}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: another disability
+    facts: {disability_type: other, disability_percent: 90}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: type not answered
+    facts: {disability_percent: 80}
+    expect: UNKNOWN
+    expect_reason: MISSING_FACTS
+    expect_missing:
+      - disability_type
+    origin: generated
+    needs_review: true

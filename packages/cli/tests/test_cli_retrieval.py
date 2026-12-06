@@ -174,7 +174,10 @@ def test_search_prints_ranked_results(scratch: Path) -> None:
     assert code == 0, out
     assert "scheme filter: sample-scheme" in out
     assert "#1 sample-note-en p" in out
-    assert "rerank=" in out
+    assert "rerank=-" in out  # off by default (ADR-025)
+    code, out = run(scratch, "search", "Sample Assistance Scheme", "--explain", "--rerank")
+    assert code == 0, out
+    assert "rerank=0." in out
     code, out = run(scratch, "search", "boat loans", "--k", "1", "--no-rerank", "--lang", "en")
     assert code == 0, out
     assert out.count("#") == 1
@@ -220,6 +223,8 @@ def test_eval_retrieval_scores_and_gates(scratch: Path) -> None:
     code, out = run(scratch, "eval", "retrieval", "--split", "test", "--write-baseline")
     assert code == 0, out
     assert "recall@5=1.000" in out
+    out_json = next((scratch / "eval" / "reports").glob("*-test/retrieval.json"))
+    assert json.loads(out_json.read_text("utf-8"))["provenance"]["reranker"] == "none"
     base = json.loads((scratch / "eval" / "baselines" / "retrieval.json").read_text("utf-8"))
     assert base["metrics"]["recall@5"] == 1.0
     code, out = run(scratch, "eval", "retrieval", "--split", "test", "--ci")

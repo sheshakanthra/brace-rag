@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../schema/rule.schema.json
+# Magalir Urimai Thittam. DRAFT: a human verifies it with `uv run brace rules review magalir-urimai-thittam`.
+scheme_id: magalir-urimai-thittam
+version: 1
+status: draft
+age_as_of: application_date
+
+eligibility:
+  all:
+    - any:
+        - cond: {fact: gender, op: eq, value: female}
+          cite: {doc_id: tn-pn-2026-27-spi-en, page: 51, quote: Magalir Urimai Thittam enables women to improve their livelihood}
+        - all:
+            - cond: {fact: gender, op: eq, value: transgender}
+              cite: {doc_id: tn-pn-2026-27-spi-en, page: 51, quote: Magalir Urimai Thittam enables women to improve their livelihood}
+            - unclear:
+                about: {en: whether transgender persons are covered, ta: திருநருக்கு இத்திட்டம் பொருந்துமா}
+                cite: {doc_id: tn-pn-2026-27-spi-en, page: 51, quote: Magalir Urimai Thittam enables women to improve their livelihood}
+    - cond: {fact: annual_family_income_inr, op: lt, value: 250000, period: annual}
+      cite: {doc_id: tn-pn-2026-27-spi-en, page: 51, quote: Families earning an annual income below Rs. 2.5 lakh.}
+    - cond: {fact: annual_domestic_electricity_units, op: lt, value: 3600}
+      cite: {doc_id: tn-pn-2026-27-spi-en, page: 51, quote: Families consume less than 3600 units of electricity per year for domestic use.}
+    - any:
+        - all:
+            - cond: {fact: family_wetland_acres, op: lt, value: 5}
+              cite: {doc_id: tn-pn-2026-27-spi-en, page: 51, quote: Families holding less than five acres of wetland or less than ten acres of dryland.}
+            - cond: {fact: family_dryland_acres, op: lt, value: 10}
+              cite: {doc_id: tn-pn-2026-27-spi-en, page: 51, quote: Families holding less than five acres of wetland or less than ten acres of dryland.}
+        - all:
+            - any:
+                - cond: {fact: family_wetland_acres, op: lt, value: 5}
+                  cite: {doc_id: tn-pn-2026-27-spi-en, page: 51, quote: Families holding less than five acres of wetland or less than ten acres of dryland.}
+                - cond: {fact: family_dryland_acres, op: lt, value: 10}
+                  cite: {doc_id: tn-pn-2026-27-spi-en, page: 51, quote: Families holding less than five acres of wetland or less than ten acres of dryland.}
+            - unclear:
+                about: {en: whether a family over only one of the two land limits qualifies, ta: இரண்டு நில வரம்புகளில் ஒன்றை மட்டும் மீறும் குடும்பம் தகுதி பெறுமா}
+                cite: {doc_id: tn-pn-2026-27-spi-en, page: 51, quote: Families holding less than five acres of wetland or less than ten acres of dryland.}
+
+exclusions:
+  unclear:
+    about: {en: 'the ineligible categories, which the document mentions but does not list', ta: ஆவணம் குறிப்பிட்டும் பட்டியலிடாத தகுதியற்ற பிரிவுகள்}
+    cite: {doc_id: tn-pn-2026-27-spi-en, page: 53, quote: do not fall under any ineligible category}
+
+display:
+  benefit:
+    en: ₹1,000 a month, paid into your bank account.
+    ta: மாதம் ₹1,000 உங்கள் வங்கிக் கணக்கில் செலுத்தப்படும்.
+    cite: {doc_id: tn-pn-2026-27-spi-en, page: 54, quote: 'Rs.1,000 per month, which is directly credited to their bank accounts'}
+
+open_questions:
+  - The Policy Note mentions ineligible categories but never lists them, so the verdict can never be ELIGIBLE. Add the scheme's Government Order.
+  - p.52 suggests women who are pensioners themselves are not covered. The draft leaves this inside the "ineligible categories" gap.
+  - '"less than five acres of wetland or less than ten acres of dryland": are both limits needed, or is one enough?'

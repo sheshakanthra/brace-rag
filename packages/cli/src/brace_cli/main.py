@@ -43,14 +43,7 @@ STUB_GROUPS: dict[str, tuple[str, tuple[Stub, ...]]] = {
         (),
     ),
     "index": ("Embedding, Qdrant collections and the index artifact.", ()),
-    "rules": (
-        "Eligibility rules: draft, validate, render, human review.",
-        (
-            Stub("draft", "04", "Draft a rule from the corpus (LLM + quote validation)."),
-            Stub("render", "04", "Render a rule as bilingual readable text."),
-            Stub("review", "04", "HUMAN ONLY: review and verify a scheme rule."),
-        ),
-    ),
+    "rules": ("Eligibility rules: draft, validate, render, human review.", ()),
     "golden": (
         "Golden-set tooling (the questions themselves are hand-written by humans).",
         (
@@ -119,7 +112,13 @@ COMMANDS: dict[str, tuple[tuple[str, Callable[..., None]], ...]] = {
         ("alias", index_cmd.alias_cmd),
         ("status", index_cmd.status),
     ),
-    "rules": (("validate", rules_cmd.validate),),
+    "rules": (
+        ("validate", rules_cmd.validate),
+        ("draft", rules_cmd.draft),
+        ("render", rules_cmd.render),
+        ("review", rules_cmd.review),
+        ("bench", rules_cmd.bench),
+    ),
     "golden": (("validate", golden_cmd.validate), ("stats", golden_cmd.stats)),
     "eval": (
         ("retrieval", eval_cmd.retrieval),

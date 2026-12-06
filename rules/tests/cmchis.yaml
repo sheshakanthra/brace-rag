@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../schema/scenarios.schema.json
+# Scenario tests for cmchis. Generated from the draft's source text: a human confirms each case.
+scheme_id: cmchis
+as_of: '2026-12-01'
+cases:
+  - name: income 1,19,999
+    facts: {annual_family_income_inr: 119999}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: income 1,20,000
+    facts: {annual_family_income_inr: 120000}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: income 1,20,001
+    facts: {annual_family_income_inr: 120001}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: nothing answered
+    facts: {}
+    expect: UNKNOWN
+    expect_reason: MISSING_FACTS
+    expect_missing:
+      - annual_family_income_inr
+    origin: generated
+    needs_review: true

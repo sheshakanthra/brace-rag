@@ -1,5 +1,6 @@
 """Hybrid retriever: variants, filters, scheme-filter fallback, rerank, boost, diversity."""
 
+import re
 from collections.abc import Iterator, Sequence
 from pathlib import Path
 
@@ -131,3 +132,22 @@ def test_empty_index_returns_nothing(tmp_path: Path) -> None:
         build_index(c, [make_chunk("x")], FakeEmbedder(), EmbeddingCache(tmp_path, "f"))
         res = Retriever(c, FakeEmbedder(), CFG, reranker=FakeReranker()).search("x")
         assert len(res.final) == 1
+
+
+def test_no_code_trusts_remote_model_code() -> None:
+    """ADR-025: models that need ``trust_remote_code`` are never loaded."""
+    root = Path(__file__).resolve().parents[3]
+    files = [
+        p
+        for d in ("apps/api/src", "packages")
+        for p in (root / d).rglob("*.py")
+        if "src" in p.parts
+    ]
+    assert len(files) > 30
+    values = [
+        (p.name, m)
+        for p in files
+        for m in re.findall(r"trust_remote_code\W*[=:]\s*(\w+)", p.read_text("utf-8"))
+    ]
+    assert values
+    assert {m for _, m in values} == {"False"}, values

@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../schema/rule.schema.json
+# Fishing Ban Period Relief Assistance. DRAFT: a human verifies it with `uv run brace rules review fishing-ban-relief`.
+scheme_id: fishing-ban-relief
+version: 1
+status: draft
+age_as_of: application_date
+
+eligibility:
+  all:
+    - cond: {fact: is_marine_fisher_family, op: is_true}
+      cite: {doc_id: tn-pn-2026-27-fisheries-en, page: 26, quote: 'To support fishing families during this mandatory closure, the Government provides Rs.8,000/- as Ban Period Relief Assistance'}
+    - unclear:
+        about: {en: which fishing families are enrolled for the relief, ta: எந்த மீனவர் குடும்பங்கள் நிவாரணத்துக்குப் பதிவு செய்யப்படுகின்றன}
+        cite: {doc_id: tn-pn-2026-27-fisheries-en, page: 26, quote: 'To support fishing families during this mandatory closure, the Government provides Rs.8,000/- as Ban Period Relief Assistance'}
+
+display:
+  benefit:
+    en: ₹8,000 relief during the fishing ban.
+    ta: மீன்பிடித் தடைக் காலத்தில் ₹8,000 நிவாரணம்.
+    cite: {doc_id: tn-pn-2026-27-fisheries-en, page: 26, quote: 'To support fishing families during this mandatory closure, the Government provides Rs.8,000/- as Ban Period Relief Assistance'}
+
+open_questions:
+  - The page does not say how a family enrols (registration, cooperative or board membership), so the verdict can never be ELIGIBLE.

@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../schema/rule.schema.json
+# Indira Gandhi National Disability Pension Scheme. DRAFT: a human verifies it with `uv run brace rules review igndps`.
+scheme_id: igndps
+version: 1
+status: draft
+age_as_of: application_date
+
+eligibility:
+  all:
+    - cond: {fact: age_years, op: gte, value: 18}
+      cite: {doc_id: tn-pn-2026-27-revenue-en, page: 29, quote: 'Disability level: 80% and above, belonging to Below poverty line Age:18 years and above'}
+    - cond: {fact: disability_percent, op: gte, value: 80}
+      cite: {doc_id: tn-pn-2026-27-revenue-en, page: 29, quote: 'Disability level: 80% and above, belonging to Below poverty line Age:18 years and above'}
+    - cond: {fact: is_bpl_household, op: is_true}
+      cite: {doc_id: tn-pn-2026-27-revenue-en, page: 29, quote: 'Disability level: 80% and above, belonging to Below poverty line Age:18 years and above'}
+
+display:
+  benefit:
+    en: Pension of ₹1,500 a month.
+    ta: மாதம் ₹1,500 ஓய்வூதியம்.
+    cite: {doc_id: tn-pn-2026-27-revenue-en, page: 30, quote: Indira Gandhi National Disability Pension Scheme |  | Rs.300 | Rs.1200 | Rs.1500}
+
+open_questions:
+  - The page does not say on which date age is counted; the draft uses the application date.

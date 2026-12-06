@@ -21,12 +21,15 @@ class Settings(BaseSettings):
 
     cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=list[str])
 
+    rules_dir: str = "rules"
+    manifest_path: str = "data/manifest.yaml"
+    thresholds_path: str = "config/thresholds.yaml"
+
     qdrant_url: str | None = None
     qdrant_path: str | None = None
     qdrant_alias: str = "chunks"
 
     embed_model: str = "BAAI/bge-m3"
-    rerank_model: str = "BAAI/bge-reranker-v2-m3"
 
     llm_enabled: bool = True
     streaming_enabled: bool = True

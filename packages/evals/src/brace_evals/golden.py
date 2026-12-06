@@ -6,19 +6,16 @@ manifest, the scheme registry and the facts registry. Quote checks need the Phas
 (``data/processed/<doc_id>.pages.jsonl``); until it exists they are reported as warnings.
 """
 
-import json
 import re
-import unicodedata
-from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, TypeAdapter, ValidationError
-from rapidfuzz import fuzz
 
 from brace_rag.issues import Issue, error, from_validation_error, warning
+from brace_rag.quotes import PageText, quote_score
 from brace_rag.yamlio import YamlFileError, read_yaml
 
 Lang = Literal["ta", "en", "mixed"]
@@ -121,14 +118,6 @@ class Known:
     fact_keys: frozenset[str]
 
 
-PageText = Callable[[str, int], str | None]  # (doc_id, page) -> text, None if not available
-
-
-def normalize_for_match(text: str) -> str:
-    """NFC, collapsed whitespace, casefolded: the form quotes and pages are compared in."""
-    return " ".join(unicodedata.normalize("NFC", text).split()).casefold()
-
-
 def detect_script(text: str) -> Script:
     """``tamil`` / ``latin`` / ``mixed`` from the characters used."""
     has_ta = bool(TAMIL_CHAR.search(text))
@@ -136,26 +125,6 @@ def detect_script(text: str) -> Script:
     if has_ta and has_lat:
         return "mixed"
     return "tamil" if has_ta else "latin"
-
-
-def processed_page_text(processed_dir: Path) -> PageText:
-    """Page text from ``data/processed/<doc_id>.pages.jsonl`` (Phase 02 output; lines carry ``page``
-    and ``text``). Returns None when the file or page is absent."""
-    cache: dict[str, dict[int, str]] = {}
-
-    def lookup(doc_id: str, page: int) -> str | None:
-        if doc_id not in cache:
-            path = processed_dir / f"{doc_id}.pages.jsonl"
-            pages: dict[int, str] = {}
-            if path.exists():
-                for line in path.read_text(encoding="utf-8").splitlines():
-                    if line.strip():
-                        row = json.loads(line)
-                        pages[int(row["page"])] = str(row["text"])
-            cache[doc_id] = pages
-        return cache[doc_id].get(page)
-
-    return lookup
 
 
 def load_golden(path: Path) -> list[GoldenItem]:
@@ -235,7 +204,7 @@ def _check_evidence(loc: str, ev: Evidence, known: Known, page_text: PageText) -
                 "yet, or outside the document's ingest_pages scope, ADR-021)",
             )
         ]
-    score = fuzz.partial_ratio(normalize_for_match(ev.quote), normalize_for_match(text))
+    score = quote_score(ev.quote, text)
     if score < QUOTE_MIN_SCORE:
         return [
             error(loc, f"quote not found on {ev.doc_id} p{ev.page} (best match {score:.0f} < 90)")

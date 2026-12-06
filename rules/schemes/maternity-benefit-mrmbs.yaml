@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../schema/rule.schema.json
+# Dr. Muthulakshmi Reddy Maternity Benefit Scheme. DRAFT: a human verifies it with `uv run brace rules review maternity-benefit-mrmbs`.
+scheme_id: maternity-benefit-mrmbs
+version: 1
+status: draft
+age_as_of: application_date
+
+eligibility:
+  all:
+    - any:
+        - cond: {fact: gender, op: eq, value: female}
+          cite: {doc_id: tn-pn-2026-27-hfw-en, page: 334, quote: 'The scheme covers women belonging to vulnerable groups, including Scheduled Castes (SCs), Scheduled Tribes (STs), Below Poverty Line (BPL) households, persons with disabilities, PM-JAY beneficiaries, VB-GRAM workers, PM-Kisan'}
+        - all:
+            - cond: {fact: gender, op: eq, value: transgender}
+              cite: {doc_id: tn-pn-2026-27-hfw-en, page: 334, quote: 'The scheme covers women belonging to vulnerable groups, including Scheduled Castes (SCs), Scheduled Tribes (STs), Below Poverty Line (BPL) households, persons with disabilities, PM-JAY beneficiaries, VB-GRAM workers, PM-Kisan'}
+            - unclear:
+                about: {en: whether transgender persons are covered, ta: திருநருக்கு இத்திட்டம் பொருந்துமா}
+                cite: {doc_id: tn-pn-2026-27-hfw-en, page: 334, quote: 'The scheme covers women belonging to vulnerable groups, including Scheduled Castes (SCs), Scheduled Tribes (STs), Below Poverty Line (BPL) households, persons with disabilities, PM-JAY beneficiaries, VB-GRAM workers, PM-Kisan'}
+    - any:
+        - cond: {fact: is_pregnant, op: is_true}
+          cite: {doc_id: tn-pn-2026-27-hfw-en, page: 334, quote: 'phased installments linked to antenatal care, institutional delivery and postnatal childcare milestones'}
+        - all:
+            - cond: {fact: delivered_in_last_9_months, op: is_true}
+              cite: {doc_id: tn-pn-2026-27-hfw-en, page: 335, quote: 3rd Installment | After 9th month of delivery}
+            - unclear:
+                about: {en: whether a mother can join after delivery, ta: பிரசவத்துக்குப் பிறகு இத்திட்டத்தில் சேர முடியுமா}
+                cite: {doc_id: tn-pn-2026-27-hfw-en, page: 334, quote: 'phased installments linked to antenatal care, institutional delivery and postnatal childcare milestones'}
+    - any:
+        - cond: {fact: community, op: in, value: [sc, st]}
+          cite: {doc_id: tn-pn-2026-27-hfw-en, page: 334, quote: 'The scheme covers women belonging to vulnerable groups, including Scheduled Castes (SCs), Scheduled Tribes (STs), Below Poverty Line (BPL) households, persons with disabilities, PM-JAY beneficiaries, VB-GRAM workers, PM-Kisan'}
+        - cond: {fact: is_bpl_household, op: is_true}
+          cite: {doc_id: tn-pn-2026-27-hfw-en, page: 334, quote: 'The scheme covers women belonging to vulnerable groups, including Scheduled Castes (SCs), Scheduled Tribes (STs), Below Poverty Line (BPL) households, persons with disabilities, PM-JAY beneficiaries, VB-GRAM workers, PM-Kisan'}
+        - cond: {fact: is_person_with_disability, op: is_true}
+          cite: {doc_id: tn-pn-2026-27-hfw-en, page: 334, quote: 'The scheme covers women belonging to vulnerable groups, including Scheduled Castes (SCs), Scheduled Tribes (STs), Below Poverty Line (BPL) households, persons with disabilities, PM-JAY beneficiaries, VB-GRAM workers, PM-Kisan'}
+        - cond: {fact: maternity_vulnerable_categories, op: contains_any, value: [pm_jay_beneficiary, vb_gram_worker, pm_kisan_beneficiary]}
+          cite: {doc_id: tn-pn-2026-27-hfw-en, page: 334, quote: 'The scheme covers women belonging to vulnerable groups, including Scheduled Castes (SCs), Scheduled Tribes (STs), Below Poverty Line (BPL) households, persons with disabilities, PM-JAY beneficiaries, VB-GRAM workers, PM-Kisan'}
+        - cond: {fact: maternity_vulnerable_categories, op: contains_any, value: [eshram_card_holder, nfsa_ration_card_holder, asha_worker, anganwadi_worker_or_helper]}
+          cite: {doc_id: tn-pn-2026-27-hfw-en, page: 335, quote: 'beneficiaries, e-Shram card holders, National Food Security Act (NFSA) ration card holders, Accredited Social Health Activists (ASHAs), Anganwadi Workers and Helpers and other eligible low-income categories.'}
+        - unclear:
+            about: {en: the "other eligible low-income categories", ta: '"தகுதியுள்ள பிற குறைந்த வருமானப் பிரிவுகள்" எவை'}
+            cite: {doc_id: tn-pn-2026-27-hfw-en, page: 335, quote: 'beneficiaries, e-Shram card holders, National Food Security Act (NFSA) ration card holders, Accredited Social Health Activists (ASHAs), Anganwadi Workers and Helpers and other eligible low-income categories.'}
+
+display:
+  benefit:
+    en: Up to ₹18,000 in instalments.
+    ta: ₹18,000 வரை தவணைகளில்.
+    cite: {doc_id: tn-pn-2026-27-hfw-en, page: 334, quote: 'eligible beneficiaries receive financial assistance of up to Rs.18,000/- in phased installments'}
+
+open_questions:
+  - '"other eligible low-income categories" is not defined, so a woman outside the named groups gets UNKNOWN, never NOT_ELIGIBLE.'
+  - Table 6.1 varies the amount by number of children and for mothers from other States; the draft does not model amounts.

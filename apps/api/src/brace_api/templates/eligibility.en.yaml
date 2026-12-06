@@ -1,0 +1,3 @@
+# Wizard texts (English). Keys must match eligibility.ta.yaml exactly (tested).
+needed_one: "Needed for 1 scheme"
+needed_many: "Needed for {n} schemes"

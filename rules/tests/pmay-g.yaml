@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../schema/scenarios.schema.json
+# Scenario tests for pmay-g. Generated from the draft's source text: a human confirms each case.
+scheme_id: pmay-g
+as_of: '2026-12-01'
+cases:
+  - name: rural, no house
+    facts: {lives_in_rural_area: true, housing_status: houseless}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: rural, kutcha house
+    facts: {lives_in_rural_area: true, housing_status: kutcha_or_dilapidated}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: rural, pucca house
+    facts: {lives_in_rural_area: true, housing_status: pucca}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: town
+    facts: {lives_in_rural_area: false, housing_status: houseless}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: house not answered
+    facts: {lives_in_rural_area: true}
+    expect: UNKNOWN
+    expect_reason: MISSING_FACTS
+    expect_missing:
+      - housing_status
+    origin: generated
+    needs_review: true

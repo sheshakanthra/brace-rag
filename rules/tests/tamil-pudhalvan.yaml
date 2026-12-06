@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=../schema/scenarios.schema.json
+# Scenario tests for tamil-pudhalvan. Generated from the draft's source text: a human confirms each case.
+scheme_id: tamil-pudhalvan
+as_of: '2026-12-01'
+cases:
+  - name: all criteria met
+    facts: {gender: male, studied_class_6_to_12_govt_tamil_medium: true, student_level: higher_education}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: other schooling
+    facts: {gender: male, studied_class_6_to_12_govt_tamil_medium: false, student_level: higher_education}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: other gender
+    facts: {gender: female, studied_class_6_to_12_govt_tamil_medium: true, student_level: higher_education}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: still in school
+    facts: {gender: male, studied_class_6_to_12_govt_tamil_medium: true, student_level: school_class_12}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: transgender, other schooling
+    facts: {gender: transgender, studied_class_6_to_12_govt_tamil_medium: false, student_level: higher_education}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: schooling not answered
+    facts: {gender: male, student_level: higher_education}
+    expect: UNKNOWN
+    expect_reason: MISSING_FACTS
+    expect_missing:
+      - studied_class_6_to_12_govt_tamil_medium
+    origin: generated
+    needs_review: true

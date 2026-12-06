@@ -29,7 +29,7 @@ In prod the browser calls `/api/v1/...` on the same origin; Caddy strips `/api`.
 **`GET /v1/meta`**
 ```json
 {"corpus_version": "3f9a1c0e7b2d", "corpus_updated_on": "2026-12-10", "rules_version": "a1b2c3d4e5f6",
- "index": "chunks_3f9a1c0e7b2d_bgem3", "models": {"embed": "BAAI/bge-m3", "rerank": "BAAI/bge-reranker-v2-m3"},
+ "index": "chunks_3f9a1c0e7b2d_bgem3", "models": {"embed": "BAAI/bge-m3", "rerank": "none"},
  "llm": {"generate": "gemini:<model>", "understand": "gemini:<model>"}, "prompt_versions": {"answer": 3, "understand": 2},
  "thresholds_version": 2, "features": {"streaming": true, "voice": true},
  "eval": {"date": "2026-12-20", "n_test": 72, "recall_at_5": 0.0, "faithfulness": 0.0, "abstention_accuracy": 0.0}}

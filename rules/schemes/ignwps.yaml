@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../schema/rule.schema.json
+# Indira Gandhi National Widow Pension Scheme. DRAFT: a human verifies it with `uv run brace rules review ignwps`.
+scheme_id: ignwps
+version: 1
+status: draft
+age_as_of: application_date
+
+eligibility:
+  all:
+    - any:
+        - cond: {fact: gender, op: eq, value: female}
+          cite: {doc_id: tn-pn-2026-27-revenue-en, page: 29, quote: 'Eligibility: Destitute Widow, belonging to Below poverty line Age: 40 years and above'}
+        - all:
+            - cond: {fact: gender, op: eq, value: transgender}
+              cite: {doc_id: tn-pn-2026-27-revenue-en, page: 29, quote: 'Eligibility: Destitute Widow, belonging to Below poverty line Age: 40 years and above'}
+            - unclear:
+                about: {en: whether transgender persons are covered, ta: திருநருக்கு இத்திட்டம் பொருந்துமா}
+                cite: {doc_id: tn-pn-2026-27-revenue-en, page: 29, quote: 'Eligibility: Destitute Widow, belonging to Below poverty line Age: 40 years and above'}
+    - cond: {fact: marital_status, op: eq, value: widowed}
+      cite: {doc_id: tn-pn-2026-27-revenue-en, page: 29, quote: 'Eligibility: Destitute Widow, belonging to Below poverty line Age: 40 years and above'}
+    - cond: {fact: age_years, op: gte, value: 40}
+      cite: {doc_id: tn-pn-2026-27-revenue-en, page: 29, quote: 'Eligibility: Destitute Widow, belonging to Below poverty line Age: 40 years and above'}
+    - cond: {fact: is_bpl_household, op: is_true}
+      cite: {doc_id: tn-pn-2026-27-revenue-en, page: 29, quote: 'Eligibility: Destitute Widow, belonging to Below poverty line Age: 40 years and above'}
+    - unclear:
+        about: {en: who counts as "destitute", ta: '"ஆதரவற்றவர்" என யார் கருதப்படுவர்'}
+        cite: {doc_id: tn-pn-2026-27-revenue-en, page: 29, quote: 'Eligibility: Destitute Widow, belonging to Below poverty line Age: 40 years and above'}
+
+display:
+  benefit:
+    en: Pension of ₹1,200 a month.
+    ta: மாதம் ₹1,200 ஓய்வூதியம்.
+    cite: {doc_id: tn-pn-2026-27-revenue-en, page: 30, quote: Indira Gandhi National Widow Pension Scheme |  | Rs.300 | Rs.900 | Rs.1200}
+
+open_questions:
+  - The Policy Note says "destitute" but does not define it, so the verdict can never be ELIGIBLE. Add the Government Order that defines it.
+  - The page does not say on which date age is counted; the draft uses the application date.

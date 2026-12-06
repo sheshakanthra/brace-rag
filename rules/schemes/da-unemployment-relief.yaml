@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../schema/rule.schema.json
+# Unemployment Relief Assistance for Educated Differently Abled Persons. DRAFT: a human verifies it with `uv run brace rules review da-unemployment-relief`.
+scheme_id: da-unemployment-relief
+version: 1
+status: draft
+age_as_of: application_date
+
+eligibility:
+  all:
+    - cond: {fact: is_person_with_disability, op: is_true}
+      cite: {doc_id: tn-pn-2026-27-wdap-en, page: 61, quote: educated Differently Abled Persons who have registered themselves for employment with the Department of Employment and Training and have remained unemployed for a period of one year from the date of registration.}
+    - cond: {fact: education_completed, op: in, value: [class_10, class_12, degree]}
+      cite: {doc_id: tn-pn-2026-27-wdap-en, page: 62, quote: 10th Standard Completed | 600/-}
+    - cond: {fact: employment_status, op: eq, value: unemployed}
+      cite: {doc_id: tn-pn-2026-27-wdap-en, page: 61, quote: educated Differently Abled Persons who have registered themselves for employment with the Department of Employment and Training and have remained unemployed for a period of one year from the date of registration.}
+    - cond: {fact: years_registered_unemployed, op: gte, value: 1}
+      cite: {doc_id: tn-pn-2026-27-wdap-en, page: 61, quote: educated Differently Abled Persons who have registered themselves for employment with the Department of Employment and Training and have remained unemployed for a period of one year from the date of registration.}
+
+display:
+  benefit:
+    en: ₹600 to ₹1,000 a month, depending on your education.
+    ta: கல்வித் தகுதியைப் பொறுத்து மாதம் ₹600 முதல் ₹1,000 வரை.
+    cite: {doc_id: tn-pn-2026-27-wdap-en, page: 61, quote: 'monthly unemployment relief assistance ranging from ₹600/- to ₹1,000/- based on their educational qualifications.'}
+
+open_questions:
+  - The relief lasts at most 10 years (p.61). The draft does not ask how long someone has already received it.
+  - The pages give no minimum disability percentage.

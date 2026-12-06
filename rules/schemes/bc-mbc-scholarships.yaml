@@ -1,0 +1,137 @@
+# yaml-language-server: $schema=../schema/rule.schema.json
+# Scholarship schemes for Backward Classes, Most Backward Classes and Denotified Communities students. DRAFT: a human verifies it with `uv run brace rules review bc-mbc-scholarships`.
+scheme_id: bc-mbc-scholarships
+version: 1
+status: draft
+age_as_of: application_date
+
+eligibility:
+  any:
+    - all:
+        - cond: {fact: gender, op: eq, value: female}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 12, quote: girl children belongs to Most Backward Classes and Denotified Communities studying in Classes 3 to 5 in Government and Government-aided schools in rural areas are provided an annual incentive of Rs.500}
+        - cond: {fact: community, op: in, value: [mbc, dnc]}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 12, quote: girl children belongs to Most Backward Classes and Denotified Communities studying in Classes 3 to 5 in Government and Government-aided schools in rural areas are provided an annual incentive of Rs.500}
+        - cond: {fact: student_level, op: eq, value: school}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 12, quote: girl children belongs to Most Backward Classes and Denotified Communities studying in Classes 3 to 5 in Government and Government-aided schools in rural areas are provided an annual incentive of Rs.500}
+        - cond: {fact: annual_family_income_inr, op: lte, value: 100000, period: annual}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 13, quote: the parental annual income ceiling is Rs.1.00 Lakh.}
+        - any:
+            - all:
+                - cond: {fact: school_class, op: between, value: [3, 5]}
+                  cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 12, quote: girl children belongs to Most Backward Classes and Denotified Communities studying in Classes 3 to 5 in Government and Government-aided schools in rural areas are provided an annual incentive of Rs.500}
+                - cond: {fact: school_type, op: in, value: [government, government_aided]}
+                  cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 12, quote: girl children belongs to Most Backward Classes and Denotified Communities studying in Classes 3 to 5 in Government and Government-aided schools in rural areas are provided an annual incentive of Rs.500}
+                - cond: {fact: school_in_rural_area, op: is_true}
+                  cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 12, quote: girl children belongs to Most Backward Classes and Denotified Communities studying in Classes 3 to 5 in Government and Government-aided schools in rural areas are provided an annual incentive of Rs.500}
+            - all:
+                - cond: {fact: school_class, op: eq, value: 6}
+                  cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 12, quote: 'girl children studying in Class 6 are provided Rs.1,000/- per year'}
+                - unclear:
+                    about: {en: whether the rural and Government school conditions also apply to Class 6, ta: 'கிராமப்புற, அரசுப் பள்ளி நிபந்தனைகள் 6ஆம் வகுப்புக்கும் பொருந்துமா'}
+                    cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 12, quote: 'girl children studying in Class 6 are provided Rs.1,000/- per year'}
+    - all:
+        - cond: {fact: community, op: in, value: [bc, mbc, dnc]}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 13, quote: 'For students belonging to Backward Classes, Most Backward Classes and Denotified Communities studying in Government and Government-aided schools other than Tamil medium and appearing for the Class 10 Public Examination'}
+        - cond: {fact: student_level, op: eq, value: school}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 13, quote: 'For students belonging to Backward Classes, Most Backward Classes and Denotified Communities studying in Government and Government-aided schools other than Tamil medium and appearing for the Class 10 Public Examination'}
+        - cond: {fact: school_class, op: eq, value: 10}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 13, quote: 'For students belonging to Backward Classes, Most Backward Classes and Denotified Communities studying in Government and Government-aided schools other than Tamil medium and appearing for the Class 10 Public Examination'}
+        - cond: {fact: current_school_govt_or_aided_non_tamil_medium, op: is_true}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 13, quote: 'For students belonging to Backward Classes, Most Backward Classes and Denotified Communities studying in Government and Government-aided schools other than Tamil medium and appearing for the Class 10 Public Examination'}
+        - any:
+            - cond: {fact: annual_family_income_inr, op: lte, value: 250000, period: annual}
+              cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 14, quote: the parental annual income of Backward Class students shall not exceed Rs.2.50 lakh.}
+            - all:
+                - cond: {fact: community, op: in, value: [mbc, dnc]}
+                  cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 14, quote: the parental annual income of Backward Class students shall not exceed Rs.2.50 lakh.}
+                - unclear:
+                    about: {en: whether MBC and DNC students have an income limit for exam fees, ta: 'தேர்வுக் கட்டணத்துக்கு MBC, DNC மாணவர்களுக்கு வருமான வரம்பு உண்டா'}
+                    cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 14, quote: the parental annual income of Backward Class students shall not exceed Rs.2.50 lakh.}
+    - all:
+        - cond: {fact: community, op: in, value: [bc, mbc, dnc]}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 14, quote: 'For students belonging to Backward Classes, Most Backward Classes and Denotified Communities studying in Government and Government-aided schools other than Tamil medium and appearing for the Class 12 public examination'}
+        - cond: {fact: student_level, op: eq, value: school_class_12}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 14, quote: 'For students belonging to Backward Classes, Most Backward Classes and Denotified Communities studying in Government and Government-aided schools other than Tamil medium and appearing for the Class 12 public examination'}
+        - cond: {fact: current_school_govt_or_aided_non_tamil_medium, op: is_true}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 14, quote: 'For students belonging to Backward Classes, Most Backward Classes and Denotified Communities studying in Government and Government-aided schools other than Tamil medium and appearing for the Class 12 public examination'}
+        - any:
+            - cond: {fact: annual_family_income_inr, op: lte, value: 250000, period: annual}
+              cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 14, quote: the parental annual income of Backward Class students shall not exceed Rs.2.50 lakh.}
+            - all:
+                - cond: {fact: community, op: in, value: [mbc, dnc]}
+                  cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 14, quote: the parental annual income of Backward Class students shall not exceed Rs.2.50 lakh.}
+                - unclear:
+                    about: {en: whether MBC and DNC students have an income limit for exam fees, ta: 'தேர்வுக் கட்டணத்துக்கு MBC, DNC மாணவர்களுக்கு வருமான வரம்பு உண்டா'}
+                    cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 14, quote: the parental annual income of Backward Class students shall not exceed Rs.2.50 lakh.}
+    - all:
+        - cond: {fact: resident_of_tamil_nadu, op: is_true}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 14, quote: 'students from Tamil Nadu belonging to Backward Classes, Most Backward Classes and Denotified Communities to study in Central Government Institutions such as IITs, IIMs, IIITs, NITs, NIFTs and Central Universities'}
+        - cond: {fact: community, op: in, value: [bc, mbc, dnc]}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 14, quote: 'students from Tamil Nadu belonging to Backward Classes, Most Backward Classes and Denotified Communities to study in Central Government Institutions such as IITs, IIMs, IIITs, NITs, NIFTs and Central Universities'}
+        - cond: {fact: student_level, op: eq, value: higher_education}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 15, quote: scholarships are provided to students pursuing Under-Graduate and Post-Graduate Courses.}
+        - cond: {fact: studies_in_central_institution, op: is_true}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 14, quote: 'students from Tamil Nadu belonging to Backward Classes, Most Backward Classes and Denotified Communities to study in Central Government Institutions such as IITs, IIMs, IIITs, NITs, NIFTs and Central Universities'}
+        - cond: {fact: higher_education_course, op: in, value: [undergraduate, postgraduate]}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 15, quote: scholarships are provided to students pursuing Under-Graduate and Post-Graduate Courses.}
+        - cond: {fact: annual_family_income_inr, op: lte, value: 250000, period: annual}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 15, quote: The annual income of the parents shall not exceed Rs.2.50 lakh for benefit under this scheme.}
+    - all:
+        - cond: {fact: community, op: not_in, value: [sc, st]}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 15, quote: 'All educational fees with Hostel and Mess fees payable by students belonging to Backward Classes, Most Backward Classes, Denotified'}
+        - cond: {fact: student_level, op: eq, value: higher_education}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 16, quote: Communities and Forward Classes who studied in Government schools from Classes 6 to 12 and are admitted to Medical and Dental courses under 7.5% reservation}
+        - cond: {fact: admitted_medical_dental_7_5_reservation, op: is_true}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 16, quote: Communities and Forward Classes who studied in Government schools from Classes 6 to 12 and are admitted to Medical and Dental courses under 7.5% reservation}
+    - all:
+        - cond: {fact: gender, op: eq, value: female}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 17, quote: 'Girl students studying in Classes 9 and 10 in Government Schools are provided Rs.4,000/- per year under this scheme.'}
+        - cond: {fact: student_level, op: eq, value: school}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 17, quote: 'Girl students studying in Classes 9 and 10 in Government Schools are provided Rs.4,000/- per year under this scheme.'}
+        - cond: {fact: school_class, op: between, value: [9, 10]}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 17, quote: 'Girl students studying in Classes 9 and 10 in Government Schools are provided Rs.4,000/- per year under this scheme.'}
+        - cond: {fact: school_type, op: eq, value: government}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 17, quote: 'Girl students studying in Classes 9 and 10 in Government Schools are provided Rs.4,000/- per year under this scheme.'}
+        - cond: {fact: annual_family_income_inr, op: lte, value: 250000, period: annual}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 17, quote: The parental annual income shall not exceed Rs.2.50 lakh.}
+        - any:
+            - cond: {fact: community, op: eq, value: dnc}
+              cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 16, quote: 'students belonging to Other Backward Classes, Economically Backward Classes and Denotified Communities'}
+            - all:
+                - cond: {fact: community, op: not_in, value: [sc, st]}
+                  cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 16, quote: 'students belonging to Other Backward Classes, Economically Backward Classes and Denotified Communities'}
+                - unclear:
+                    about: {en: which State communities count as Other Backward or Economically Backward Classes, ta: எந்த மாநில வகுப்புகள் OBC அல்லது EBC எனக் கருதப்படும்}
+                    cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 16, quote: 'students belonging to Other Backward Classes, Economically Backward Classes and Denotified Communities'}
+    - all:
+        - cond: {fact: community, op: not_in, value: [sc, st]}
+          cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 17, quote: 'Under the Post-Matric Scholarship Scheme for students belonging to Other Backward Classes, Economically Backward Classes and Denotified Communities'}
+        - any:
+            - cond: {fact: student_level, op: in, value: [school_class_12, higher_education]}
+              cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 17, quote: 'Under the Post-Matric Scholarship Scheme for students belonging to Other Backward Classes, Economically Backward Classes and Denotified Communities'}
+            - all:
+                - cond: {fact: student_level, op: eq, value: school}
+                  cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 17, quote: 'Under the Post-Matric Scholarship Scheme for students belonging to Other Backward Classes, Economically Backward Classes and Denotified Communities'}
+                - cond: {fact: school_class, op: gte, value: 11}
+                  cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 17, quote: 'Under the Post-Matric Scholarship Scheme for students belonging to Other Backward Classes, Economically Backward Classes and Denotified Communities'}
+        - unclear:
+            about: {en: the conditions of the post-matric scholarship (PM-YASASVI), ta: மேல்நிலைக் கல்வி உதவித்தொகையின் (PM-YASASVI) நிபந்தனைகள்}
+            cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 17, quote: 'Under the Post-Matric Scholarship Scheme for students belonging to Other Backward Classes, Economically Backward Classes and Denotified Communities'}
+
+display:
+  benefit:
+    en: 'Several scholarships. For Central institutions such as IITs: up to ₹2,00,000 a year.'
+    ta: 'பல கல்வி உதவித்தொகைகள். IIT போன்ற மத்திய நிறுவனங்களுக்கு: ஆண்டுக்கு ₹2,00,000 வரை.'
+    cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 15, quote: scholarship assistance up to a maximum of Rs.2.00 lakh per person per year is provided.}
+  how_to_apply:
+    en: 'Rural girls'' incentive: through the web portal https://umisssp.tnega.org'
+    ta: 'கிராமப்புற மாணவியர் ஊக்கத்தொகை: https://umisssp.tnega.org இணையதளம் வழியாக'
+    cite: {doc_id: tn-pn-2026-27-bcmbc-en, page: 13, quote: 'The scheme is being implemented through web portal https://umisssp.tnega.org.'}
+
+open_questions:
+  - One file covers seven scholarships, so ELIGIBLE means "at least one of them". Should they be split into separate schemes?
+  - The post-matric PM-YASASVI details start after p.17, outside the ingested pages (11-17), so most college students get UNKNOWN. Extend the page scope.
+  - 'Exam fees: the Rs.2.50 lakh limit is stated only for Backward Class students.'
+  - The draft treats "parental annual income" as family income.
+  - Is the Class 6 incentive (p.12) also limited to Government / aided schools in rural areas?

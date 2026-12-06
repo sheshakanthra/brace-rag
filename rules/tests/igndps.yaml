@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../schema/scenarios.schema.json
+# Scenario tests for igndps. Generated from the draft's source text: a human confirms each case.
+scheme_id: igndps
+as_of: '2026-12-01'
+cases:
+  - name: age 17
+    facts: {age_years: 17, disability_percent: 80, is_bpl_household: true}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: age 18, 80%
+    facts: {age_years: 18, disability_percent: 80, is_bpl_household: true}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: age 19
+    facts: {age_years: 19, disability_percent: 80, is_bpl_household: true}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: 79%
+    facts: {age_years: 18, disability_percent: 79, is_bpl_household: true}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: 81%
+    facts: {age_years: 18, disability_percent: 81, is_bpl_household: true}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: not BPL
+    facts: {age_years: 18, disability_percent: 80, is_bpl_household: false}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: percentage not answered
+    facts: {age_years: 18, is_bpl_household: true}
+    expect: UNKNOWN
+    expect_reason: MISSING_FACTS
+    expect_missing:
+      - disability_percent
+    origin: generated
+    needs_review: true

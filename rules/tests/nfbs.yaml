@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../schema/scenarios.schema.json
+# Scenario tests for nfbs. Generated from the draft's source text: a human confirms each case.
+scheme_id: nfbs
+as_of: '2026-12-01'
+cases:
+  - name: BPL
+    facts: {is_bpl_household: true}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: not BPL
+    facts: {is_bpl_household: false}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: nothing answered
+    facts: {}
+    expect: UNKNOWN
+    expect_reason: MISSING_FACTS
+    expect_missing:
+      - is_bpl_household
+    origin: generated
+    needs_review: true

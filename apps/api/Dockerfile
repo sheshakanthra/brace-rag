@@ -32,6 +32,8 @@ RUN groupadd --system --gid 10001 app && \
 WORKDIR /app
 COPY --from=builder --chown=app:app /app/.venv /app/.venv
 COPY --chown=app:app config /app/config
+COPY --chown=app:app rules /app/rules
+COPY --chown=app:app data/manifest.yaml /app/data/manifest.yaml
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \

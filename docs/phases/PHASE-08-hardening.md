@@ -24,8 +24,10 @@
   ports, healthchecks, pinned tags. Multi-arch build verified (`linux/arm64` via buildx/QEMU, or document
   "build on VM").
 - [ ] **08.7 Performance on target-like hardware:** run the prod compose with `cpus: 2`, `mem_limit: 12g`.
-  - Export bge-reranker-v2-m3 to **ONNX int8** (optimum + onnxruntime) and compare latency and Recall@5 on
-    dev. Keep it only if Recall@5 drops ≤ 0.01. Append an ADR.
+  - **Retry the reranker (ADR-025):** bge-reranker-v2-m3 with `max_length` 512, batched inference and
+    **ONNX int8** (optimum + onnxruntime). Compare with no reranker on the dev split. Keep it only if it
+    **beats no-rerank on dev within the latency budget**; otherwise it stays off. Never load a model that
+    needs `trust_remote_code`. Append an ADR.
   - Add warm-up, the query-embedding LRU and the answer cache. Measure p50/p95 for evaluate and ask.
 - [ ] **08.8 Load test:** k6 script (`deploy/k6/`), 10 VUs × 5 min on `/v1/eligibility/evaluate` and
   `/v1/ask` (fake LLM provider to protect the quota). Report p95, error rate and resource use.
@@ -43,7 +45,7 @@
 | 2 | Injection suite | ≥ 20 cases green (fake provider) + 1 live run summary |
 | 3 | Budgets | evaluate p95 < 100 ms; ask p95 < 6 s on the 2-CPU limit (Gemini); first progress event < 500 ms |
 | 4 | Load test | k6 summary pasted; error rate < 1% |
-| 5 | ONNX decision | latency and Recall@5 before/after + ADR |
+| 5 | Reranker decision | dev metrics and latency, ONNX int8 rerank vs no rerank + ADR |
 | 6 | Audits | pip-audit, pnpm audit and gitleaks output summaries |
 | 7 | Backup drill | restore verified |
 | 8 | Green | `make check`, `make e2e` |

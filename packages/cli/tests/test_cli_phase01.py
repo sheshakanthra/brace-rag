@@ -41,7 +41,7 @@ def scratch(tmp_path: Path) -> Path:
     ("group", "ok"),
     [
         ("corpus", "data/manifest.yaml is valid"),
-        ("rules", "rules/registry.yaml and rules/facts.yaml are valid"),
+        ("rules", "rules/ is valid: 0 error(s)"),
         ("golden", " item(s) valid: 0 error(s)"),
     ],
 )

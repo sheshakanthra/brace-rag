@@ -9,11 +9,12 @@ from pydantic import ValidationError
 
 from brace_cli.paths import RepoPaths, report_issues, today_ist
 from brace_engine.facts import parse_facts
-from brace_evals.golden import Known, load_golden, processed_page_text, validate_golden
+from brace_evals.golden import Known, load_golden, validate_golden
 from brace_evals.stats import SplitConfig, render_stats
 from brace_rag.corpus.manifest import load_manifest
 from brace_rag.corpus.registry import load_registry
 from brace_rag.issues import Issue, error, warning
+from brace_rag.quotes import processed_page_text
 from brace_rag.yamlio import YamlFileError, read_yaml, write_text_atomic
 
 RootOption = Annotated[

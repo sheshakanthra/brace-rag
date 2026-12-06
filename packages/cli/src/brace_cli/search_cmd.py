@@ -81,7 +81,7 @@ def search(
     section: Annotated[
         str | None, typer.Option(help="Boost chunks of this section (intent).")
     ] = None,
-    rerank: Annotated[bool, typer.Option(help="Rerank with the cross-encoder.")] = True,
+    rerank: runtime.RerankOption = False,
     root: Annotated[Path | None, typer.Option("--root", help="Repo root.")] = None,
     qdrant_url: runtime.QdrantUrlOption = None,
     qdrant_path: runtime.QdrantPathOption = None,

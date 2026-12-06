@@ -1,4 +1,5 @@
-"""Cross-encoder rerankers (docs/05 §7). Scores are in 0..1 (sigmoid-normalized)."""
+"""Cross-encoder rerankers (docs/05 §7), for offline experiments only: queries are not reranked
+(ADR-025). Scores are in 0..1 (sigmoid-normalized)."""
 
 import math
 import re
@@ -67,16 +68,18 @@ class BGEReranker:  # pragma: no cover - needs the model; covered by `slow` test
 
 
 class CrossEncoderReranker:  # pragma: no cover - bake-off only; needs model downloads
-    """A sentence-transformers ``CrossEncoder`` (bake-off: gte-multilingual-reranker-base).
+    """A sentence-transformers ``CrossEncoder`` (offline experiments).
+
+    Models that need ``trust_remote_code`` are never loaded (ADR-025).
 
     Raw logits are squashed with a sigmoid so the confidence scale matches :class:`BGEReranker`.
     """
 
-    def __init__(self, model_id: str, max_length: int = 1024, trust_remote_code: bool = False):
+    def __init__(self, model_id: str, max_length: int = 1024):
         from sentence_transformers import CrossEncoder
 
         self._model = CrossEncoder(
-            model_id, device="cpu", max_length=max_length, trust_remote_code=trust_remote_code
+            model_id, device="cpu", max_length=max_length, trust_remote_code=False
         )
         self.model_id = model_id
 

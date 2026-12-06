@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../schema/scenarios.schema.json
+# Scenario tests for tn-deserted-wives-pension. Generated from the draft's source text: a human confirms each case.
+scheme_id: tn-deserted-wives-pension
+as_of: '2026-12-01'
+cases:
+  - name: age 29
+    facts: {gender: female, age_years: 29, marital_status: deserted, years_deserted: 5, fixed_assets_value_inr: 100000}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: age 30, deserted 5 years
+    facts: {gender: female, age_years: 30, marital_status: deserted, years_deserted: 5, fixed_assets_value_inr: 100000}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: age 31
+    facts: {gender: female, age_years: 31, marital_status: deserted, years_deserted: 5, fixed_assets_value_inr: 100000}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: deserted 4 years
+    facts: {gender: female, age_years: 30, marital_status: deserted, years_deserted: 4, fixed_assets_value_inr: 100000}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: deserted 6 years
+    facts: {gender: female, age_years: 30, marital_status: deserted, years_deserted: 6, fixed_assets_value_inr: 100000}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: divorced
+    facts: {gender: female, age_years: 30, marital_status: divorced, years_deserted: 0, fixed_assets_value_inr: 100000}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: married
+    facts: {gender: female, age_years: 30, marital_status: married, years_deserted: 5, fixed_assets_value_inr: 100000}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: years not answered
+    facts: {gender: female, age_years: 30, marital_status: deserted, fixed_assets_value_inr: 100000}
+    expect: UNKNOWN
+    expect_reason: MISSING_FACTS
+    expect_missing:
+      - years_deserted
+    origin: generated
+    needs_review: true

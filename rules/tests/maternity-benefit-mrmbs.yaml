@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../schema/scenarios.schema.json
+# Scenario tests for maternity-benefit-mrmbs. Generated from the draft's source text: a human confirms each case.
+scheme_id: maternity-benefit-mrmbs
+as_of: '2026-12-01'
+cases:
+  - name: pregnant, SC
+    facts: {gender: female, is_pregnant: true, community: sc}
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: pregnant, e-Shram card only
+    facts:
+      gender: female
+      is_pregnant: true
+      community: other
+      is_bpl_household: false
+      is_person_with_disability: false
+      maternity_vulnerable_categories:
+        - eshram_card_holder
+    expect: ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: pregnant, in none of the named groups
+    facts:
+      gender: female
+      is_pregnant: true
+      community: other
+      is_bpl_household: false
+      is_person_with_disability: false
+      maternity_vulnerable_categories: []
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: not pregnant, no recent birth
+    facts: {gender: female, is_pregnant: false, community: sc, delivered_in_last_9_months: false}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: recent birth, SC
+    facts: {gender: female, is_pregnant: false, community: sc, delivered_in_last_9_months: true}
+    expect: UNKNOWN
+    expect_reason: RULE_UNCLEAR
+    origin: generated
+    needs_review: true
+  - name: man
+    facts: {gender: male, is_pregnant: true, community: sc}
+    expect: NOT_ELIGIBLE
+    origin: generated
+    needs_review: true
+  - name: pregnancy not answered
+    facts: {gender: female, community: sc}
+    expect: UNKNOWN
+    expect_reason: MISSING_FACTS
+    expect_missing:
+      - is_pregnant
+      - delivered_in_last_9_months
+    origin: generated
+    needs_review: true

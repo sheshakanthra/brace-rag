@@ -1,6 +1,7 @@
 """Shared fixtures: an app built from explicit settings (never reads .env) and an async client."""
 
 from collections.abc import AsyncIterator, Callable
+from pathlib import Path
 
 import httpx
 import pytest
@@ -10,6 +11,7 @@ from brace_api.main import create_app
 from brace_api.settings import Settings
 
 AppFactory = Callable[..., FastAPI]
+REPO = Path(__file__).resolve().parents[3]
 
 
 @pytest.fixture
@@ -20,7 +22,13 @@ def anyio_backend() -> str:
 @pytest.fixture
 def make_app() -> AppFactory:
     def _make(**overrides: object) -> FastAPI:
-        base: dict[str, object] = {"app_env": "test", "cors_origins": ["http://localhost:3000"]}
+        base: dict[str, object] = {
+            "app_env": "test",
+            "cors_origins": ["http://localhost:3000"],
+            "rules_dir": str(REPO / "rules"),
+            "manifest_path": str(REPO / "data" / "manifest.yaml"),
+            "thresholds_path": str(REPO / "config" / "thresholds.yaml"),
+        }
         base.update(overrides)
         return create_app(Settings(_env_file=None, **base))  # type: ignore[call-arg]
 
