@@ -15,6 +15,7 @@ import typer
 
 from brace_cli import (
     __version__,
+    answer_eval_cmd,
     corpus_cmd,
     eval_cmd,
     golden_cmd,
@@ -56,7 +57,6 @@ STUB_GROUPS: dict[str, tuple[str, tuple[Stub, ...]]] = {
     "eval": (
         "Evaluation runs and reports.",
         (
-            Stub("full", "06", "End-to-end: faithfulness, abstention, eligibility."),
             Stub("judge-sample", "06", "Sample judge decisions for human labeling."),
             Stub("judge-agreement", "06", "Judge vs human agreement (kappa)."),
             Stub("calibrate", "06", "Calibrate thresholds on the dev split only."),
@@ -124,6 +124,8 @@ COMMANDS: dict[str, tuple[tuple[str, Callable[..., None]], ...]] = {
         ("retrieval", eval_cmd.retrieval),
         ("bakeoff", eval_cmd.bakeoff),
         ("latency", eval_cmd.latency),
+        ("full", answer_eval_cmd.full),
+        ("tanglish", answer_eval_cmd.tanglish),
     ),
 }
 

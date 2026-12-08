@@ -67,16 +67,10 @@ def _requested_lang(request: Request) -> Lang | None:
     return lang if lang in LANGS else None
 
 
-def problem_response(
-    request: Request,
-    status: int,
-    slug: str | None = None,
-    detail: str | None = None,
-    *,
-    extensions: dict[str, Any] | None = None,
-    headers: Mapping[str, str] | None = None,
-) -> JSONResponse:
-    """Build a problem+json response that always carries the request's trace id."""
+def problem_body(
+    request: Request, status: int, slug: str | None = None, detail: str | None = None
+) -> dict[str, Any]:
+    """A problem+json object that always carries the request's trace id."""
     slug = slug or _SLUG_BY_STATUS.get(status, "internal-error" if status >= 500 else "bad-request")
     trace_id = getattr(request.state, "trace_id", None) or accept_or_new(None)
     titles = error_titles("en")
@@ -91,12 +85,25 @@ def problem_response(
     lang = _requested_lang(request)
     if lang is not None and slug in error_titles(lang):
         body["title_localized"] = error_titles(lang)[slug]
-    body.update(extensions or {})
+    return body
+
+
+def problem_response(
+    request: Request,
+    status: int,
+    slug: str | None = None,
+    detail: str | None = None,
+    *,
+    extensions: dict[str, Any] | None = None,
+    headers: Mapping[str, str] | None = None,
+) -> JSONResponse:
+    """:func:`problem_body` as a response."""
+    body = problem_body(request, status, slug, detail) | (extensions or {})
     return JSONResponse(
         body,
         status_code=status,
         media_type=PROBLEM_MEDIA_TYPE,
-        headers={**(headers or {}), TRACE_HEADER: trace_id},
+        headers={**(headers or {}), TRACE_HEADER: body["trace_id"]},
     )
 
 

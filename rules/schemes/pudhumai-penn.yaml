@@ -2,7 +2,9 @@
 # Moovalur Ramamirtham Ammaiyar Higher Education Assistance Scheme - Pudhumai Penn. DRAFT: a human verifies it with `uv run brace rules review pudhumai-penn`.
 scheme_id: pudhumai-penn
 version: 1
-status: draft
+status: verified
+verified_by: "Shesh"
+verified_on: 2026-12-07
 age_as_of: application_date
 
 eligibility:

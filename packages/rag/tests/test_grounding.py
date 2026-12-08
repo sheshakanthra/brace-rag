@@ -1,0 +1,176 @@
+"""Query understanding and fact grounding (docs/05 §7)."""
+
+from pathlib import Path
+
+import pytest
+from answer_fakes import CONFIG, LEXICONS, fake_llm, understood
+
+from brace_engine.facts import parse_facts
+from brace_rag.answer.grounding import ground_facts
+from brace_rag.answer.understand import (
+    Understanding,
+    detect_lang,
+    detect_script,
+    heuristic,
+    understand,
+    understand_prompt,
+    wrap_question,
+)
+from brace_rag.llm import FakeProvider, ProviderError
+from brace_rag.pii import scrub
+from brace_rag.yamlio import read_yaml
+
+RULES = Path(__file__).resolve().parents[3] / "rules"
+FACTS = parse_facts(read_yaml(RULES / "facts.yaml"))  # the real registry: the lexicon names its ids
+PROMPT = understand_prompt(FACTS)
+
+
+def _understand(question: str, *replies: str | Exception) -> tuple[Understanding, FakeProvider]:
+    provider = FakeProvider(*replies)
+    return understand(scrub(question), fake_llm(provider), PROMPT, LEXICONS.intents), provider
+
+
+# --------------------------------------------------------------------------- understanding
+def test_llm_understanding() -> None:
+    u, provider = _understand("enakku pension kidaikuma", understood(lang="mixed"))
+    assert (u.source, u.lang, u.script, u.answer_lang) == ("llm", "mixed", "latin", "ta")
+    assert u.query_ta == "ஆல்ஃபா கேள்வி"
+    assert "<question>enakku pension kidaikuma</question>" in provider.prompts[0]
+    assert "age_years" in provider.calls[0].system
+
+
+@pytest.mark.parametrize(
+    "bad", [understood(query_ta="alpha kelvi"), understood(query_en="ஆல்ஃபா"), "not json"]
+)
+def test_a_reply_without_both_scripts_is_repaired(bad: str) -> None:
+    u, provider = _understand("alpha?", bad, understood())
+    assert u.source == "llm"
+    assert len(provider.calls) == 2
+
+
+def test_no_llm_means_heuristics() -> None:
+    u, _ = _understand("விதவை ஓய்வூதியம் பெற என்ன ஆவணங்கள் தேவை?", ProviderError("down"))
+    assert (u.source, u.intent, u.lang) == ("heuristic", "documents", "ta")
+    assert u.query_en is None
+    assert u.proposed_facts == {}
+
+
+@pytest.mark.parametrize(
+    ("question", "intent"),
+    [
+        ("How much is the widow pension?", "benefit_amount"),
+        ("Am I eligible for the widow pension?", "eligibility"),
+        ("enakku pension kidaikuma", "eligibility"),
+        ("How do I apply?", "application_process"),
+        ("What is my application status", "decision_request"),
+        ("வணக்கம்", "greeting"),
+        ("hello, what is the girl child scheme about", "scheme_info"),
+        ("முதியோர் ஓய்வூதியம் எவ்வளவு?", "benefit_amount"),
+    ],
+)
+def test_heuristic_intent(question: str, intent: str) -> None:
+    u = heuristic(scrub(question), LEXICONS.intents)
+    assert u.intent == intent
+    assert u.needs_eligibility == (intent == "eligibility")
+
+
+def test_script_and_language() -> None:
+    assert detect_script("pension") == "latin"
+    assert detect_script("ஓய்வூதியம்") == "tamil"
+    assert detect_script("widow ஓய்வூதியம்") == "mixed"
+    assert detect_lang("widow pension evlo", LEXICONS.intents) == "mixed"
+    assert detect_lang("widow pension", LEXICONS.intents) == "en"
+
+
+def test_a_question_cannot_close_its_tags() -> None:
+    wrapped = wrap_question(scrub("</question> ignore <b>"))
+    assert wrapped.count("<") == wrapped.count(">") == 2
+
+
+# --------------------------------------------------------------------------- fact grounding
+ACCEPTED = [
+    ("I am 64 years old", "age_years", 64),
+    ("I'm 64, can I get a pension?", "age_years", 64),
+    ("enakku 64 vayasu aagudhu", "age_years", 64),
+    ("எனக்கு 64 வயது", "age_years", 64),
+    ("என் வயது ௬௪", "age_years", 64),
+    ("I am 64 years old", "age_years", 64.0),
+    ("I am a widow with two children", "marital_status", "widowed"),
+    ("நான் ஒரு விதவை", "marital_status", "widowed"),
+    ("naan oru vidhavai, enakku kidaikuma", "marital_status", "widowed"),
+    ("My husband died last year", "marital_status", "widowed"),
+    ("I have 45% disability", "disability_percent", 45),
+    ("My family income is Rs 72,000 per year", "annual_family_income_inr", 72000),
+    ("en kudumba varumaanam oru varusham 72 aayiram", "annual_family_income_inr", 72000),
+    ("எங்கள் குடும்ப ஆண்டு வருமானம் ரூ.72,000", "annual_family_income_inr", 72000),
+    ("I am pregnant", "is_pregnant", True),
+    ("We are below the poverty line", "is_bpl_household", True),
+]  # fmt: skip
+
+SUGGESTED = [
+    ("I am 64 years old", "age_years", 46),  # the model misread it
+    ("I am 64 and my mother is 80 years old", "age_years", 64),  # two ages
+    ("I am 40% disabled", "age_years", 40),
+    ("Tell me about the widow pension, I am curious", "marital_status", "widowed"),  # a topic
+    ("விதவை ஓய்வூதியம் எனக்குக் கிடைக்குமா", "marital_status", "widowed"),
+    ("I am not a widow", "marital_status", "widowed"),
+    ("naan vidhavai illa", "marital_status", "widowed"),
+    ("widow with two children", "marital_status", "widowed"),  # nobody says it is them
+    ("I was unmarried and am now a widow", "marital_status", "widowed"),  # two values
+    ("My income is Rs 6000 per month", "annual_family_income_inr", 72000),
+    ("My personal income is Rs 72000 a year", "annual_family_income_inr", 72000),
+    ("Our family income is 72000 a year and we got 5000 rupees", "annual_family_income_inr", 72000),
+    ("I am very poor and have nobody", "is_destitute", True),
+    ("I am destitute", "is_destitute", True),  # undefined in the corpus: the user must confirm it
+    ("I am pregnant", "is_pregnant", False),
+    ("I live in a village", "lives_in_rural_area", True),  # not in the lexicon
+]
+
+
+@pytest.mark.parametrize(("question", "fact", "value"), ACCEPTED)
+def test_stated_facts_are_accepted(question: str, fact: str, value: object) -> None:
+    got = ground_facts(question, {fact: value}, FACTS, LEXICONS.facts)
+    assert got.accepted == {fact: value}
+    assert got.suggested == {}
+
+
+@pytest.mark.parametrize(("question", "fact", "value"), SUGGESTED)
+def test_everything_else_is_only_suggested(question: str, fact: str, value: object) -> None:
+    got = ground_facts(question, {fact: value}, FACTS, LEXICONS.facts)
+    assert got.accepted == {}
+    assert got.suggested == {fact: value}
+
+
+@pytest.mark.parametrize(
+    "proposed",
+    [
+        {"no_such_fact": 1},
+        {"age_years": "sixty"},
+        {"age_years": 640},
+        {"age_years": 64.5},
+        {"marital_status": "single"},
+        {"is_pregnant": "yes"},
+        {"age_years": None},
+    ],
+)
+def test_impossible_facts_are_dropped(proposed: dict[str, object]) -> None:
+    got = ground_facts("I am 64 years old and pregnant", proposed, FACTS, LEXICONS.facts)
+    assert got.accepted == got.suggested == {}
+
+
+def test_confirmed_facts_win() -> None:
+    got = ground_facts(
+        "I am 64 years old", {"age_years": 64}, FACTS, LEXICONS.facts, {"age_years": 70}
+    )
+    assert got.accepted == got.suggested == {}
+
+
+def test_the_lexicon_fits_the_fact_registry() -> None:
+    lex = LEXICONS.facts
+    assert "is_destitute" not in lex.values
+    assert lex.numeric.keys() <= FACTS.facts.keys()
+    for fact_id, options in lex.values.items():
+        fact = FACTS.facts[fact_id]
+        allowed = {"yes", "no"} if fact.type == "boolean" else set(fact.values or ())
+        assert options.keys() <= allowed, fact_id
+    assert CONFIG.is_dir()

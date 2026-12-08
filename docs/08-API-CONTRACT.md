@@ -73,7 +73,7 @@ Invalid facts (wrong type, out of domain, unknown fact) → **422** problem+json
                   "missing_facts": ["annual_family_income_inr"], "reasons": ["…"]}],
  "facts_used": {"age_years": 65}, "proposed_facts": {"marital_status": "widowed"},
  "followup_questions": [{"fact_id": "annual_family_income_inr", "question": "…"}],
- "sources_only": [], "disclaimer": "…", "trace_id": "01JE…",
+ "sources_only": [], "notes": [], "covered_schemes": [], "disclaimer": "…", "trace_id": "01JE…",
  "versions": {"corpus": "…", "rules": "…", "prompts": {"answer": 3}, "thresholds": 2}}
 ```
 `mode ∈ {answer, clarify, abstain}`. `reason_code ∈ {MISSING_FACTS, RULE_UNCLEAR, RULE_UNVERIFIED,

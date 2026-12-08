@@ -1,14 +1,81 @@
-# Bilingual fact lexicon (STUB; filled in Phase 05 once rules/facts.yaml exists in Phase 04).
-# Used by the deterministic fact-grounding rule (docs/05-RAG-PIPELINE.md §7): an enum or boolean fact
-# proposed by query understanding is auto-accepted only if the user's own words match an entry here.
-# Everything else becomes a chip the user must tap to confirm.
+# Fact lexicon for the deterministic fact-grounding rule (docs/05-RAG-PIPELINE.md §7).
+# A fact that query understanding proposes reaches the engine by itself only when the user's own words
+# match an entry here. Everything else becomes a chip the user must tap to confirm. So a missing entry is
+# safe (one more tap) and a wrong entry is not (a wrong verdict): when in doubt, leave it out.
 #
-# Shape (example from the plan doc, kept commented until `marital_status` is defined in facts.yaml):
-#   facts:
-#     marital_status:
-#       widowed:
-#         en: [widow, widowed]
-#         ta: [விதவை, கைம்பெண்]
-#         tanglish: [kaimpen]
-version: 1
-facts: {}
+# Left out on purpose: `is_destitute`. No document in the corpus defines "destitute", so it is always
+# confirmed by the user and never read into a description of their life.
+#
+# values:  fact -> value -> phrases ("yes"/"no" for boolean facts). A phrase is matched on whole words; its
+#          last Tamil word may carry an ending (விதவை also matches விதவையாக). The question must also speak
+#          about the person (`speaker`), with no negation near the phrase and no topic word right after it
+#          ("widow pension" asks about a scheme; it does not say that anyone is a widow).
+# numeric: fact -> `patterns`, regexes in which {n} is the number; or `requires` / `forbids`, for money: the
+#          sentence needs one phrase of every `requires` group, none of `forbids`, and exactly one number.
+version: 2
+
+speaker: [i, im, my, me, we, our, us, நான், என், எனது, எனக்கு, என்னுடைய, எங்கள், எங்களுக்கு, நாங்கள், naan, nan, en,
+       enakku, enaku, ennoda, engal, enga, namma]
+negation: [not, "no", never, isnt, arent, dont, wasnt, aint, without, இல்லை, இல்ல, இல்லாத, அல்ல, அல்லாத, illa, illai,
+           illaya, illada, kidayathu, kidaiyathu]
+topic: [pension, scheme, schemes, thittam, yojana, assistance, benefit, scholarship, card, welfare, ஓய்வூதிய,
+        திட்ட, உதவி, பென்ஷன், oyvoothiyam, oyvudhiyam, uthavi, udhavi]
+
+numeric:
+  age_years:
+    patterns:
+      - '\b(?:i am|im|aged|age is|age|my age is)\s+{n}\b(?!\s*(?:%|percent|per cent|lakh|acre|month|rupee))'
+      - '{n}\s*(?:years?|yrs?)[\s-]*old'
+      - '{n}\s*(?:வயது|வயசு)'
+      - '(?:வயது|வயசு)\s*{n}'
+      - '{n}\s*(?:vayasu|vayasa|vayathu|vayadhu|vayasagudhu|vayasaguthu)'
+      - '(?:vayasu|vayathu|vayadhu)\s*{n}'
+  disability_percent:
+    patterns:
+      - '{n}\s*(?:%|percent|per cent|சதவீத\S*|சதவிகித\S*)\D{0,40}(?:disab|differently abled|மாற்றுத்\s?திறன|ஊன)'
+      - '(?:disab\w*|differently abled|மாற்றுத்\s?திறன\S*|ஊன\S*)\D{0,40}?{n}\s*(?:%|percent|per cent|சதவீத|சதவிகித)'
+  annual_family_income_inr:
+    requires:
+      - [family, household, குடும்ப, kudumba, kudumbam]
+      - [annual, annually, yearly, year, ஆண்டு, வருட, வருஷ, varusha, varudha, varusham]
+      - [income, வருமான, varumaanam, varumanam, sambalam]
+    forbids: [month, monthly, months, மாத, maasam, masam, maadham, madham, personal, own]
+
+values:
+  marital_status:
+    widowed: [widow, widowed, widower, my husband died, my husband passed away, விதவை, கைம்பெண், vidhavai, vithavai,
+              kaimpen]
+    never_married: [unmarried, never married, திருமணம் ஆகாத, திருமணமாகாத, kalyanam aagala, kalyanam agala,
+                    thirumanam aagala]
+    divorced: [divorced, விவாகரத்து ஆன, vivagarathu aanaval]
+    deserted: [my husband deserted me, my husband left me, கணவரால் கைவிடப்பட்ட, kanavar kaivittutaar]
+  gender:
+    female: [i am a woman, im a woman, நான் ஒரு பெண், naan oru pen, naan oru ponnu]
+    male: [i am a man, im a man, நான் ஒரு ஆண், naan oru aan]
+    transgender: [i am transgender, im transgender, i am a transgender, திருநங்கை, திருநம்பி, thirunangai,
+                  thirunambi]
+  community:
+    sc: [scheduled caste, sc community, ஆதிதிராவிடர்]
+    st: [scheduled tribe, st community, பழங்குடியினர்]
+    mbc: [mbc, most backward class, மிகப் பிற்படுத்தப்பட்ட, மிகப்பிற்படுத்தப்பட்ட]
+    dnc: [dnc, denotified community, சீர்மரபினர்]
+  employment_status:
+    unemployed: [unemployed, jobless, வேலை இல்லை, வேலையில்லாமல், velai illa, velai illai, vela illa]
+    government_employee: [i am a government employee, im a government employee, நான் அரசு ஊழியர்]
+  is_pregnant:
+    "yes": [pregnant, கர்ப்பமாக, கர்ப்பிணி, karpama, garbama, karbama, pregnant ah]
+  is_person_with_disability:
+    "yes": [i am disabled, im disabled, i am differently abled, im differently abled, person with disability,
+            மாற்றுத்திறனாளி, மாற்றுத் திறனாளி, maatruthiranaali, maatruthiranali]
+  is_bpl_household:
+    "yes": [bpl, below poverty line, below the poverty line, வறுமைக் கோட்டுக்குக் கீழ், வறுமைக்கோட்டுக்குக் கீழ்,
+            வறுமைக்கோட்டுக்குக் கீழே]
+  is_landless_agricultural_labourer:
+    "yes": [landless agricultural labourer, landless agricultural laborer, landless farm labourer,
+            நிலமற்ற விவசாயத் தொழிலாளி, நிலமற்ற விவசாயக் கூலி]
+  resident_of_tamil_nadu:
+    "yes": [live in tamil nadu, living in tamil nadu, resident of tamil nadu, தமிழ்நாட்டில் வசிக்கிற,
+            தமிழ்நாட்டில் இருக்கிற, tamilnadu la iruken, tamil nadu la iruken]
+  student_level:
+    higher_education: [college student, studying in college, joined college, கல்லூரியில் படிக்கிற, கல்லூரி மாணவ,
+                       college padikiren, college la padikiren]

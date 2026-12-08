@@ -10,7 +10,7 @@ The minimums below are floors, not targets.
 |---|---|---|---|
 | Dev env | WSL2 Ubuntu 24.04 + Docker Desktop (WSL backend) | Same as the Linux prod VM; Tesseract and Torch behave | free |
 | Python | **3.12** + **uv** workspace | fast resolver, lockfile, monorepo members | Apache/MIT |
-| API | **FastAPI**, Uvicorn, Pydantic v2, pydantic-settings, structlog, slowapi, sse-starlette | typed, async, OpenAPI → TS types | MIT/BSD |
+| API | **FastAPI**, Uvicorn, Pydantic v2, pydantic-settings, structlog, limits, sse-starlette | typed, async, OpenAPI → TS types | MIT/BSD |
 | CLI | Typer + Rich | human review CLIs (rules, golden) | MIT |
 | Engine | pure Python + Pydantic; `fractions.Fraction` for money | deterministic, exact comparisons | — |
 | PDF text | **PyMuPDF**, as an optional `ingest` extra only | best text, fonts, tables and rendering speed | **AGPL-3.0**: never install in the API image |
@@ -20,8 +20,8 @@ The minimums below are floors, not targets.
 | Embeddings | **BAAI/bge-m3** via FlagEmbedding (dense 1024 + sparse lexical) | multilingual, hybrid from one model, 8k ctx | MIT |
 | Reranker | **none at query time** (ADR-025); bge-reranker-v2-m3 offline, retried in Phase 08 | too slow on CPU | Apache-2.0 |
 | Vector DB | **Qdrant OSS** (server ≥ 1.15) via Docker; `qdrant-client` local mode in tests | hybrid prefetch + RRF, payload filters | Apache-2.0 |
-| App DB | **SQLite** (WAL) | feedback, LLM cache, answer cache; zero ops | public domain |
-| LLM client | `openai` SDK with per-provider `base_url` | one code path for Gemini, Groq, Ollama | Apache-2.0 |
+| App DB | **SQLite** (WAL) | feedback, LLM cache and budgets; zero ops | public domain |
+| LLM client | `httpx` on the providers' OpenAI-compatible endpoints (ADR-029) | one code path for Gemini, Groq, Ollama | BSD |
 | LLM providers | **Gemini free tier** → **Groq free plan** → **Ollama** (local) | quality, then speed, then offline | free |
 | Eval | own metrics in `packages/evals`, numpy, pandas, scikit-learn (κ) | transparent definitions, no framework churn | BSD |
 | Frontend | **Next.js** (App Router, `output: 'export'`), React, **TypeScript strict** | static, SEO for scheme pages, no server to host | MIT |
@@ -60,14 +60,14 @@ The minimums below are floors, not targets.
 | Reranker | Qwen/Qwen3-Reranker-0.6B | Apache-2.0 | LLM-style reranker |
 | ✗ excluded | jina-reranker-v2-base-multilingual | CC-BY-NC-4.0 | non-commercial license |
 
-**LLM roles** (pick exact model ids from the providers' current free lists at build time; record them in
-`.env` and in every report):
+**LLM roles** (model ids chosen 2026-12-07, ADR-028; free lists change, so re-check them before Phase 09;
+record them in `.env` and in every report):
 | Role | Default | Fallbacks |
 |---|---|---|
-| Query understanding (fast, JSON) | Gemini Flash-Lite (free tier) | Groq small model → Ollama |
-| Answer generation | Gemini Flash (free tier) | Groq `openai/gpt-oss-120b` → Ollama |
-| Eval judge (different family from the generator) | Groq `openai/gpt-oss-120b` | Gemini Flash → Ollama |
-| Rule drafting (offline) | Gemini Flash | Groq |
+| Query understanding (fast, JSON) | `gemini-3.5-flash-lite` | Groq `openai/gpt-oss-20b` → Ollama |
+| Answer generation | `gemini-3.5-flash-lite` | `gemini-3.6-flash` → Groq `openai/gpt-oss-120b` → Ollama |
+| Eval judge (different family from the generator) | Groq `openai/gpt-oss-120b` | `gemini-3.6-flash` → Ollama |
+| Rule drafting (offline) | `gemini-3.6-flash` | Groq `openai/gpt-oss-120b` |
 
 ## 4. Deliberately not used
 - **LangChain / LlamaIndex:** every step must be explicit and auditable for guards, determinism and

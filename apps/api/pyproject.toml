@@ -12,7 +12,9 @@ dependencies = [
   "httpx>=0.28",
   "pyyaml>=6.0.2",
   "brace-engine",
-  "brace-rag",
+  "brace-rag[models]",
+  "limits>=5.0",
+  "sse-starlette>=3.0",
 ]
 
 [build-system]

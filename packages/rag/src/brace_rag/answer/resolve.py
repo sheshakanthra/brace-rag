@@ -202,6 +202,28 @@ class SchemeResolver:
         hits = [m for m in best.values() if m.confidence >= self._min]
         return sorted(hits, key=lambda m: (-m.confidence, m.scheme_id))
 
+    def exact_ids(self, text: str) -> list[str]:
+        """Schemes whose name or alias ``text`` contains. An alias inside a longer one that also
+        matched does not count: "national disability pension" is not the state's "disability
+        pension"."""
+        query = normalize(text)
+        compact = query.replace(" ", "")
+        found = [
+            a
+            for a in self._aliases
+            if f" {a.norm} " in f" {query} "
+            or (len(a.compact) >= MIN_FUZZY_ALIAS_CHARS and a.compact in compact)
+        ]
+        kept = [
+            a
+            for a in found
+            if not any(
+                a.scheme_id != b.scheme_id and a.compact != b.compact and a.compact in b.compact
+                for b in found
+            )
+        ]
+        return list(dict.fromkeys(a.scheme_id for a in kept))
+
     def confident_ids(
         self, question: str, threshold: float, margin: float = TIE_MARGIN
     ) -> tuple[list[str], float]:

@@ -72,7 +72,7 @@ def _provenance(
         "collection": collection or "n/a",
         "embedding model": model,
         "reranker": reranker,
-        "query variants": "original only (LLM query_en/query_ta arrive in Phase 05)",
+        "query variants": "original only (no LLM; see `brace eval tanglish`)",
         "LLM cache hit rate": "n/a (no LLM calls in retrieval eval)",
         "date": today_ist().isoformat(),
     }

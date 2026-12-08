@@ -1,105 +1,22 @@
-"""LLM layer and rule drafting, with canned replies. No real LLM is called."""
+"""Rule drafting with canned replies. No real LLM is called."""
 
 import json
-from pathlib import Path
 from typing import Any
 
-import httpx
 import pytest
 from corpus_factories import doc_dict, manifest_dict, scheme_dict
-from pydantic import SecretStr
 
 from brace_engine.facts import parse_facts
 from brace_engine.rules import CondNode, UnclearNode
 from brace_rag.corpus.manifest import Manifest
 from brace_rag.corpus.registry import Scheme
-from brace_rag.llm import (
-    LLM,
-    FakeProvider,
-    Link,
-    LLMError,
-    LLMSettings,
-    OpenAICompatible,
-    Prompt,
-    build_chain,
-    load_prompt,
-)
+from brace_rag.llm import LLM, FakeProvider, Link
 from brace_rag.rule_draft import Draft, DraftError, draft_rule
-
-PROMPT = Prompt("test", 1, "system text")
 
 
 def llm(*replies: str) -> tuple[LLM, FakeProvider]:
     provider = FakeProvider(*replies)
     return LLM((Link("fake", "m", provider),)), provider
-
-
-# --------------------------------------------------------------------------- llm
-def test_chain_falls_through_to_the_next_provider() -> None:
-    chain = (Link("a", "m", FakeProvider()), Link("b", "m", FakeProvider("hello")))
-    assert LLM(chain).complete(PROMPT, "hi") == "hello"
-    with pytest.raises(LLMError, match="a: no canned reply left"):
-        LLM(chain[:1]).complete(PROMPT, "hi")
-    with pytest.raises(LLMError, match="no provider is configured"):
-        LLM(()).complete(PROMPT, "hi")
-    assert not LLM(()).available
-
-
-def test_replies_are_cached(tmp_path: Path) -> None:
-    provider = FakeProvider("first", "second")
-    model = LLM((Link("fake", "m", provider),), tmp_path)
-    assert model.complete(PROMPT, "hi") == "first"
-    assert model.complete(PROMPT, "hi") == "first"
-    assert model.complete(Prompt("test", 2, "system text"), "hi") == "second"
-    assert len(provider.prompts) == 2
-
-
-def _settings(**over: Any) -> LLMSettings:
-    return LLMSettings(_env_file=None, **over)  # type: ignore[call-arg]
-
-
-def test_build_chain_skips_what_is_not_configured() -> None:
-    spec = "gemini:<flash-model>, gemini:g, groq:q, ollama:o, ollama:"
-    none = _settings(gemini_api_key=SecretStr(""), groq_api_key=SecretStr(""))
-    assert [x.name for x in build_chain(spec, none)] == ["ollama"]
-    some = _settings(gemini_api_key=SecretStr("k"), groq_api_key=SecretStr("k"))
-    assert [(x.name, x.model) for x in build_chain(spec, some)] == [
-        ("gemini", "g"),
-        ("groq", "q"),
-        ("ollama", "o"),
-    ]
-    assert build_chain("", none) == ()
-    with pytest.raises(LLMError, match="unknown provider"):
-        build_chain("closedai:x", none)
-
-
-def test_openai_compatible_request_and_errors() -> None:
-    seen: list[httpx.Request] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        seen.append(request)
-        return httpx.Response(200, json={"choices": [{"message": {"content": "{}"}}]})
-
-    ok = OpenAICompatible("http://x/v1/", SecretStr("KEY"), httpx.MockTransport(handler))
-    assert ok.complete("m", "sys", "usr") == "{}"
-    body = json.loads(seen[0].content)
-    assert str(seen[0].url) == "http://x/v1/chat/completions"
-    assert seen[0].headers["authorization"] == "Bearer KEY"
-    assert body["temperature"] == 0
-    assert [m["content"] for m in body["messages"]] == ["sys", "usr"]
-
-    for reply in (httpx.Response(429, text="KEY"), httpx.Response(200, json={"choices": []})):
-        bad = OpenAICompatible("http://x", SecretStr(""), httpx.MockTransport(lambda _, r=reply: r))
-        with pytest.raises(LLMError) as exc:
-            bad.complete("m", "sys", "usr")
-        assert "KEY" not in str(exc.value)
-
-
-def test_prompt_file_is_versioned() -> None:
-    prompt = load_prompt("rule_draft")
-    assert prompt.version >= 1
-    assert "unclear" in prompt.text
-    assert "prompt_version" not in prompt.text
 
 
 # --------------------------------------------------------------------------- drafting

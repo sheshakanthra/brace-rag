@@ -1,0 +1,22 @@
+# Keyword lexicon for query understanding without an LLM (docs/05-RAG-PIPELINE.md §7, heuristic fallback).
+# The first intent with a matching phrase wins, in this order; none -> scheme_info. Phrases match on whole
+# words; the last Tamil word of a phrase may carry an ending.
+version: 1
+intents:
+  decision_request: [application status, status of my application, will i be approved, will it be approved, guarantee,
+                     guaranteed, approve my application, legal advice, sue, bribe, விண்ணப்பத்தின் நிலை, விண்ணப்ப நிலை,
+                     உத்தரவாதம், application status enna, approve aaguma]
+  documents: [documents, document, papers, certificates, proof, ஆவணங்கள், ஆவணம், சான்றிதழ், aavanam, aavanangal,
+              certificate enna, documents enna]
+  application_process: [how to apply, how do i apply, how can i apply, where to apply, where do i apply, apply, register,
+                        registration, விண்ணப்பிப்பது, விண்ணப்பிக்க, விண்ணப்பம், பதிவு செய்ய, eppadi apply, enga apply,
+                        vinnappam, vinnapikka]
+  benefit_amount: [how much, amount, எவ்வளவு, தொகை எவ்வளவு, எத்தனை ரூபாய், evlo, evalavu, evvalavu, yevlo]
+  comparison: [difference, differences, compare, better, வித்தியாசம், வேறுபாடு, vithiyasam, vidhyasam]
+  eligibility: [am i eligible, eligible, eligibility, qualify, can i get, can she get, can he get, தகுதி, தகுதியா,
+                கிடைக்குமா, பெற முடியுமா, kidaikuma, kidaikkuma, kedaikuma, thagudhi, thaguthi]
+  greeting: [hello, hi, good morning, good evening, thanks, thank you, வணக்கம், நன்றி, vanakkam, nandri]
+# Words that mark Latin-script text as Tanglish rather than English.
+tanglish: [ku, la, enna, eppadi, epdi, evlo, yaaru, yaarukku, enga, enakku, enaku, en, naan, kidaikuma, kidaikkuma,
+           vayasu, irukku, iruku, iruken, vendum, venum, pannanum, pannalama, thittam, oyvoothiyam, uthavi, uthavithogai,
+           illa, illai, aagum, undaa, unda, kudupanga, vaanganum, pengal, magalir, meenavar, vidhavai, muthiyor]

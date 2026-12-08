@@ -1,13 +1,15 @@
 """Response models (Pydantic v2): the source of truth for the OpenAPI contract."""
 
 from datetime import date
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
+from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from brace_api.errors import Lang
 from brace_engine.evaluator import ReasonCode, Verdict
 from brace_engine.facts import FactType, Period, Sensitivity
+from brace_rag.answer.pipeline import AskReason, Mode
 from brace_rag.corpus.registry import BeneficiaryTag, Category, Level, SchemeStatus
 
 CheckState = Literal["ok", "fail", "skipped"]
@@ -248,3 +250,104 @@ class SchemeDetail(SchemeListItem):
     cites: list[CiteOut]
     documents: list[SchemeDocument]
     rules_version: str
+
+
+# --------------------------------------------------------------------------- ask
+class AskRequest(BaseModel):
+    """``POST /v1/ask``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    question: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)
+    ]
+    lang: Lang | None = Field(
+        default=None, description="Answer language; default: the language of the question"
+    )
+    facts: dict[str, Any] = Field(
+        default_factory=dict[str, Any],
+        max_length=100,
+        description="Facts the user confirmed. They go to the rules engine, never to an LLM",
+    )
+    scheme_ids: list[str] | None = Field(default=None, max_length=10)
+    session_id: UUID | None = Field(default=None, description="Accepted, not stored")
+
+
+class Citation(BaseModel):
+    """Source ``[n]`` of an answer."""
+
+    n: int
+    chunk_id: str
+    doc_id: str
+    title: str
+    published_on: date | None
+    page: int
+    section: str
+    snippet: str
+    url: str | None = Field(description="The official PDF at the cited page")
+
+
+class CoveredScheme(BaseModel):
+    """A scheme the corpus covers."""
+
+    scheme_id: str
+    name: LocalizedName
+
+
+class AskVersions(BaseModel):
+    """What the answer was made from."""
+
+    corpus: str
+    rules: str
+    prompts: dict[str, int]
+    thresholds: int
+
+
+class AskResponse(BaseModel):
+    """``POST /v1/ask``. ``answer_md`` is a checked answer when ``mode`` is ``answer``, otherwise a
+    fixed message. Verdicts are in ``eligibility`` (from the rules engine) and nowhere else; ``[n]``
+    in its texts points into that result's own ``cites``."""
+
+    mode: Mode
+    reason_code: AskReason | None
+    lang: Lang
+    answer_md: str
+    citations: list[Citation]
+    eligibility: list[SchemeResultOut]
+    facts_used: dict[str, Any]
+    proposed_facts: dict[str, Any] = Field(
+        description="Facts the question seems to state: ask the user to confirm, then send as facts"
+    )
+    followup_questions: list[NextQuestion]
+    sources_only: list[Citation]
+    notes: list[str]
+    covered_schemes: list[CoveredScheme]
+    disclaimer: str
+    trace_id: str
+    versions: AskVersions
+
+
+class SourceOut(BaseModel):
+    """``GET /v1/sources/{chunk_id}``."""
+
+    chunk_id: str
+    doc_id: str
+    title: LocalizedName
+    published_on: date | None
+    page_start: int
+    page_end: int
+    section: str
+    text: str
+    source_url: str | None
+    page_url: str | None
+
+
+class FeedbackRequest(BaseModel):
+    """``POST /v1/feedback``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    trace_id: str = Field(pattern=r"^[A-Za-z0-9._-]{8,64}$")
+    helpful: bool
+    reason: Literal["wrong", "unclear", "missing", "other"] | None = None
+    comment: str | None = Field(default=None, max_length=500)

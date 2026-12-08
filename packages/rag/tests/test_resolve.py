@@ -133,3 +133,18 @@ def test_real_registry_aliases_resolve() -> None:
         for text in [s.names.en, *([s.names.ta] if s.names.ta else []), *s.aliases.tanglish]:
             ids = [m.scheme_id for m in res.resolve(text)]
             assert s.scheme_id in ids, (s.scheme_id, text, ids)
+
+
+@pytest.mark.parametrize(
+    ("text", "ids"),
+    [
+        ("Indira Gandhi national disability pension", ["igndps"]),  # not the state scheme inside it
+        ("is there a disability pension", ["tn-differently-abled-pension"]),
+        ("pudhumai penn and tamil pudhalvan", ["pudhumai-penn", "tamil-pudhalvan"]),
+        ("widow pension", []),  # close to two names, but neither of them
+        ("weather today", []),
+    ],
+)
+def test_exact_ids(text: str, ids: list[str]) -> None:
+    registry = load_registry(REPO / "rules" / "registry.yaml")
+    assert SchemeResolver(registry).exact_ids(text) == ids

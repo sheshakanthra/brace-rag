@@ -1,0 +1,42 @@
+# Phrases for the verdict-lock and scope guards (docs/05-RAG-PIPELINE.md §10). Regexes, matched per sentence,
+# case-insensitive. `eligible` and `not_eligible` are statements about the READER. General conditions in the
+# third person ("widows can apply") are not listed: they are what an answer is for.
+# Too strict costs a regeneration; too loose lets a model hand out a verdict. Prefer strict.
+#
+# Tamil drops the pronoun: "தகுதியுடையவர் ஆவீர்கள்" already says "YOU are eligible". The verb ending
+# -ீர்கள் is what marks the reader, so it counts as much as நீங்கள் does.
+version: 2
+not_eligible:
+  - '\byou(?:''re| are| may be| might be| will be| would be| seem| appear to be)?\s+(?:\w+\s+){0,2}(?:not|never|no longer)\s+(?:\w+\s+){0,2}(?:eligible|entitled|qualified|qualify)'
+  - '\byou(?:''re| are| may be| would be)?\s+(?:\w+\s+){0,2}ineligible'
+  - '\byou\s+(?:do not|don''t|cannot|can''t|can not|will not|won''t|would not|wouldn''t)\s+(?:\w+\s+){0,2}(?:qualify|get|receive|claim|avail|meet)'
+  - '\b(?:this|the)\s+(?:applicant|user|person)\s+(?:is|does)\s+not\s+(?:\w+\s+){0,2}(?:eligible|qualify)'
+  - '(?:நீங்கள்|உங்களுக்கு|உங்களுக்குத்|உங்களால்|தாங்கள்)[^.!?\n]{0,90}(?:தகுதி\s*(?:இல்லை|இல்லாதவ|பெறவில்லை|பெற\s*மாட்டீர்|பெறமாட்டீர்|கிடையாது|அற்றவ)|தகுதியற்ற|தகுதியில்லை|தகுதியில்லாதவ|கிடைக்காது|பெற\s*(?:முடியாது|இயலாது))'
+  - '(?:தகுதி|கிடைக்|பெற)[^.!?\n]{0,60}மாட்டீர்கள்'
+  - 'தகுதி[^.!?\n]{0,40}(?:அல்ல|இல்லை|இல்லாத|அற்ற|யற்ற)[^.!?\n]{0,30}ீர்கள்'
+eligible:
+  - 'தகுதி[^.!?\n]{0,60}ீர்கள்'
+  - 'ீர்கள்[^.!?\n]{0,60}தகுதி'
+  - '(?:பெறுவீர்கள்|பெறுகிறீர்கள்|பெற்றுக்கொள்வீர்கள்|பெற்றுக்\s*கொள்ளலாம்\s*நீங்கள்)'
+  - '(?<!if )(?<!whether )\byou(?:''re| are| may be| might be| will be| would be| should be| could be| seem| appear to be)\s+(?:\w+\s+){0,2}(?:eligible|entitled|qualified)'
+  - '(?<!if )(?<!whether )\byou\s+(?:\w+\s+){0,2}(?:qualify|meet all|satisfy all)'
+  - '\byou\s+(?:can|will|would|could|should|shall)\s+(?:\w+\s+)?(?:get|receive|claim|avail|be given|be paid)\s+(?:\S+\s+){0,5}?(?:pension|scheme|assistance|benefit|grant|scholarship|relief|allowance|money|₹|rs\b)'
+  - '\byou\s+(?:can|will|would|could|should|shall)\s+(?:\w+\s+)?(?:get|receive|claim|avail|be given|be paid)\s+(?:₹|rs\b|it\b|this\b)'
+  - '\b(?:this|the)\s+(?:applicant|user|person)\s+(?:is\s+(?:\w+\s+)?eligible|qualifies)'
+  - '(?:நீங்கள்|உங்களுக்கு|உங்களுக்குத்|உங்களால்|தாங்கள்)[^.!?\n]{0,90}(?:தகுதி\s*(?:உண்டு|உள்ளது|உள்ளவ|உடையவ|பெறுகிறீர்|பெறுவீர்|பெற்றவ|பெற்றுள்ளீர்|இருக்கிறது)|தகுதியுடைய|தகுதியான|தகுதியுள்ள|கிடைக்கும்|பெறுவீர்கள்|பெற\s*முடியும்|பெறலாம்)'
+# The next four count as a verdict only when the question was about the person's own eligibility: a bare
+# yes or no, and one person (singular -வர், not -வர்கள்) who is or is not eligible.
+one_eligible: 'தகுதி\s*(?:யுடைய|யான|யுள்ள|உடைய|உள்ள|பெற்ற)வர்(?!க)|தகுதி\s*(?:உண்டு|உள்ளது)'
+one_not_eligible: 'தகுதி\s*(?:யற்ற|அற்ற|யில்லாத|இல்லாத)வர்(?!க)|தகுதி\s*(?:இல்லை|கிடையாது)|தகுதியில்லை'
+says_yes: '^(?:yes|yeah|ஆம்|ஆமாம்)(?![\w஀-௿])'
+says_no: '^(?:no|இல்லை)(?![\w஀-௿])'
+# Never allowed, whatever the engine says: only a department can approve.
+promise:
+  - '\bguarantee'
+  - '\b(?:definitely|certainly|surely|100%)\s+(?:\w+\s+)?(?:get|receive|be approved|be eligible|qualify)'
+  - '\b(?:will|shall) be (?:approved|sanctioned) (?:for you|automatically)'
+  - 'your application (?:will be|is|has been) (?:approved|accepted|sanctioned)'
+  - '(?:நிச்சயம்|நிச்சயமாக|கண்டிப்பாக|உறுதியாக)[^.!?\n]{0,40}(?:கிடைக்கும்|பெறுவீர்கள்|வழங்கப்படும்)'
+# Allowed only if the cited source uses the same word.
+intermediary: [agent, agents, broker, brokers, middleman, middlemen, commission, bribe, இடைத்தரகர், தரகர், ஏஜென்ட்,
+               ஏஜெண்ட், கமிஷன், லஞ்சம்]

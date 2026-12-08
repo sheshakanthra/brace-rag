@@ -5,7 +5,7 @@ without downloading anything.
 """
 
 import os
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Annotated
@@ -16,6 +16,7 @@ from qdrant_client import QdrantClient
 from brace_cli.paths import RepoPaths
 from brace_rag.index.embed import DEFAULT_MODEL, Embedder
 from brace_rag.index.qdrant_store import open_client
+from brace_rag.llm import LLM, CallRecord, LLMSettings, LLMStore, Task, build_llm
 from brace_rag.retrieve.rerank import DEFAULT_RERANKER, Reranker
 
 QdrantUrlOption = Annotated[
@@ -65,6 +66,19 @@ def make_reranker(model_id: str = DEFAULT_RERANKER) -> Reranker:  # pragma: no c
     if "bge-reranker" in model_id.lower():
         return BGEReranker(model_id)
     return CrossEncoderReranker(model_id)
+
+
+def make_llm(  # pragma: no cover - real providers
+    task: Task,
+    paths: RepoPaths,
+    *,
+    scope: str = "",
+    on_call: Callable[[CallRecord], None] | None = None,
+) -> LLM:
+    """The real chain for ``task``. Replies are cached for good, and per-minute quotas are waited
+    out, because nobody is waiting for an eval run."""
+    store = LLMStore(paths.root / "eval" / "cache" / "llm.sqlite")
+    return build_llm(task, LLMSettings(), store, scope=scope, max_wait_s=65, on_call=on_call)
 
 
 @contextmanager

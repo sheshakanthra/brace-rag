@@ -30,7 +30,8 @@ async def healthz() -> HealthResponse:
 
 @router.get("/readyz", responses={503: {"description": "Not ready (problem+json)"}})
 async def readyz(request: Request) -> ReadyResponse:
-    """Readiness: the rules are loaded, and Qdrant answers when ``QDRANT_URL`` is configured."""
+    """Readiness: the rules are loaded and, when Qdrant is configured, it answers and the index
+    and models are loaded."""
     settings: Settings = request.app.state.settings
     rules_ok = request.app.state.eligibility is not None
     checks: dict[str, CheckState] = {"rules": "ok" if rules_ok else "fail"}
@@ -39,6 +40,10 @@ async def readyz(request: Request) -> ReadyResponse:
         checks["qdrant"] = "ok" if ok else "fail"
     else:
         checks["qdrant"] = "skipped"
+    if request.app.state.ask is not None:
+        checks["models"] = "ok"
+    else:
+        checks["models"] = "fail" if settings.qdrant_url or settings.qdrant_path else "skipped"
     if "fail" in checks.values():
         raise ProblemError(
             503, "not-ready", extensions={"checks": checks}, headers={"Retry-After": "5"}

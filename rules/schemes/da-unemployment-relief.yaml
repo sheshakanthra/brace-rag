@@ -2,7 +2,9 @@
 # Unemployment Relief Assistance for Educated Differently Abled Persons. DRAFT: a human verifies it with `uv run brace rules review da-unemployment-relief`.
 scheme_id: da-unemployment-relief
 version: 1
-status: draft
+status: verified
+verified_by: "Shesh"
+verified_on: 2026-12-07
 age_as_of: application_date
 
 eligibility:

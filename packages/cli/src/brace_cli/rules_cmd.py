@@ -31,7 +31,7 @@ from brace_rag.config import load_thresholds
 from brace_rag.corpus.manifest import Manifest, load_manifest
 from brace_rag.corpus.registry import Scheme, SchemeRegistry, check_registry, load_selected
 from brace_rag.issues import Issue, error, from_validation_error, has_errors, warning
-from brace_rag.llm import LLM, LLMError, LLMSettings, build_chain
+from brace_rag.llm import LLM, LLMError, LLMSettings, LLMStore, build_chain
 from brace_rag.quotes import processed_page_text
 from brace_rag.rule_draft import DraftError, draft_rule
 from brace_rag.rule_reports import draft_summary, rendered_rules
@@ -206,7 +206,9 @@ def draft(
     settings = LLMSettings()
     llm = LLM(
         build_chain(settings.draft_chain if chain is None else chain, settings),
-        paths.root / "var" / "llm_cache",
+        LLMStore(paths.root / "var" / "llm_drafts.sqlite"),
+        budgets=settings.budgets(),
+        max_wait_s=60.0,
     )
     docs = checked.manifest.by_id() if checked.manifest is not None else None
     pages = processed_page_text(paths.processed_dir)
@@ -366,6 +368,7 @@ def bench(
         book=book,
         docs=load_manifest(paths.manifest).by_id(),
         max_questions=load_thresholds(paths.thresholds).limits.max_next_questions,
+        thresholds_version=load_thresholds(paths.thresholds).version,
     )
     engine: list[float] = []
     for _ in range(n):

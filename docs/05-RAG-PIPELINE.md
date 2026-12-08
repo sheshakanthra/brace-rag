@@ -154,7 +154,7 @@ points = client.query_points("chunks", prefetch=prefetch,
   and `brace eval` runs bge-reranker-v2-m3 (and the section boost) for offline experiments. Phase 08 retries
   it. Models that need `trust_remote_code` are never loaded.
 - **Diversity:** at most 3 chunks per document in the final `k` (default 6).
-- **Confidence:** `conf` is a dense-similarity score (defined in Phase 05, calibrated in Phase 06), compared
+- **Confidence:** `conf` is the best dense cosine among the results (calibrated in Phase 06), compared
   against `τ_retrieval` (§8 A4).
 
 ## 8. Abstention policy (reason codes)
@@ -163,7 +163,7 @@ points = client.query_points("chunks", prefetch=prefetch,
 | **A1 `MISSING_FACTS`** | Target scheme(s) UNKNOWN with `missing_facts` and the question is about eligibility | pre-gen | `clarify` | ≤ 3 next-best questions + why they matter |
 | **A2 `RULE_UNCLEAR`** | Verdict UNKNOWN because an `unclear` node is decisive | engine | `abstain` (for that verdict) | the ambiguous cited text + where to ask (office/helpline **from corpus**) |
 | **A3 `RULE_UNVERIFIED`** | Rule not human-verified | engine | `abstain` (for that verdict) | "rules for this scheme are still being checked" + sources |
-| **A4 `LOW_RETRIEVAL_CONFIDENCE`** | `conf < τ_retrieval`, or a named scheme has no chunk in the top-k | pre-gen | `abstain` | "not in the official documents I have" + list of covered schemes |
+| **A4 `LOW_RETRIEVAL_CONFIDENCE`** | `conf < τ_retrieval`, a named scheme has no chunk in the top-k, or the model sets `insufficient_context` | pre- or post-gen | `abstain` | "not in the official documents I have" + list of covered schemes |
 | **A5 `UNGROUNDED_ANSWER`** | Guards fail after 1 regeneration | post-gen | `abstain` | sources-only view (top sources with titles/pages) |
 | **A6 `OUT_OF_SCOPE`** | intent `out_of_scope` with confidence ≥ 0.7 | pre-gen | `abstain` | scope message + examples of what it can do |
 | **A7 `CONFLICTING_SOURCES`** | Same field, different values, same or unknown dates (§11) | pre-gen | `abstain` (for that field) | both sources shown side by side |
@@ -184,13 +184,11 @@ section, text); and `[E]`, a compact JSON of engine results (scheme, verdict, re
 failed conditions). **No raw user facts** beyond what the engine summary needs.
 **Output JSON:**
 ```json
-{"answer_md": "… [1] … [3]", "citations": [1, 3],
- "verdict_mentions": [{"scheme_id": "…", "verdict": "ELIGIBLE|NOT_ELIGIBLE|UNKNOWN"}],
- "followup_questions": ["…"], "insufficient_context": false}
+{"answer_md": "… [1] … [3]", "citations": [1, 3], "verdict_mentions": [], "insufficient_context": false}
 ```
 **Prompt rules:**
-- Use only the sources. Cite `[n]` after every factual sentence.
-- Copy verdicts from `[E]` exactly; never infer eligibility.
+- Use only the sources. Cite `[n]` after every sentence.
+- Never state a verdict; the UI shows the engine's (ADR-029). Explain what the sources require.
 - If the sources are insufficient, set `insufficient_context: true` instead of answering.
 - Write in plain language (≈ grade 6), short sentences, bullets for documents and steps.
 - Amounts in ₹ with Indian grouping; keep official scheme names as written in the source.
@@ -202,14 +200,15 @@ failed conditions). **No raw user facts** beyond what the engine summary needs.
 Tamil input gets a Tamil-script answer by default.
 
 ## 10. Guards (`answer/guards.py`): all deterministic code
-1. **Citations:** every factual paragraph or bullet has ≥ 1 `[n]`, all `n ∈ 1..k`, and the `citations[]`
-   field matches the markers.
-2. **Numeric grounding:** every number in `answer_md` (₹, ages, %, dates, years, phone numbers, number
-   words) must be in the allowed set = `numbers[]` of the cited chunks ∪ engine output values ∪ numbers in
-   the user's question and confirmed facts ∪ citation indices. Money and ages must match exactly.
-3. **Verdict lock:** `verdict_mentions` must equal the engine verdicts. Also scan the text with a bilingual
-   lexicon ("eligible / not eligible / தகுதி உண்டு / தகுதி இல்லை") near scheme names. A definitive phrase
-   where the engine says UNKNOWN fails the guard.
+All five work sentence by sentence (ADR-029).
+1. **Citations:** every sentence and bullet has ≥ 1 `[n]` and all `n ∈ 1..k`. The response's citation list
+   comes from these markers.
+2. **Numeric grounding:** every number (₹, ages, %, dates, years, phone numbers, number words) must be in a
+   source that the same sentence cites. A plain number from the question may be repeated, but not as money
+   or a percentage and not in an eligibility answer.
+3. **Verdict lock:** any `verdict_mentions` must equal the engine verdicts. The text is also scanned with the
+   bilingual patterns in `config/guard_lexicon.yaml`. A sentence that tells the reader whether they qualify
+   fails unless it matches the engine. In an eligibility answer a bare "yes" or "ஆம்" counts too.
 4. **Language:** for `ta`, Tamil letters ≥ 60% of letters (names and numbers excepted). For `en`, Tamil
    ≤ 10%.
 5. **Scope/safety:** no URLs outside the source metadata, no instructions involving payments to
@@ -234,7 +233,7 @@ guard outcomes go into the trace.
 - Providers are OpenAI-compatible endpoints:
   - Gemini `https://generativelanguage.googleapis.com/v1beta/openai/`
   - Groq `https://api.groq.com/openai/v1`
-  - Ollama `http://localhost:11434/v1` (`host.docker.internal` from containers)
+  - Ollama `http://127.0.0.1:11434/v1` (`host.docker.internal` from containers)
   - `fake` (fixtures) for tests
 - **Resilience:**
   - Exponential backoff with jitter on 429/5xx/timeouts, max 2 tries per provider, honouring
@@ -245,7 +244,8 @@ guard outcomes go into the trace.
 - **JSON:** use the provider's JSON mode where supported → Pydantic validation → one repair attempt →
   error.
 - **Cache:** SQLite `llm_cache`, key = sha256(provider | model | prompt_name@version | messages | schema |
-  params). No TTL for eval; prod keys include corpus/rules versions.
+  params). No TTL for eval; prod keys include corpus/rules versions. The API does not cache `understand`
+  replies, so paraphrased questions stay off disk.
 - **PII scrub before every call:**
   - Aadhaar-like 12 digits (4-4-4 groups allowed) and Indian mobile numbers (optional +91/0, 10 digits
     starting 6–9).

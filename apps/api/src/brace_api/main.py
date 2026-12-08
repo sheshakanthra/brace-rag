@@ -4,16 +4,39 @@
 which may contain personal data. ``TraceMiddleware`` writes a privacy-safe access line instead.
 """
 
-from fastapi import FastAPI
+import asyncio
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from brace_api import __version__
 from brace_api.eligibility import EligibilityService, load_service
 from brace_api.errors import register_error_handlers
+from brace_api.limits import BodyLimitMiddleware, InFlight, RateLimiter, rate_limit
 from brace_api.log import configure_logging
-from brace_api.routes import eligibility, health, meta, schemes
+from brace_api.routes import ask, eligibility, health, meta, schemes
+from brace_api.runtime import AskRuntime, keep_loading
 from brace_api.settings import Settings
 from brace_api.trace import TRACE_HEADER, TraceMiddleware
+
+MAX_IN_FLIGHT = 8  # questions at a time; more get 503
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """Load the index and the models in the background."""
+    settings: Settings = app.state.settings
+    loading: asyncio.Task[None] | None = None
+    if (settings.qdrant_url or settings.qdrant_path) and app.state.eligibility is not None:
+        loading = asyncio.create_task(keep_loading(app))
+    yield
+    if loading is not None:
+        loading.cancel()
+    runtime: AskRuntime | None = app.state.ask
+    if runtime is not None:
+        runtime.close()
 
 
 def create_app(
@@ -31,24 +54,35 @@ def create_app(
         docs_url="/docs" if is_dev else None,
         redoc_url=None,
         openapi_url="/openapi.json",
+        lifespan=lifespan,
     )
     app.state.settings = settings
     app.state.eligibility = service or load_service(settings)  # None: rules cannot be loaded
+    app.state.ask = None  # an AskRuntime once loaded
+    app.state.rate_limiter = RateLimiter(settings)
+    app.state.in_flight = InFlight(MAX_IN_FLIGHT)
     app.state.http_transport = None  # tests inject an httpx.MockTransport here
 
+    app.add_middleware(BodyLimitMiddleware, max_bytes=settings.api_max_body_bytes)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_methods=["GET", "POST"],
         allow_headers=["Content-Type", TRACE_HEADER],
-        expose_headers=[TRACE_HEADER, "Retry-After"],
+        expose_headers=[
+            TRACE_HEADER,
+            "Retry-After",
+            "X-RateLimit-Limit",
+            "X-RateLimit-Remaining",
+            "X-RateLimit-Reset",
+        ],
         max_age=600,
     )
     app.add_middleware(TraceMiddleware)  # added last = outermost: every response gets a trace id
 
     register_error_handlers(app)
     app.include_router(health.router)
-    app.include_router(meta.router, prefix="/v1")
-    app.include_router(eligibility.router, prefix="/v1")
-    app.include_router(schemes.router, prefix="/v1")
+    for router in (meta.router, eligibility.router, schemes.router):
+        app.include_router(router, prefix="/v1", dependencies=[Depends(rate_limit("default"))])
+    app.include_router(ask.router, prefix="/v1")  # its routes have limits of their own
     return app

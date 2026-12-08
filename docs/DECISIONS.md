@@ -436,3 +436,39 @@ the only local model (qwen2.5 3B) is too weak for eligibility text in two langua
 
 **Consequences:** The same author wrote the rules and their tests, so passing scenarios show that a rule does
 what its author meant, not that the author read the document correctly. Only the human review shows that.
+
+### ADR-028 · Free-tier models: Gemini 3.5 Flash-Lite answers first · Accepted · 2026-12-07
+**Context:** docs/03 planned Gemini Flash for answers. Live calls on 2026-12-07 with the owner's free keys:
+| Model | Result |
+|---|---|
+| `gemini-3.8-flash` | HTTP 503 on every call tried (6 or more) |
+| `gemini-3.6-flash` | works, 7 to 14 s, with some 503s and timeouts |
+| `gemini-3.5-flash-lite` | works, 1 to 6 s when not overloaded, good Tamil, some 503s |
+| Groq `openai/gpt-oss-120b` | works, some 429s (8K tokens a minute), wrong Tamil words |
+
+**Decision:** Flash-Lite understands the question and writes the answer. `gemini-3.6-flash`, Groq and Ollama
+are the fallbacks. The exact chains are in `.env.example`. A request times out after 20 s (`LLM_TIMEOUT_S`);
+45 s twice on one slow model had made a question take 114 s.
+**Consequences:** Every answer passes the same guards whichever model wrote it, but the guards check facts,
+not style, so a Groq answer in Tamil may read badly. Phase 06 compares models on verified items.
+
+### ADR-029 · Answer pipeline: where Phase 05 differs from docs/05 and docs/08 · Accepted · 2026-12-07
+**Decision:**
+1. **`httpx` instead of the `openai` SDK.** All three providers need one POST. The SDK's own retries would
+   fight our chain, budgets and circuit breaker.
+2. **The `limits` library instead of slowapi**, which wraps it. `/ask` and `/ask/stream` share one quota.
+3. **The model never states a verdict.** docs/05 §9 let it copy one from `[E]`. The UI shows the engine's
+   verdict anyway, and the first live run got "you are eligible" past the guard because Tamil needs no
+   pronoun for "you". The prompt now forbids verdicts, and the verdict lock still rejects wrong ones.
+4. **Guards work sentence by sentence.** A number must be in a source that the same sentence cites. A number
+   from the question may be repeated, but not as money or a percentage and not in an eligibility answer.
+5. **The citation list comes from the `[n]` marks** in the text, not from the model's `citations` field.
+6. **`conf` for A4 is the best dense cosine** among the results. τ = 0.30 is a placeholder: questions about
+   schemes that are not in the corpus scored 0.47 to 0.56, so A4 came from the model's
+   `insufficient_context` instead. Phase 06 must calibrate τ.
+7. **Answers are cached in memory only** (512 entries, 1 hour), and the API does not cache `understand`
+   replies, so paraphrased questions are not written to disk.
+8. **`AskResponse` gains `notes` and `covered_schemes`** (additive).
+
+**Consequences:** docs/03, docs/05 and docs/08 are updated. The verdict lock is a list of patterns
+(`config/guard_lexicon.yaml`), so a new wording can still slip past it; add it there with a test.

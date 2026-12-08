@@ -5,8 +5,8 @@ deduplicated) a dense and a sparse prefetch, fused with RRF, then at most ``max_
 chunks per document. Production has no reranker (ADR-025).
 
 With a reranker (offline experiments), candidates are also rescored on the original question, get a
-section boost, and ``confidence`` is the best rerank score. Without one ``confidence`` is None:
-Phases 05-06 derive it from dense similarity.
+section boost, and ``confidence`` is the best rerank score. Without one it is the best dense
+(cosine) similarity of any query variant to any final chunk; Phase 06 calibrates the threshold.
 
 Filters: ``doc_status = active`` always; ``scheme_ids`` when the resolver is confident about one or
 two schemes, retried without it when that returns fewer than three points.
@@ -233,6 +233,8 @@ class Retriever:
         final = select_final(scored, k or self._cfg.final_k, self._cfg.max_chunks_per_doc)
         if self._reranker is not None and final:
             confidence = max(c.rerank or 0.0 for c in final)
+        elif final:
+            confidence = max(c.dense or 0.0 for c in final)
         t_end = time.perf_counter()
         return RetrievalResult(
             variants=texts,

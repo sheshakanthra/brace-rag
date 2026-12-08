@@ -132,8 +132,8 @@ schemas: ## Regenerate JSON Schemas from the Pydantic models
 eval-retrieval: ## recall@k on the golden set (verified items only, ADR-022): make eval-retrieval SPLIT=dev
 	$(UV) run brace eval retrieval --split $(or $(SPLIT),dev)
 
-eval-full: ## Full eval
-	$(call todo,06)
+eval-full: ## Ask the real LLM chain some dev questions; unscored until Phase 06. Spends free-tier quota
+	$(UV) run brace eval full --split dev
 
 # ------------------------------------------------------------------ ship (Phase 09; rsync + ssh, never git)
 smoke: ## Smoke test a deployment: make smoke URL=...

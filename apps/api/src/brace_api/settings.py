@@ -36,6 +36,12 @@ class Settings(BaseSettings):
     store_question_text: bool = False
     sqlite_path: str = "var/brace.sqlite"
 
+    api_max_body_bytes: int = Field(default=16_384, ge=1024)
+    rate_limit_default: str = "60/minute"
+    rate_limit_ask: str = "10/minute;100/day"
+    rate_limit_sources: str = "120/minute"
+    rate_limit_feedback: str = "30/minute"
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:

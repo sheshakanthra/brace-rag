@@ -39,7 +39,7 @@ from brace_api.schemas import (
 from brace_api.settings import Settings
 from brace_engine.evaluator import SchemeResult, evaluate_rule, json_value
 from brace_engine.facts import Bilingual, FactValue
-from brace_engine.planner import next_questions
+from brace_engine.planner import Question, next_questions
 from brace_engine.render import UNVERIFIED, RenderedNode, condition_text, render_rule
 from brace_engine.rules import Cite, DisplayItem, SchemeRule
 from brace_rag.config import load_thresholds
@@ -60,16 +60,19 @@ class EligibilityService:
     book: Rulebook
     docs: Mapping[str, Document]
     max_questions: int
+    thresholds_version: int
 
 
 def load_service(settings: Settings) -> EligibilityService | None:
     """Load rules, manifest and thresholds. None (and an error log) if any is broken: the routes
     then answer 503 instead of guessing."""
     try:
+        thresholds = load_thresholds(Path(settings.thresholds_path))
         return EligibilityService(
             book=load_rulebook(Path(settings.rules_dir)),
             docs=load_manifest(Path(settings.manifest_path)).by_id(),
-            max_questions=load_thresholds(Path(settings.thresholds_path)).limits.max_next_questions,
+            max_questions=thresholds.limits.max_next_questions,
+            thresholds_version=thresholds.version,
         )
     except (RulebookError, YamlFileError, ValidationError, OSError) as exc:
         log.error("rules_not_loaded", exc_type=type(exc).__name__, error=str(exc)[:500])
@@ -152,9 +155,10 @@ def facts_response(service: EligibilityService, lang: Lang) -> FactsResponse:
 
 
 # --------------------------------------------------------------------------- evaluate
-def _result_out(
+def result_out(
     service: EligibilityService, r: SchemeResult, rule: SchemeRule, lang: Lang
 ) -> SchemeResultOut:
+    """One engine result as the API shows it. ``[n]`` in its texts points into its ``cites``."""
     cites = CiteList(service.docs)
     if r.decisive:
         pairs = zip(r.reasons, r.decisive, strict=True)
@@ -174,7 +178,7 @@ def _result_out(
     benefit = rule.display.benefit if rule.status == "verified" else None
     return SchemeResultOut(
         scheme_id=r.scheme_id,
-        name=_name(service, r.scheme_id),
+        name=scheme_name(service, r.scheme_id),
         verdict=r.verdict,
         reason_code=r.reason_code,
         reasons=reasons,
@@ -189,13 +193,22 @@ def _result_out(
     )
 
 
-def _name(service: EligibilityService, scheme_id: str) -> LocalizedName:
+def scheme_name(service: EligibilityService, scheme_id: str) -> LocalizedName:
+    """The scheme's name in both languages."""
     s = next(s for s in service.book.registry.schemes if s.scheme_id == scheme_id)
     return LocalizedName(en=s.names.en, ta=s.names.ta)
 
 
 def _why(n: int, lang: Lang) -> str:
     return texts(lang)["needed_one" if n == 1 else "needed_many"].format(n=n)
+
+
+def question_out(service: EligibilityService, q: Question, lang: Lang) -> NextQuestion:
+    """A fact to ask for, localized."""
+    fact = service.book.ruleset.facts.facts[q.fact_id]
+    return NextQuestion(
+        fact_id=q.fact_id, question=pick(fact.ask, lang), why=_why(len(q.scheme_ids), lang)
+    )
 
 
 def evaluate(
@@ -218,21 +231,14 @@ def evaluate(
     )
     return EvaluateResponse(
         results=[
-            _result_out(service, r, rule, lang) for r, rule in zip(results, rules, strict=True)
+            result_out(service, r, rule, lang) for r, rule in zip(results, rules, strict=True)
         ],
         summary=EvaluationSummary(
             eligible=verdicts.count("ELIGIBLE"),
             maybe=verdicts.count("UNKNOWN"),
             not_eligible=verdicts.count("NOT_ELIGIBLE"),
         ),
-        next_questions=[
-            NextQuestion(
-                fact_id=q.fact_id,
-                question=pick(ruleset.facts.facts[q.fact_id].ask, lang),
-                why=_why(len(q.scheme_ids), lang),
-            )
-            for q in questions
-        ],
+        next_questions=[question_out(service, q, lang) for q in questions],
         facts_used={k: json_value(v) for k, v in facts.items()},
         as_of=as_of,
         rules_version=ruleset.version,

@@ -1,0 +1,102 @@
+"""Chains, keys and budgets from the environment and ``.env`` (documented in ``.env.example``)."""
+
+from collections.abc import Callable
+from typing import Any, Literal
+
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from brace_rag.llm.client import LLM, CallRecord
+from brace_rag.llm.providers import Link, LLMError, OpenAICompatible
+from brace_rag.llm.store import LLMStore
+
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+GROQ_URL = "https://api.groq.com/openai/v1"
+# Both run "thinking" models. Our tasks are short and checked by code, so spend little on it.
+LOW_EFFORT: dict[str, Any] = {"reasoning_effort": "low"}
+
+Task = Literal["understand", "generate", "judge", "draft_rules"]
+
+
+class LLMSettings(BaseSettings):
+    """LLM configuration."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", extra="ignore", frozen=True
+    )
+
+    llm_enabled: bool = True
+    qu_chain: str = ""
+    gen_chain: str = ""
+    judge_chain: str = ""
+    draft_chain: str = ""
+    gemini_api_key: SecretStr = SecretStr("")
+    groq_api_key: SecretStr = SecretStr("")
+    ollama_base_url: str = "http://127.0.0.1:11434/v1"
+    llm_budget_gemini_rpd: int = 200
+    llm_budget_groq_rpd: int = 800
+    llm_budget_ollama_rpd: int = 0
+    llm_timeout_s: float = 20.0
+
+    def chain(self, task: Task) -> str:
+        """The chain spec for ``task``."""
+        specs: dict[Task, str] = {
+            "understand": self.qu_chain,
+            "generate": self.gen_chain,
+            "judge": self.judge_chain,
+            "draft_rules": self.draft_chain,
+        }
+        return specs[task]
+
+    def budgets(self) -> dict[str, int]:
+        """Requests per day and provider (0 = unlimited)."""
+        return {
+            "gemini": self.llm_budget_gemini_rpd,
+            "groq": self.llm_budget_groq_rpd,
+            "ollama": self.llm_budget_ollama_rpd,
+        }
+
+
+def build_chain(spec: str, settings: LLMSettings) -> tuple[Link, ...]:
+    """Parse ``provider:model,provider:model``. Steps without a key or a real model name (the
+    ``<placeholders>`` of ``.env.example``) are left out."""
+    chain: list[Link] = []
+    for step in filter(None, (s.strip() for s in spec.split(","))):
+        name, _, model = step.partition(":")
+        extra = LOW_EFFORT
+        if name == "gemini":
+            url, key = GEMINI_URL, settings.gemini_api_key
+        elif name == "groq":
+            url, key = GROQ_URL, settings.groq_api_key
+        elif name == "ollama":
+            url, key, extra = settings.ollama_base_url, SecretStr(""), {}
+        else:
+            raise LLMError(f"unknown provider {name!r} in the chain")
+        needs_key = name != "ollama" and not key.get_secret_value()
+        if model and "<" not in model and not needs_key:
+            chain.append(Link(name, model, OpenAICompatible(url, key, extra=extra)))
+    return tuple(chain)
+
+
+def build_llm(
+    task: Task,
+    settings: LLMSettings,
+    store: LLMStore | None = None,
+    *,
+    scope: str = "",
+    max_wait_s: float = 5.0,
+    cache: bool = True,
+    on_call: Callable[[CallRecord], None] | None = None,
+) -> LLM:
+    """The chain for ``task`` (empty when ``LLM_ENABLED=false``)."""
+    chain = build_chain(settings.chain(task), settings) if settings.llm_enabled else ()
+    return LLM(
+        chain,
+        store,
+        budgets=settings.budgets(),
+        scope=scope,
+        timeout_s=settings.llm_timeout_s,
+        max_wait_s=max_wait_s,
+        cache=cache,
+        on_call=on_call,
+    )

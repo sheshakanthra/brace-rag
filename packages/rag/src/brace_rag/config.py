@@ -68,3 +68,71 @@ def load_thresholds(path: Path) -> Thresholds:
     """
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))
     return Thresholds.model_validate(raw)
+
+
+# --------------------------------------------------------------------------- lexicons
+Phrases = tuple[str, ...]
+
+
+class NumericCue(_Strict):
+    """How the user's words state a number. See ``config/fact_lexicon.yaml``."""
+
+    patterns: Phrases = ()
+    requires: tuple[Phrases, ...] = ()
+    forbids: Phrases = ()
+
+
+class FactLexicon(_Strict):
+    """Schema of ``config/fact_lexicon.yaml``."""
+
+    version: int = Field(ge=1)
+    speaker: Phrases
+    negation: Phrases
+    topic: Phrases
+    numeric: dict[str, NumericCue]
+    values: dict[str, dict[str, Phrases]]
+
+
+class IntentLexicon(_Strict):
+    """Schema of ``config/intent_lexicon.yaml``. Order of ``intents`` is priority."""
+
+    version: int = Field(ge=1)
+    intents: dict[str, Phrases]
+    tanglish: Phrases
+
+
+class GuardLexicon(_Strict):
+    """Schema of ``config/guard_lexicon.yaml``."""
+
+    version: int = Field(ge=1)
+    eligible: Phrases
+    not_eligible: Phrases
+    one_eligible: str
+    one_not_eligible: str
+    says_yes: str
+    says_no: str
+    promise: Phrases
+    intermediary: Phrases
+
+
+class Lexicons(_Strict):
+    """Every lexicon the answer pipeline uses."""
+
+    facts: FactLexicon
+    intents: IntentLexicon
+    guards: GuardLexicon
+
+
+def load_lexicons(config_dir: Path) -> Lexicons:
+    """Read the three lexicons from ``config/`` (raises on a missing or invalid file)."""
+
+    def read(name: str) -> object:
+        return yaml.safe_load((config_dir / name).read_text(encoding="utf-8"))
+
+    return Lexicons.model_validate(
+        {
+            "facts": read("fact_lexicon.yaml"),
+            "intents": read("intent_lexicon.yaml"),
+            "guards": read("guard_lexicon.yaml"),
+        }
+    )

@@ -1,0 +1,467 @@
+{
+  "fallbacks": 0,
+  "queries": [
+    {
+      "id": "ignoaps:en",
+      "query_en": "Indira Gandhi National Old Age Pension Scheme",
+      "query_ta": "இந்திரா காந்தி தேசிய முதியோர் உதவித்தொகை திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "ignoaps:ta",
+      "query_en": "Indira Gandhi National Old Age Pension Scheme",
+      "query_ta": "இந்திராகாந்தி தேசிய முதியோர் ஓய்வூதியத் திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "ignoaps:tanglish",
+      "query_en": "old age pension",
+      "query_ta": "முதியோர் உதவித்தொகை",
+      "before": 0.0,
+      "after": 1.0
+    },
+    {
+      "id": "ignwps:en",
+      "query_en": "Indira Gandhi National Widow Pension Scheme",
+      "query_ta": "இந்திரா காந்தி தேசிய விதவை உதவித்தொகை திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "ignwps:ta",
+      "query_en": "Indira Gandhi National Widow Pension Scheme",
+      "query_ta": "இந்திராகாந்தி தேசிய விதவையர் ஓய்வூதியத் திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "ignwps:tanglish",
+      "query_en": "Indira Gandhi widow scheme eligibility",
+      "query_ta": "இண்டிரா காந்தி விதவை ஓய்வூதியம் தகுதி",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "igndps:en",
+      "query_en": "Indira Gandhi National Disability Pension Scheme details",
+      "query_ta": "இந்திரா காந்தி தேசிய மாற்றுத்திறனாளி உதவித்தொகை திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "igndps:ta",
+      "query_en": "Indira Gandhi National Disability Pension Scheme",
+      "query_ta": "இந்திராகாந்தி தேசிய மாற்றுத் திறனாளிகள் ஓய்வூதியத் திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "igndps:tanglish",
+      "query_en": "Indira Gandhi National Disability Pension Scheme information",
+      "query_ta": "இந்திரா காந்தி தேசிய மாற்றுத்திறனாளி ஓய்வூதியம் திட்டம் பற்றிய விவரங்கள்",
+      "before": 0.0,
+      "after": 1.0
+    },
+    {
+      "id": "nfbs:en",
+      "query_en": "National Family Benefit Scheme",
+      "query_ta": "தேசிய குடும்ப நல உதவித்தொகை திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "nfbs:ta",
+      "query_en": "National Family Benefit Scheme",
+      "query_ta": "தேசிய குடும்பநலத் திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "nfbs:tanglish",
+      "query_en": "National Family Welfare Programme",
+      "query_ta": "தேசிய குடும்ப நலத் திட்டம்",
+      "before": 0.0,
+      "after": 1.0
+    },
+    {
+      "id": "tn-differently-abled-pension:en",
+      "query_en": "Differently Abled Pension Scheme details",
+      "query_ta": "மாற்றுத்திறனாளி உதவித்தொகை திட்டம் விவரங்கள்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "tn-differently-abled-pension:ta",
+      "query_en": "Differently abled persons pension scheme",
+      "query_ta": "மாற்றுத் திறனாளிகள் ஓய்வூதியத் திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "tn-differently-abled-pension:tanglish",
+      "query_en": "differently abled pension",
+      "query_ta": "மாற்றுத்திறனாளி ஓய்வூதியம்",
+      "before": 0.0,
+      "after": 1.0
+    },
+    {
+      "id": "tn-destitute-widow-pension:en",
+      "query_en": "Destitute Widow Pension Scheme",
+      "query_ta": "டெஸ்டிட்யூட் விதவை ஓய்வூதிய திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "tn-destitute-widow-pension:ta",
+      "query_en": "Destitute Widow Pension Scheme details",
+      "query_ta": "ஆதரவற்ற விதவையர் ஓய்வூதியத் திட்டம் விவரங்கள்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "tn-destitute-widow-pension:tanglish",
+      "query_en": "destitute widow pension",
+      "query_ta": "ஆதறவற்ற விதவையர் ஓய்வூதியம்",
+      "before": 0.0,
+      "after": 1.0
+    },
+    {
+      "id": "cm-uzhavar-pathukappu-oap:en",
+      "query_en": "Chief Minister's Uzhavar Pathukappu Thittam",
+      "query_ta": "முதலமைச்சரின் உழவர் பாதுகாப்புத் திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "cm-uzhavar-pathukappu-oap:ta",
+      "query_en": "Chief Minister Farmers Security Scheme",
+      "query_ta": "முதலமைச்சரின் உழவர் பாதுகாப்புத் திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "cm-uzhavar-pathukappu-oap:tanglish",
+      "query_en": "Uzhavar Pathukappu Thittam details",
+      "query_ta": "உழவர் பாதுகாப்புத் திட்டம் விவரங்கள்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "tn-deserted-wives-pension:en",
+      "query_en": "Destitute/Deserted Wives Pension Scheme",
+      "query_ta": "தவிர்க்கப்பட்ட/விலகப்பட்ட மனைவிகளுக்கான ஓய்வூதியத் திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "tn-deserted-wives-pension:ta",
+      "query_en": "Destitute and deserted women pension scheme",
+      "query_ta": "ஆதரவற்ற மற்றும் கணவரால் கைவிடப்பட்ட பெண்களுக்கான ஓய்வூதியத் திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "tn-deserted-wives-pension:tanglish",
+      "query_en": "Deserted wives pension scheme details",
+      "query_ta": "கணவனால் கைவிடப்பட்ட பெண்கள் ஓய்வூதியம்",
+      "before": 0.0,
+      "after": 1.0
+    },
+    {
+      "id": "tn-unmarried-women-pension:en",
+      "query_en": "Pension to Poor Unmarried Women of age 50 years and above",
+      "query_ta": "50 வயது மற்றும் அதற்கு மேற்பட்ட ஏழை திருமணமாகாத பெண்களுக்கான உதவித்தொகை",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "tn-unmarried-women-pension:ta",
+      "query_en": "Pension scheme for unmarried poor women above 50 years of age",
+      "query_ta": "50 வயதிற்கு மேற்பட்ட திருமணமாகாத ஏழை பெண்களுக்கான ஓய்வூதிய திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "tn-unmarried-women-pension:tanglish",
+      "query_en": "unmarried women pension scheme",
+      "query_ta": "திருமணமாகாத பெண்கள் ஓய்வூதியம்",
+      "before": 0.0,
+      "after": 1.0
+    },
+    {
+      "id": "magalir-urimai-thittam:en",
+      "query_en": "Magalir Urimai Thittam details",
+      "query_ta": "மகள் உரிமைத் திட்டம் விவரங்கள்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "magalir-urimai-thittam:ta",
+      "query_en": "Magalir Urimai Thittam scheme details",
+      "query_ta": "மகளிர் உரிமைத் திட்டம் விவரங்கள்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "magalir-urimai-thittam:tanglish",
+      "query_en": "Magalir Urimai Thogai scheme details",
+      "query_ta": "மகளிர் உரிமைத்தொகை திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "pudhumai-penn:en",
+      "query_en": "Moovalur Ramamirtham Ammaiyar Higher Education Assistance Scheme Pudhumai Penn details",
+      "query_ta": "மூவலூர் ராமமிர்தம் அம்மையார் உயர்கல்வி உறுதித் திட்டம் புதுமை பெண்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "pudhumai-penn:ta",
+      "query_en": "Moovalur Ramamirtham Ammaiyar Higher Education Assurance Scheme - Pudhumai Penn Scheme",
+      "query_ta": "மூவலூர் இராமாமிர்தம் அம்மையார் உயர்கல்வி உறுதித்திட்டம் புதுமைப்பெண் திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "pudhumai-penn:tanglish",
+      "query_en": "pudhumai penn scheme",
+      "query_ta": "புதுமைப் பெண் திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "tamil-pudhalvan:en",
+      "query_en": "Tamil Pudhalvan Scheme details",
+      "query_ta": "தமிழ் புதல்வன் திட்டம் விவரங்கள்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "tamil-pudhalvan:ta",
+      "query_en": "Tamil Pudhalvan scheme",
+      "query_ta": "தமிழ் புதல்வன் திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "tamil-pudhalvan:tanglish",
+      "query_en": "Tamil Pudhalvan scheme details",
+      "query_ta": "தமிழ் புதல்வன் திட்டம் விவரங்கள்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "free-sewing-machine:en",
+      "query_en": "Annai Sathyavani Muthu Ammaiyar Ninaivu Free Supply of Sewing Machine Scheme details",
+      "query_ta": "அன்னை சத்தியவாணி முத்து அம்மையார் நினைவு விலையில்லா தையல் இயந்திரம் வழங்கும் திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "free-sewing-machine:ta",
+      "query_en": "Anni Sathiyavani Muthu Ammaiyar Memorial Free Sewing Machine Distribution Scheme",
+      "query_ta": "அன்னை சத்தியவாணி முத்து அம்மையார் நினைவு இலவச தையல் இயந்திரம் வழங்கும் திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "free-sewing-machine:tanglish",
+      "query_en": "Ilavasa Thaiyal Iyanthiram scheme",
+      "query_ta": "இலவசத் தாயல் இயந்திரம் திட்டம்",
+      "before": 0.0,
+      "after": 1.0
+    },
+    {
+      "id": "da-maintenance-grant:en",
+      "query_en": "Maintenance Grant for Differently Abled Persons",
+      "query_ta": "வேறுபட்ட திறனாளிகளுக்கான பராமரிப்பு உதவி",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "da-maintenance-grant:ta",
+      "query_en": "care allowance scheme",
+      "query_ta": "பராமரிப்பு உதவித்தொகை திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "da-maintenance-grant:tanglish",
+      "query_en": "paramarippu uthavithogai",
+      "query_ta": "பரமரிப்பு உதவித்தொகை",
+      "before": 0.0,
+      "after": 1.0
+    },
+    {
+      "id": "da-unemployment-relief:en",
+      "query_en": "Unemployment Relief Assistance for Educated Differently Abled Persons",
+      "query_ta": "கல்வி பெற்ற மாற்றுத் திறனாளிகளுக்கான வேலைவாய்ப்பு உதவி",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "da-unemployment-relief:ta",
+      "query_en": "Compensation amount for educated unemployed persons with disabilities",
+      "query_ta": "படித்த வேலைவாய்ப்பற்ற மாற்றுத் திறனாளிகளுக்கான நிவாரணத் தொகை",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "da-unemployment-relief:tanglish",
+      "query_en": "What is the Velaivai Paatra Maatruthiranal Nivaranathogai scheme?",
+      "query_ta": "வெளிவைப்பு மாறுதிரணாலி நிவாரணத் தொகை திட்டம் என்ன?",
+      "before": 1.0,
+      "after": 0.0
+    },
+    {
+      "id": "cmchis:en",
+      "query_en": "Chief Minister's Comprehensive Health Insurance Scheme",
+      "query_ta": "முதன்மை அமைச்சரின் முழுமையான சுகாதார காப்பீட்டு திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "cmchis:ta",
+      "query_en": "Chief Minister's comprehensive medical insurance scheme",
+      "query_ta": "முதலமைச்சரின் விரிவான மருத்துவக் காப்பீட்டுத் திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "cmchis:tanglish",
+      "query_en": "What is the Muthalamaichar Maruthuva Kaapeetu Thittam scheme?",
+      "query_ta": "முத்தலாமைச்சர் மருத்துவ காப்பீட்டு திட்டம் என்ன?",
+      "before": 0.0,
+      "after": 1.0
+    },
+    {
+      "id": "maternity-benefit-mrmbs:en",
+      "query_en": "Dr. Muthulakshmi Reddy Maternity Benefit Scheme details",
+      "query_ta": "டாக்டர் முத்துலட்சுமி ரெட்டி மகப்பேறு நிதி உதவி திட்டம் விவரங்கள்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "maternity-benefit-mrmbs:ta",
+      "query_en": "Dr. Muthulakshmi Reddy Maternity Assistance Scheme",
+      "query_ta": "டாக்டர் முத்துலட்சுமி ரெட்டி மகப்பேறு நிதியுதவித் திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "maternity-benefit-mrmbs:tanglish",
+      "query_en": "Muthulakshmi Reddy Maternity Benefit Scheme details",
+      "query_ta": "முத்துலெட்சுமி ரெட்டி மகப்பேறு உதவித்தொகை விவரங்கள்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "bc-mbc-scholarships:en",
+      "query_en": "Scholarship schemes for Backward Classes, Most Backward Classes and Denotified Communities students",
+      "query_ta": "ப问்படுத்தப்பட்ட வகுப்பினர், மிகவும் பிற்படுத்தப்பட்ட வகுப்பினர் மற்றும் சீர்மரபினர் மாணவர்களுக்கான கல்வி உதவித்தொகை திட்டங்கள்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "bc-mbc-scholarships:ta",
+      "query_en": "educational scholarship schemes for backward classes, most backward classes, and denotified communities students",
+      "query_ta": "பிற்படுத்தப்பட்டோர் மிகப்பிற்படுத்தப்பட்டோர் மற்றும் சீர்மரபினர் மாணவர்களுக்கான கல்வி உதவித்தொகைத் திட்டங்கள்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "bc-mbc-scholarships:tanglish",
+      "query_en": "BC MBC scholarship details",
+      "query_ta": "பிசி எம்பிசி கல்வி உதவித்தொகை விவரங்கள்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "pm-kisan:en",
+      "query_en": "Pradhan Mantri Kisan Samman Nidhi",
+      "query_ta": "பிரதான் மந்திரி கிசான் சம்மான் நிதி",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "pm-kisan:ta",
+      "query_en": "Pradhan Mantri Kisan Samman Nidhi scheme",
+      "query_ta": "பிரதம மந்திரி கிசான் சம்மான் நிதி திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "pm-kisan:tanglish",
+      "query_en": "PM Kisan scheme details",
+      "query_ta": "பிஎம் கிசான் திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "fishing-ban-relief:en",
+      "query_en": "Fishing Ban Period Relief Assistance",
+      "query_ta": "மீன்பிடி தடைக்கால நிவாரண உதவி",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "fishing-ban-relief:ta",
+      "query_en": "Fishing ban period relief amount",
+      "query_ta": "மீன்பிடி தடைக்கால நிவாரணத் தொகை",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "fishing-ban-relief:tanglish",
+      "query_en": "Fishing ban relief assistance",
+      "query_ta": "மீன்பிடி தடைக்கால நிவாரணம்",
+      "before": 0.0,
+      "after": 1.0
+    },
+    {
+      "id": "fishermen-savings-relief:en",
+      "query_en": "Savings-cum-Relief Scheme for Marine Fishermen details",
+      "query_ta": "கடல் மீனவர்களுக்கான சேமிப்பு மற்றும் நிவாரணத் திட்டம் விவரங்கள்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "fishermen-savings-relief:ta",
+      "query_en": "Marine fisher savings and relief scheme",
+      "query_ta": "கடல் மீனவர் சேமிப்பு மற்றும் நிவாரணத் திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "fishermen-savings-relief:tanglish",
+      "query_en": "Fishermen Savings and Relief Scheme details",
+      "query_ta": "மீனவர் சேமிப்பு மற்றும் நிவாரணத் திட்டம் விவரங்கள்",
+      "before": 0.0,
+      "after": 1.0
+    },
+    {
+      "id": "pmay-g:en",
+      "query_en": "Pradhan Mantri Awaas Yojana Gramin",
+      "query_ta": "ப்பிரதான் மந்திரி ஆவாஸ் யோஜனா கிராமின்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "pmay-g:ta",
+      "query_en": "Pradhan Mantri Awas Yojana - Gramin",
+      "query_ta": "பிரதம மந்திரி ஆவாஸ் யோஜனா - கிராமின்",
+      "before": 1.0,
+      "after": 1.0
+    },
+    {
+      "id": "pmay-g:tanglish",
+      "query_en": "PM Awas Yojana scheme details",
+      "query_ta": "பிரதான் மந்திரி ஆவாஸ் யோஜனா திட்டம்",
+      "before": 1.0,
+      "after": 1.0
+    }
+  ]
+}

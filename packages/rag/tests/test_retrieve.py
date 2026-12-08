@@ -92,9 +92,9 @@ def test_section_boost_reorders_close_scores(client: QdrantClient) -> None:
     assert plain.confidence == boosted.confidence  # the boost never inflates confidence
 
 
-def test_no_reranker_means_no_confidence(client: QdrantClient) -> None:
+def test_confidence_is_dense_similarity_without_a_reranker(client: QdrantClient) -> None:
     res = Retriever(client, FakeEmbedder(), CFG).search("alpha")
-    assert res.confidence is None
+    assert res.confidence == max(c.dense or 0 for c in res.final)
     assert all(c.rerank is None for c in res.final)
 
 

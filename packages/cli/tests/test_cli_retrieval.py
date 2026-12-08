@@ -1,5 +1,6 @@
-"""Phase 03 commands end to end in a scratch repo with fake models and embedded Qdrant:
-index build / status / export / load / alias, search, eval retrieval / latency / bakeoff.
+"""Retrieval and answer commands end to end in a scratch repo with fake models and embedded Qdrant:
+index build / status / export / load / alias, search, eval retrieval / latency / bakeoff, and
+(Phase 05) eval full / tanglish with a scripted LLM.
 
 The golden file written here is an invented test fixture inside tmp_path, not the golden set.
 """
@@ -13,11 +14,14 @@ import yaml
 from typer.testing import CliRunner
 
 from brace_cli import eval_cmd, runtime
+from brace_cli.answer_eval_cmd import pick_items
 from brace_cli.main import app
 from brace_cli.paths import find_root
 from brace_evals.bakeoff import BakeoffConfig
+from brace_evals.golden import GoldenItem
 from brace_rag.index.embed import FakeEmbedder
 from brace_rag.ingest.models import Chunk
+from brace_rag.llm import LLM, FakeProvider, Link
 from brace_rag.retrieve.rerank import FakeReranker
 
 runner = CliRunner()
@@ -267,3 +271,111 @@ def test_eval_bakeoff_with_fake_models(scratch: Path, monkeypatch: pytest.Monkey
     md = next((scratch / "eval" / "reports").glob("*-bakeoff/bakeoff.md")).read_text("utf-8")
     assert "registry probe" in md
     assert md.count("| baseline |") == 1
+
+
+# --------------------------------------------------------------------------- eval full / tanglish
+def _item(item_id: str, lang: str, category: str) -> GoldenItem:
+    return GoldenItem.model_construct(id=item_id, lang=lang, category=category)
+
+
+def test_pick_items_mixes_languages_and_categories() -> None:
+    items = [
+        _item("a1", "en", "scheme_info"),
+        _item("a2", "en", "scheme_info"),
+        _item("a3", "en", "documents"),
+        _item("a4", "ta", "scheme_info"),
+        _item("a5", "mixed", "scheme_info"),
+    ]
+    picked = [i.id for i in pick_items(items, 5)]
+    assert picked == ["a4", "a1", "a5", "a3", "a2"]  # ta, en, mixed; a new category first
+    assert [i.id for i in pick_items(list(reversed(items)), 3)] == picked[:3]
+
+
+UNDERSTOOD = {
+    "lang": "en",
+    "intent": "scheme_info",
+    "scheme_mentions": ["Sample Assistance Scheme"],
+    "proposed_facts": {},
+    "query_en": "Sample Assistance Scheme land records",
+    "query_ta": "உதவித் திட்டம்",
+    "needs_eligibility": False,
+    "confidence": 0.9,
+}
+
+
+def _script_llms(
+    monkeypatch: pytest.MonkeyPatch, answer: str | None, understood: int = 1
+) -> dict[str, FakeProvider]:
+    """Replace the real chains; ``answer=None`` means that every provider is down."""
+    replies = {
+        "understand": FakeProvider(*[json.dumps(UNDERSTOOD, ensure_ascii=False)] * understood),
+        "generate": FakeProvider(
+            *([json.dumps({"answer_md": answer, "citations": [1]})] if answer else [])
+        ),
+    }
+
+    def make_llm(task: str, _paths: object, *, on_call: object = None, **_: object) -> LLM:
+        link = Link("fake", "fake-1", replies[task])
+        return LLM((link,), sleep=lambda _: None, on_call=on_call)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(runtime, "make_llm", make_llm)
+    return replies
+
+
+@pytest.fixture
+def answer_repo(scratch: Path) -> Path:
+    """The scratch repo plus what the answer pipeline loads: lexicons, rules and a golden item."""
+    for path in (REPO / "config").glob("*_lexicon.yaml"):
+        shutil.copy(path, scratch / "config" / path.name)
+    (scratch / "rules" / "schemes").mkdir(exist_ok=True)
+    thresholds = scratch / "config" / "thresholds.yaml"
+    text = thresholds.read_text(encoding="utf-8")
+    assert "tau_retrieval: 0.30" in text  # the fake embedder's cosines mean nothing
+    thresholds.write_text(
+        text.replace("tau_retrieval: 0.30", "tau_retrieval: 0.0"), encoding="utf-8"
+    )
+    _golden(scratch, verified=False)
+    assert run(scratch, "index", "build")[0] == 0
+    return scratch
+
+
+def test_eval_full_writes_an_unscored_report(
+    answer_repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _script_llms(monkeypatch, "Applicants must hold land records [1].")
+    code, out = run(answer_repo, "eval", "full", "--limit", "1")
+    assert code == 0, out
+    report = next((answer_repo / "eval" / "reports").glob("*-dev-smoke"))
+    data = json.loads((report / "full.json").read_text(encoding="utf-8"))
+    assert data["scored"] is False
+    assert len(data["items"]) == 1
+    md = (report / "full.md").read_text(encoding="utf-8")
+    assert "not a measurement" in md
+    assert "understand@" in md
+
+
+def test_eval_full_with_the_llm_down_never_answers(
+    answer_repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _script_llms(monkeypatch, None, understood=0)
+    code, out = run(answer_repo, "eval", "full", "--limit", "1")
+    assert code == 0, out
+    report = next((answer_repo / "eval" / "reports").glob("*-dev-smoke"))
+    item = json.loads((report / "full.json").read_text(encoding="utf-8"))["items"][0]
+    assert item["response"]["mode"] != "answer"
+
+
+def test_eval_full_keeps_the_test_split_unseen(answer_repo: Path) -> None:
+    assert run(answer_repo, "eval", "full", "--split", "test")[0] != 0
+    assert run(answer_repo, "eval", "full", "--ids", "nope")[0] == 1
+
+
+def test_eval_tanglish_compares_with_and_without_the_variants(
+    answer_repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fakes = _script_llms(monkeypatch, None, understood=2)
+    code, out = run(answer_repo, "eval", "tanglish")
+    assert code == 0, out
+    assert "| tanglish | 1 |" in out
+    assert "fallbacks: 0" in out
+    assert len(fakes["understand"].calls) == 2
