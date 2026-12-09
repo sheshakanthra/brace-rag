@@ -119,7 +119,11 @@ COMMANDS: dict[str, tuple[tuple[str, Callable[..., None]], ...]] = {
         ("review", rules_cmd.review),
         ("bench", rules_cmd.bench),
     ),
-    "golden": (("validate", golden_cmd.validate), ("stats", golden_cmd.stats)),
+    "golden": (
+        ("validate", golden_cmd.validate),
+        ("stats", golden_cmd.stats),
+        ("review", golden_cmd.review),
+    ),
     "eval": (
         ("retrieval", eval_cmd.retrieval),
         ("bakeoff", eval_cmd.bakeoff),

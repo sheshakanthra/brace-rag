@@ -472,3 +472,59 @@ not style, so a Groq answer in Tamil may read badly. Phase 06 compares models on
 
 **Consequences:** docs/03, docs/05 and docs/08 are updated. The verdict lock is a list of patterns
 (`config/guard_lexicon.yaml`), so a new wording can still slip past it; add it there with a test.
+
+### ADR-030 · Golden items are verified with `brace golden review` · Accepted · 2026-12-09
+**Context:** 128 AI-drafted golden items, 0 verified. Hand-editing `verified` leaves no record of who checked
+an item or when.
+**Decision:** `uv run brace golden review [--from qNNN]`, modelled on `brace rules review`, is the human's
+tool. It refuses to run without an interactive terminal and a `REVIEWER_NAME`. It shows each unverified
+item with its cited quotes highlighted in the processed page text. It offers *accept* only when the
+validator finds no error in the item. On accept it changes only that item's lines, writing `verified`,
+`verified_by` and `verified_on`, and it proves that no other item changed. Keys typed ahead of a prompt are
+thrown away. It resumes where the last session stopped (`eval/cache/golden_review.json`, gitignored).
+`GoldenItem` gains the optional `verified_by` and `verified_on` fields. `.claude/settings.json` denies the
+command to Claude, as it already denies `golden accept` and `rules review`.
+**Consequences:** Hand-verified items stay valid without the two fields. Claude never runs the command on
+the real file; its tests use temporary fixtures.
+
+### ADR-031 · LLM failover: no same-provider retry on 429/503/timeout; 6 s / 8 s timeouts · Accepted · 2026-12-09
+**Context:** Phase 05 p95 was 38 s. A rate limit, an overload or a timeout was retried once on the same
+provider (after a backoff, or after waiting up to 65 s in evals), and each try could take 20 s.
+**Decision:** HTTP 429, HTTP 503 and timeouts move to the next step of the chain at once. A stated
+`Retry-After` keeps the provider out of later requests for that long. Other 5xx errors are still retried
+once. The timeout is 6 s per request for `understand`, 8 s for `generate`, and stays 20 s for the judge and
+rule drafting (`LLM_TIMEOUT_UNDERSTAND_S`, `LLM_TIMEOUT_GENERATE_S`, `LLM_TIMEOUT_S`).
+`LLM_RETRY_SAME_PROVIDER=true` brings back the old behaviour, for before/after measurements only.
+`brace eval full --fresh` skips cached replies (and still stores them), so the latency can be measured.
+**Consequences:** On 2026-12-09, over the same 10 dev questions with the cache skipped, p95 fell from
+109.1 s to 28.3 s and p50 went from 15.5 s to 15.0 s. But 3 of 10 questions ended `SERVICE_DEGRADED`
+(1 with the old policy): 8 s is too short for Gemini under load, and too short for local Ollama on CPU, the
+last step. The human decides whether to keep 8 s (Phase 06 report §7).
+
+### ADR-032 · Thinly covered schemes: say what the documents do not state · Accepted · 2026-12-09
+**Context:** q006 called the National Family Benefit Scheme "a scheme for the main earner". The corpus has
+one table row on it ("Bread winner of the Below Poverty Line family, Age: 18 to 59 years"). The benefit
+goes to the family after the breadwinner dies, and the corpus does not say so. No number or citation
+guard can catch this kind of error.
+**Decision:** At start-up the pipeline measures, over the whole index, how much text follows each scheme's
+name (`brace_rag.answer.coverage`). A scheme with no chunk of its own and fewer than
+`generation.thin_scheme_tokens` (100) such tokens is *thin*. Today that is `nfbs`,
+`cm-uzhavar-pathukappu-oap` and `tn-destitute-widow-pension`. When a question names a thin scheme, the
+prompt (answer v4, new rules 7–8) gets `<thin_schemes>`. A sixth guard, `coverage`, then requires a cited
+sentence saying what the documents do not state (`not_stated` patterns), and rejects a sentence saying
+what that scheme is for or who gets the money (`thin_purpose` patterns). After one failed rewrite the
+answer becomes `UNGROUNDED_ANSWER`, or the model abstains itself with `insufficient_context`.
+Measuring only the retrieved chunks was tried first and dropped: it flagged a well-documented State
+pension in q005 and added noise to its answer. `config/thresholds.yaml` becomes v2, so Phase 06
+calibration writes v3.
+**Consequences:** The q006 answer now reads "the document lists … 18 to 59 … it does not state what the
+benefit is" (live run, 2026-12-09). The threshold is a heuristic: the human should check the thin list.
+
+### ADR-033 · Judge-based verdict-leak check on every eval answer · Accepted · 2026-12-09
+**Decision:** `brace eval full` sends every answer, with the scrubbed question, to JUDGE_CHAIN (prompt
+`judge_verdict_leak` v1, temperature 0, cached). The judge lists each sentence that tells the asker they
+qualify, do not qualify, meet a condition, or will be approved. "Verdict leaks = 0" is a required row of the
+ship gate (docs/06 §8), and an answer the judge could not check counts as a fail. On its first live runs it
+found a real leak the patterns missed ("He can receive ₹750 … because he has completed 12th standard"),
+now covered by he/she patterns in the guard lexicon (v3). It also flagged general third-person statements
+twice. The judge-audit labels (06.7) will measure how often that happens.

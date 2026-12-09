@@ -102,13 +102,18 @@ class LLM:
         timeout_s: float = 180.0,
         max_wait_s: float = 5.0,
         cache: bool = True,
+        read_cache: bool = True,
+        retry_same_provider: bool = False,
         on_call: Callable[[CallRecord], None] | None = None,
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
         """``scope`` is part of every cache key (prod: corpus and rules versions). ``max_wait_s``:
         a provider that asks us to wait longer is skipped instead. ``cache=False`` stores no
-        replies, only the daily counters."""
+        replies, only the daily counters; ``read_cache=False`` still stores them but always asks
+        (for latency runs). A rate limit (429), an overload (503) or a timeout moves on to the next
+        provider at once; ``retry_same_provider=True`` asks the same one again first (the Phase 05
+        behaviour, kept for before/after measurements)."""
         self._chain = chain
         self._store = store or LLMStore()
         self._budgets = budgets or {}
@@ -116,6 +121,8 @@ class LLM:
         self._timeout = timeout_s
         self._max_wait = max_wait_s
         self._cache = cache
+        self._read_cache = read_cache
+        self._retry_same = retry_same_provider
         self._on_call = on_call
         self._sleep = sleep
         self._clock = clock
@@ -155,7 +162,7 @@ class LLM:
         failures: list[str] = []
         for link in self._chain:
             key = self._key(link, prompt, user, shape, temperature)
-            cached = self._store.get(key) if self._cache else None
+            cached = self._store.get(key) if self._cache and self._read_cache else None
             if cached is not None:
                 try:
                     value = parse(cached)
@@ -199,7 +206,8 @@ class LLM:
             raise LLMError("invalid reply") from None
 
     def _send(self, link: Link, prompt: Prompt, call: Call) -> Reply:
-        """One reply, retrying once on rate limits, server errors and timeouts."""
+        """One reply. Server errors are retried once on the same provider; rate limits, overloads
+        and timeouts go straight to the next provider (unless ``retry_same_provider``)."""
         error = ProviderError("circuit open")
         for attempt in range(MAX_TRIES):
             if self._is_open(link):
@@ -212,6 +220,10 @@ class LLM:
             except ProviderError as exc:
                 error = exc
                 self._record(link, prompt, "error", start=start, error=str(exc))
+                if exc.failover and not self._retry_same:
+                    # A stated wait keeps the next requests away from this provider meanwhile.
+                    self._failed(link, pause=exc.retry_after or 0.0)
+                    raise
                 # Jitter keeps parallel requests from retrying in step.
                 wait = BACKOFF_S * 2**attempt * (0.5 + random.random())  # noqa: S311
                 wait = max(wait, exc.retry_after or 0.0)

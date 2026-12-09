@@ -16,9 +16,17 @@ from fastapi import FastAPI
 
 from brace_api.eligibility import EligibilityService
 from brace_api.settings import Settings
+from brace_rag.answer.coverage import corpus_coverage, thin_in_corpus
 from brace_rag.answer.pipeline import AnswerPipeline
+from brace_rag.answer.resolve import SchemeResolver
 from brace_rag.config import load_lexicons, load_thresholds
-from brace_rag.index.qdrant_store import alias_target, open_client, point_id, version_from_name
+from brace_rag.index.qdrant_store import (
+    alias_target,
+    open_client,
+    point_id,
+    scroll_all,
+    version_from_name,
+)
 from brace_rag.llm import CallRecord, LLMSettings, LLMStore, build_llm
 from brace_rag.retrieve.hybrid import Retriever
 
@@ -92,6 +100,12 @@ def load_runtime(  # pragma: no cover - loads the embedding model
             return dict(found[0].payload or {}) if found else None
 
         thresholds = load_thresholds(Path(settings.thresholds_path))
+        coverage = corpus_coverage(
+            (r.payload or {} for r in scroll_all(client, index)),
+            SchemeResolver(service.book.registry),
+        )
+        thin = thin_in_corpus(coverage, thresholds.generation.thin_scheme_tokens)
+        log.info("thin_schemes", schemes=sorted(thin))
         pipeline = AnswerPipeline(
             book=service.book,
             docs=service.docs,
@@ -103,6 +117,7 @@ def load_runtime(  # pragma: no cover - loads the embedding model
             thresholds=thresholds,
             lexicons=load_lexicons(Path(settings.thresholds_path).parent),
             corpus_version=corpus,
+            thin_schemes=thin,
         )
         return AskRuntime(pipeline, find_chunk, index, close=stack.pop_all().close)
     raise AssertionError("unreachable")

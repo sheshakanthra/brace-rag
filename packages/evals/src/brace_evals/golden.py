@@ -101,6 +101,9 @@ class GoldenItem(_Strict):
     author: str = Field(min_length=1)
     created_on: date
     verified: StrictBool = False  # human-only; a real YAML boolean, never "yes" or 1
+    # Written by `brace golden review` (human-only) next to `verified`.
+    verified_by: str | None = Field(default=None, min_length=1)
+    verified_on: date | None = None
     example: StrictBool = False
     notes: str = ""
 
@@ -159,6 +162,8 @@ def validate_golden(
 
 def _check_item(loc: str, item: GoldenItem, known: Known, page_text: PageText) -> list[Issue]:
     issues: list[Issue] = []
+    if not item.verified and (item.verified_by or item.verified_on):
+        issues.append(error(loc, "verified_by / verified_on are set but the item is not verified"))
     for s in item.scheme_ids:
         if s not in known.scheme_ids:
             issues.append(error(loc, f"unknown scheme_id {s!r} (not in rules/registry.yaml)"))

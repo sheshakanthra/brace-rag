@@ -27,12 +27,15 @@ from brace_evals.bakeoff import to_ranked
 from brace_evals.golden import GoldenItem
 from brace_evals.probe import probe_metrics, probe_queries, probe_targets
 from brace_evals.stats import SplitConfig, split_of
+from brace_evals.verdict_leak import LeakCheck, check_answer, leak_prompt, summarize
+from brace_rag.answer.coverage import corpus_coverage, thin_in_corpus
 from brace_rag.answer.pipeline import AnswerPipeline, AskInput, Outcome
+from brace_rag.answer.resolve import SchemeResolver
 from brace_rag.answer.understand import understand, understand_prompt
 from brace_rag.config import load_lexicons, load_thresholds
 from brace_rag.index.embed import DEFAULT_MODEL
-from brace_rag.index.qdrant_store import alias_target, version_from_name
-from brace_rag.llm import CallRecord
+from brace_rag.index.qdrant_store import alias_target, scroll_all, version_from_name
+from brace_rag.llm import LLM, CallRecord
 from brace_rag.pii import scrub
 from brace_rag.retrieve.hybrid import Retriever
 from brace_rag.yamlio import write_text_atomic
@@ -104,7 +107,38 @@ def _guards(outcome: Outcome) -> str:
     return " → ".join("+".join(g) or "ok" for g in outcome.trace.guards) or "not reached"
 
 
-def smoke_markdown(rows: Sequence[SmokeRow], calls: Counter[str]) -> str:
+def check_leaks(rows: Sequence[SmokeRow], llm: LLM) -> list[LeakCheck]:
+    """The judge's verdict-leak check on every answer (abstentions hold no model text)."""
+    prompt = leak_prompt()
+    return [
+        check_answer(llm, prompt, r.item.id, r.item.question, r.outcome.answer_md)
+        for r in rows
+        if r.outcome.mode == "answer"
+    ]
+
+
+def leak_markdown(checks: Sequence[LeakCheck], judge: str) -> list[str]:
+    """The ship-gate rows this run can fill, and every leak found."""
+    summary = summarize(checks)
+    lines = [
+        "## Ship gate (partial: the other metrics arrive with the scored Phase 06 run)",
+        "",
+        "| Metric | Target | Result | Pass | Required |",
+        "|---|---|---|---|---|",
+        summary.gate_row(),
+        "",
+        f"Judge: {judge}, prompt `judge_verdict_leak`; leaks by kind: "
+        f"{', '.join(f'{k} {n}' for k, n in sorted(summary.by_kind.items())) or 'none'}.",
+        "",
+    ]
+    for c in checks:
+        lines += [f"- {c.item_id}: {leak.says}: {leak.sentence}" for leak in c.leaks]
+        if c.error:
+            lines.append(f"- {c.item_id}: not checked ({c.error})")
+    return [*lines, ""] if lines[-1] else lines
+
+
+def smoke_markdown(rows: Sequence[SmokeRow], calls: Counter[str], leaks: Sequence[str] = ()) -> str:
     """The report: a table, latency, LLM calls and every answer in full."""
     totals = [r.outcome.trace.timings_ms["total"] for r in rows]
     lines = [
@@ -113,6 +147,7 @@ def smoke_markdown(rows: Sequence[SmokeRow], calls: Counter[str]) -> str:
         "A look at real output, **not a measurement**: the golden items are AI-drafted and not yet",
         "verified by a human, so nothing here is scored. `expected` is the draft's own label.",
         "",
+        *leaks,
         "| id | lang | category | expected | mode / reason | guards | verdicts | model | seconds |",
         "|---|---|---|---|---|---|---|---|---|",
     ]
@@ -159,6 +194,7 @@ def smoke_markdown(rows: Sequence[SmokeRow], calls: Counter[str]) -> str:
         lines += [
             f"- intent {r.outcome.trace.intent} by {r.outcome.trace.understood_by}; "
             f"schemes {', '.join(r.outcome.trace.targets) or 'none'}; "
+            f"thin {', '.join(r.outcome.trace.thin) or 'none'}; "
             f"confidence {'n/a' if confidence is None else f'{confidence:.2f}'}; "
             f"facts used {r.response.facts_used or 'none'}; "
             f"to confirm {r.response.proposed_facts or 'none'}",
@@ -171,6 +207,9 @@ def full(
     split: Annotated[str, typer.Option(help="dev (the test split arrives in Phase 06)")] = "dev",
     limit: Annotated[int, typer.Option(help="How many questions.", min=1)] = 10,
     ids: Annotated[str, typer.Option(help="Comma-separated item ids instead of a mix.")] = "",
+    fresh: Annotated[
+        bool, typer.Option(help="Ask the LLMs even when a reply is cached (latency runs).")
+    ] = False,
     root: RootOption = None,
     qdrant_url: runtime.QdrantUrlOption = None,
     qdrant_path: runtime.QdrantPathOption = None,
@@ -200,32 +239,65 @@ def full(
     with runtime.client_for(paths, qdrant_url, qdrant_path) as client:
         index = alias_target(client) or ""
         corpus = version_from_name(index)
+        coverage = corpus_coverage(
+            (r.payload or {} for r in scroll_all(client, index)) if index else (),
+            SchemeResolver(service.book.registry),
+        )
+        thin = thin_in_corpus(coverage, thresholds.generation.thin_scheme_tokens)
+        typer.echo(f"thinly covered schemes: {', '.join(sorted(thin)) or 'none'}", err=True)
         pipeline = AnswerPipeline(
             book=service.book,
             docs=service.docs,
             retriever=Retriever(client, runtime.make_embedder(model), thresholds.retrieval),
-            understand_llm=runtime.make_llm("understand", paths, on_call=on_call),
+            understand_llm=runtime.make_llm("understand", paths, fresh=fresh, on_call=on_call),
             generate_llm=runtime.make_llm(
-                "generate", paths, scope=f"{corpus}|{service.book.ruleset.version}", on_call=on_call
+                "generate",
+                paths,
+                scope=f"{corpus}|{service.book.ruleset.version}",
+                fresh=fresh,
+                on_call=on_call,
             ),
             thresholds=thresholds,
             lexicons=load_lexicons(paths.thresholds.parent),
             corpus_version=corpus,
+            thin_schemes=thin,
         )
         rows = _run_smoke(chosen, service, AskRuntime(pipeline, lambda _: None, index))
 
+    judge = runtime.make_llm("judge", paths, on_call=on_call)
+    checks = check_leaks(rows, judge)
     out = _run_dir(paths, "dev-smoke")
-    write_text_atomic(out / "full.md", smoke_markdown(rows, calls))
+    write_text_atomic(
+        out / "full.md", smoke_markdown(rows, calls, leak_markdown(checks, judge.primary))
+    )
+    summary = summarize(checks)
     _write_json(
         out / "full.json",
         {
             "scored": False,
             "calls": dict(calls),
+            "verdict_leaks": {
+                "judge": judge.primary,
+                "answers": summary.answers,
+                "leaked": summary.leaked,
+                "unchecked": summary.unchecked,
+                "passed": summary.passed,
+                "checks": [
+                    {
+                        "id": c.item_id,
+                        "judge": c.judge,
+                        "error": c.error,
+                        "leaks": [leak.model_dump() for leak in c.leaks],
+                    }
+                    for c in checks
+                ],
+            },
             "items": [_row_json(r) for r in rows],
         },
     )
     modes = Counter(r.outcome.mode for r in rows)
     typer.echo(", ".join(f"{m} {n}" for m, n in sorted(modes.items())))
+    typer.echo(summary.gate_row())
     typer.echo(f"wrote {paths.rel(out / 'full.md')}")
 
 

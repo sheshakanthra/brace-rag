@@ -73,12 +73,21 @@ def make_llm(  # pragma: no cover - real providers
     paths: RepoPaths,
     *,
     scope: str = "",
+    fresh: bool = False,
     on_call: Callable[[CallRecord], None] | None = None,
 ) -> LLM:
-    """The real chain for ``task``. Replies are cached for good, and per-minute quotas are waited
-    out, because nobody is waiting for an eval run."""
+    """The real chain for ``task``. Replies are cached for good. ``fresh``: ask anyway (and
+    store the reply), to measure latency."""
     store = LLMStore(paths.root / "eval" / "cache" / "llm.sqlite")
-    return build_llm(task, LLMSettings(), store, scope=scope, max_wait_s=65, on_call=on_call)
+    return build_llm(
+        task,
+        LLMSettings(),
+        store,
+        scope=scope,
+        max_wait_s=65,
+        read_cache=not fresh,
+        on_call=on_call,
+    )
 
 
 @contextmanager

@@ -36,7 +36,12 @@ class LLMSettings(BaseSettings):
     llm_budget_gemini_rpd: int = 200
     llm_budget_groq_rpd: int = 800
     llm_budget_ollama_rpd: int = 0
-    llm_timeout_s: float = 20.0
+    llm_timeout_s: float = 20.0  # judge and rule drafting: nobody is waiting
+    # A person is waiting for these two: after this long the next provider is tried.
+    llm_timeout_understand_s: float = 6.0
+    llm_timeout_generate_s: float = 8.0
+    # true = Phase 05 behaviour: retry the same provider on 429/503/timeout (measurements only).
+    llm_retry_same_provider: bool = False
 
     def chain(self, task: Task) -> str:
         """The chain spec for ``task``."""
@@ -47,6 +52,14 @@ class LLMSettings(BaseSettings):
             "draft_rules": self.draft_chain,
         }
         return specs[task]
+
+    def timeout(self, task: Task) -> float:
+        """Seconds per request for ``task``."""
+        if task == "understand":
+            return self.llm_timeout_understand_s
+        if task == "generate":
+            return self.llm_timeout_generate_s
+        return self.llm_timeout_s
 
     def budgets(self) -> dict[str, int]:
         """Requests per day and provider (0 = unlimited)."""
@@ -86,6 +99,7 @@ def build_llm(
     scope: str = "",
     max_wait_s: float = 5.0,
     cache: bool = True,
+    read_cache: bool = True,
     on_call: Callable[[CallRecord], None] | None = None,
 ) -> LLM:
     """The chain for ``task`` (empty when ``LLM_ENABLED=false``)."""
@@ -95,8 +109,10 @@ def build_llm(
         store,
         budgets=settings.budgets(),
         scope=scope,
-        timeout_s=settings.llm_timeout_s,
+        timeout_s=settings.timeout(task),
         max_wait_s=max_wait_s,
         cache=cache,
+        read_cache=read_cache,
+        retry_same_provider=settings.llm_retry_same_provider,
         on_call=on_call,
     )

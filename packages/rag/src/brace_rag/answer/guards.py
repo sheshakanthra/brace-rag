@@ -1,7 +1,8 @@
 """Deterministic guards on a generated answer (docs/05-RAG-PIPELINE.md §10).
 
-No answer reaches a user without passing all five: citations, numbers, verdict lock, language and
-scope. They work sentence by sentence, so a number must be in a source that the same sentence cites.
+No answer reaches a user without passing all six: citations, numbers, verdict lock, language, scope
+and coverage (an answer about a thinly covered scheme says what the documents do not state). They
+work sentence by sentence, so a number must be in a source that the same sentence cites.
 """
 
 import re
@@ -18,8 +19,15 @@ from brace_rag.answer.understand import Lang
 from brace_rag.answer.words import has_any, tokens
 from brace_rag.config import GuardLexicon, MaxAnswerChars
 
-GuardName = Literal["citations", "numbers", "verdict", "language", "scope"]
-GUARDS: tuple[GuardName, ...] = ("citations", "numbers", "verdict", "language", "scope")
+GuardName = Literal["citations", "numbers", "verdict", "language", "scope", "coverage"]
+GUARDS: tuple[GuardName, ...] = (
+    "citations",
+    "numbers",
+    "verdict",
+    "language",
+    "scope",
+    "coverage",
+)
 
 TAMIL_MIN_SHARE = 0.60  # of the letters in a Tamil answer
 TAMIL_MAX_SHARE = 0.10  # of the letters in an English answer
@@ -129,7 +137,7 @@ def source_numbers(source: Source) -> Numbers:
 
 
 class Guards:
-    """The five guards. Build once; :meth:`check` per answer."""
+    """The six guards. Build once; :meth:`check` per answer."""
 
     def __init__(
         self, lexicon: GuardLexicon, resolver: SchemeResolver, max_chars: MaxAnswerChars
@@ -146,6 +154,8 @@ class Guards:
             ("NOT_ELIGIBLE", re.compile(lexicon.says_no, re.IGNORECASE)),
         ]
         self._promise = [re.compile(p, re.IGNORECASE) for p in lexicon.promise]
+        self._not_stated = [re.compile(p, re.IGNORECASE) for p in lexicon.not_stated]
+        self._purpose = [re.compile(p, re.IGNORECASE) for p in lexicon.thin_purpose]
 
     def check(
         self,
@@ -156,8 +166,10 @@ class Guards:
         question_numbers: Numbers,
         engine_numbers: Numbers,
         lang: Lang,
+        thin: Sequence[str] = (),
     ) -> GuardReport:
-        """Every guard, always all five, so one retry can fix everything."""
+        """Every guard, always all six, so one retry can fix everything. ``thin``: names of the
+        schemes the sources cover only thinly (:mod:`brace_rag.answer.coverage`)."""
         text = normalize_marks(answer.answer_md)
         sentences = split_sentences(text)
         by_n = {s.n: s for s in sources}
@@ -170,6 +182,7 @@ class Guards:
                 "verdict": self._verdict(answer, sentences, results),
                 "language": self._language(text, lang),
                 "scope": self._scope(text, sentences, by_n, lang),
+                "coverage": self._coverage(sentences, thin),
             }
         )
 
@@ -299,4 +312,31 @@ class Guards:
                 for term in self._intermediary
                 if has_any(words, [term]) and not has_any(told, [term])
             ]
+        return tuple(errors)
+
+    # ------------------------------------------------------------------ 6. coverage
+    def _coverage(self, sentences: list[Sentence], thin: Sequence[str]) -> tuple[str, ...]:
+        """A thinly covered scheme needs a cited sentence saying what the documents leave out, and
+        no sentence saying what the scheme is for. Sentences about other schemes are left alone."""
+        if not thin:
+            return ()
+        names = ", ".join(thin)
+        thin_ids = {i for name in thin for i in self._resolver.exact_ids(name)}
+        errors: list[str] = []
+        admits = [any(p.search(s.text) for p in self._not_stated) for s in sentences]
+        if not any(s.cites and a for s, a in zip(sentences, admits, strict=True)):
+            errors.append(
+                f"the sources say very little about {names}: say only what they state, and add "
+                "one cited sentence saying what they do not state (for example what the benefit "
+                "is, how much is paid, or when)"
+            )
+        for s, admitted in zip(sentences, admits, strict=True):
+            named = set(self._resolver.exact_ids(s.text))
+            if admitted or (named and not named & thin_ids):
+                continue
+            if any(p.search(s.text) for p in self._purpose):
+                errors.append(
+                    f"the sources only list a condition for {names}: do not say what the scheme "
+                    f'is for or who gets the money: "{_short(s.text)}"'
+                )
         return tuple(errors)

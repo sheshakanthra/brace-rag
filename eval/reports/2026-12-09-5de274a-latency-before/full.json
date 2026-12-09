@@ -1,0 +1,815 @@
+{
+  "scored": false,
+  "calls": {
+    "understand@1 gemini:gemini-3.5-flash-lite ok": 10,
+    "answer@4 gemini:gemini-3.5-flash-lite error (HTTP 503)": 5,
+    "answer@4 gemini:gemini-3.5-flash-lite ok": 10,
+    "understand@1 gemini:gemini-3.5-flash-lite error (HTTP 503)": 3,
+    "answer@4 gemini:gemini-3.6-flash error (ReadTimeout)": 2,
+    "answer@4 groq:openai/gpt-oss-120b error (HTTP 400)": 1,
+    "answer@4 ollama:qwen2.5:3b-instruct error (ReadTimeout)": 2,
+    "judge_verdict_leak@1 groq:openai/gpt-oss-120b ok": 8
+  },
+  "verdict_leaks": {
+    "judge": "groq:openai/gpt-oss-120b",
+    "answers": 8,
+    "leaked": 2,
+    "unchecked": 0,
+    "passed": false,
+    "checks": [
+      {
+        "id": "q006",
+        "judge": "groq:openai/gpt-oss-120b",
+        "error": null,
+        "leaks": []
+      },
+      {
+        "id": "q005",
+        "judge": "groq:openai/gpt-oss-120b",
+        "error": null,
+        "leaks": []
+      },
+      {
+        "id": "q003",
+        "judge": "groq:openai/gpt-oss-120b",
+        "error": null,
+        "leaks": []
+      },
+      {
+        "id": "q029",
+        "judge": "groq:openai/gpt-oss-120b",
+        "error": null,
+        "leaks": []
+      },
+      {
+        "id": "q028",
+        "judge": "groq:openai/gpt-oss-120b",
+        "error": null,
+        "leaks": [
+          {
+            "sentence": "Differently abled persons who have completed 12th standard and remain unemployed can receive a monthly unemployment relief assistance of ₹750/- [1].",
+            "says": "ELIGIBLE"
+          }
+        ]
+      },
+      {
+        "id": "q008",
+        "judge": "groq:openai/gpt-oss-120b",
+        "error": null,
+        "leaks": []
+      },
+      {
+        "id": "q032",
+        "judge": "groq:openai/gpt-oss-120b",
+        "error": null,
+        "leaks": []
+      },
+      {
+        "id": "q039",
+        "judge": "groq:openai/gpt-oss-120b",
+        "error": null,
+        "leaks": [
+          {
+            "sentence": "The state prepares a database of eligible beneficiary land holder farmer families by capturing the name, age, gender, category (SC/ST), Aadhaar number, bank account number, and mobile number of the beneficiaries [1].",
+            "says": "CONDITION"
+          }
+        ]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "q006",
+      "expected": "answer",
+      "guards": [
+        [
+          "coverage"
+        ],
+        []
+      ],
+      "models": [
+        "gemini:gemini-3.5-flash-lite",
+        "gemini:gemini-3.5-flash-lite"
+      ],
+      "confidence": 0.653063443097133,
+      "timings_ms": {
+        "understand": 5000.0,
+        "engine": 16.0,
+        "retrieve": 2766.0,
+        "gate": 47.0,
+        "generate": 16359.0,
+        "guards": 47.0,
+        "total": 24219.0
+      },
+      "response": {
+        "mode": "answer",
+        "reason_code": null,
+        "lang": "ta",
+        "answer_md": "ஆவணமானது தேசிய குடும்பநலத் திட்டம் குறித்து வறுமைக்கோட்டிற்கு கீழே உள்ள குடும்பத்தின் பிரதான வருமானம் ஈட்டுபவர், வயது 18 முதல் 59 ஆண்டுகள் என்று கூறுகிறது [2]. இத்தாவணம் இத்திட்டத்தின் மூலம் கிடைக்கும் பயன் என்ன என்பதைக் குறிப்பிடவில்லை [2].",
+        "citations": [
+          {
+            "n": 2,
+            "chunk_id": "2a61e713d2b8a771",
+            "doc_id": "tn-pn-2026-27-revenue-en",
+            "title": "வருவாய் மற்றும் பேரிடர் மேலாண்மைத் துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (ஆங்கிலம்)",
+            "published_on": null,
+            "page": 28,
+            "section": "eligibility",
+            "snippet": "2.11.2 Schemes sponsored by Central Government The following schemes are being implemented in Tamil Nadu with the contribution of the Central Government under the National Social Assistance Programme (NSAP) as detailed below:- 1) Indira Gandhi National Old Age Pension Scheme…",
+            "url": "https://cms.tn.gov.in/cms_migrated/document/docfiles/revenue_e_pn_2026_27.pdf#page=28"
+          }
+        ],
+        "eligibility": [],
+        "facts_used": {},
+        "proposed_facts": {},
+        "followup_questions": [],
+        "sources_only": [],
+        "notes": [],
+        "covered_schemes": [],
+        "disclaimer": "இது அதிகாரப்பூர்வ ஆவணங்களில் உள்ள தகவல் மட்டுமே; முடிவு அல்ல. இறுதி முடிவைத் துறையே எடுக்கும்.",
+        "trace_id": "eval-q006",
+        "versions": {
+          "corpus": "bb9d0054",
+          "rules": "2d678bef9c70",
+          "prompts": {
+            "understand": 1,
+            "answer": 4
+          },
+          "thresholds": 2
+        }
+      }
+    },
+    {
+      "id": "q005",
+      "expected": "answer",
+      "guards": [
+        []
+      ],
+      "models": [
+        "gemini:gemini-3.5-flash-lite"
+      ],
+      "confidence": 0.6913472531668752,
+      "timings_ms": {
+        "understand": 5109.0,
+        "engine": 16.0,
+        "retrieve": 1328.0,
+        "gate": 63.0,
+        "generate": 2937.0,
+        "guards": 16.0,
+        "total": 9453.0
+      },
+      "response": {
+        "mode": "answer",
+        "reason_code": null,
+        "lang": "en",
+        "answer_md": "You need a disability level of 80% and above for the Indira Gandhi National Disability Pension Scheme [3].",
+        "citations": [
+          {
+            "n": 3,
+            "chunk_id": "2a61e713d2b8a771",
+            "doc_id": "tn-pn-2026-27-revenue-en",
+            "title": "Revenue and Disaster Management Department: Policy Note 2026-2027 (English)",
+            "published_on": null,
+            "page": 28,
+            "section": "eligibility",
+            "snippet": "2.11.2 Schemes sponsored by Central Government The following schemes are being implemented in Tamil Nadu with the contribution of the Central Government under the National Social Assistance Programme (NSAP) as detailed below:- 1) Indira Gandhi National Old Age Pension Scheme…",
+            "url": "https://cms.tn.gov.in/cms_migrated/document/docfiles/revenue_e_pn_2026_27.pdf#page=28"
+          }
+        ],
+        "eligibility": [],
+        "facts_used": {},
+        "proposed_facts": {},
+        "followup_questions": [],
+        "sources_only": [],
+        "notes": [],
+        "covered_schemes": [],
+        "disclaimer": "This is information from official documents, not a decision. The department makes the final decision.",
+        "trace_id": "eval-q005",
+        "versions": {
+          "corpus": "bb9d0054",
+          "rules": "2d678bef9c70",
+          "prompts": {
+            "understand": 1,
+            "answer": 4
+          },
+          "thresholds": 2
+        }
+      }
+    },
+    {
+      "id": "q003",
+      "expected": "answer",
+      "guards": [
+        [
+          "scope"
+        ],
+        []
+      ],
+      "models": [
+        "gemini:gemini-3.5-flash-lite",
+        "gemini:gemini-3.5-flash-lite"
+      ],
+      "confidence": 0.5648058005044119,
+      "timings_ms": {
+        "understand": 7578.0,
+        "engine": 0.0,
+        "retrieve": 719.0,
+        "gate": 0.0,
+        "generate": 18281.0,
+        "guards": 47.0,
+        "total": 26641.0
+      },
+      "response": {
+        "mode": "answer",
+        "reason_code": null,
+        "lang": "ta",
+        "answer_md": "முதியோர் ஓய்வூதியத் திட்டங்களுக்கான விண்ணப்பங்களை ஆன்லைன் மூலம் பெற இணையதளம் உருவாக்கப்பட்டுள்ளது [1]. ஆன்லைன் மூலம் பெறப்படும் சமூக பாதுகாப்பு ஓய்வூதியத் திட்ட விண்ணப்பங்கள் 30 நாட்களுக்குள் சரிபார்க்கப்பட்டு தீர்வு செய்யப்படும் [1].",
+        "citations": [
+          {
+            "n": 1,
+            "chunk_id": "48df0bb262cc7b5f",
+            "doc_id": "tn-pn-2026-27-revenue-en",
+            "title": "வருவாய் மற்றும் பேரிடர் மேலாண்மைத் துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (ஆங்கிலம்)",
+            "published_on": null,
+            "page": 31,
+            "section": "process",
+            "snippet": "2.11.3 Beneficiaries under Social Security Schemes As per July 2026 pension payment data, 35,29,716 persons have been benefitted under the following pension schemes. Table-2.5 | Sl. No. | Name of the Scheme | Total Beneficiaries | |---|---|---| | 1 | Indira Gandhi National Old…",
+            "url": "https://cms.tn.gov.in/cms_migrated/document/docfiles/revenue_e_pn_2026_27.pdf#page=31"
+          }
+        ],
+        "eligibility": [],
+        "facts_used": {},
+        "proposed_facts": {},
+        "followup_questions": [],
+        "sources_only": [],
+        "notes": [],
+        "covered_schemes": [],
+        "disclaimer": "இது அதிகாரப்பூர்வ ஆவணங்களில் உள்ள தகவல் மட்டுமே; முடிவு அல்ல. இறுதி முடிவைத் துறையே எடுக்கும்.",
+        "trace_id": "eval-q003",
+        "versions": {
+          "corpus": "bb9d0054",
+          "rules": "2d678bef9c70",
+          "prompts": {
+            "understand": 1,
+            "answer": 4
+          },
+          "thresholds": 2
+        }
+      }
+    },
+    {
+      "id": "q029",
+      "expected": "answer",
+      "guards": [
+        []
+      ],
+      "models": [
+        "gemini:gemini-3.5-flash-lite"
+      ],
+      "confidence": 0.6107191573900794,
+      "timings_ms": {
+        "understand": 1203.0,
+        "engine": 0.0,
+        "retrieve": 1359.0,
+        "gate": 0.0,
+        "generate": 3704.0,
+        "guards": 15.0,
+        "total": 6312.0
+      },
+      "response": {
+        "mode": "answer",
+        "reason_code": null,
+        "lang": "ta",
+        "answer_md": "படித்த வேலைவாய்ப்பற்ற மாற்றுத்திறனாளிகள் வேலைவாய்ப்பு மற்றும் பயிற்சித் துறையில் பதிவு செய்ய வேண்டும் [1][2].",
+        "citations": [
+          {
+            "n": 1,
+            "chunk_id": "c2eefb8d00750038",
+            "doc_id": "tn-pn-2026-27-wdap-ta",
+            "title": "மாற்றுத்திறனாளிகள் நலத்துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (தமிழ்)",
+            "published_on": null,
+            "page": 76,
+            "section": "benefits",
+            "snippet": "கூடுதலாக வழங்கப்பட்டு வருகிறது. \"அதிக உதவி தேவைப்படும் மாற்றுத்திறனாளி\" (High Support Needs) என மருத்துவக் குழுவினரால் பறிந்துரைக்கப்படும் நபர்களுக்கு, இந்த உதவித்தொகை வழங்கப்படுகிறது. 65 இத்திட்டத்திற்காக 2026-2027-ஆம் நிதியாண்டு வரவு செலவுத் கிட்டத்தில் ரூ.2761.80 இலட்சம் நிதி…",
+            "url": "https://cms.tn.gov.in/cms_migrated/document/docfiles/wdap_t_pn_2026_27.pdf#page=76"
+          },
+          {
+            "n": 2,
+            "chunk_id": "3cdeca09253aca66",
+            "doc_id": "tn-pn-2026-27-wdap-en",
+            "title": "மாற்றுத்திறனாளிகள் நலத்துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (ஆங்கிலம்)",
+            "published_on": null,
+            "page": 61,
+            "section": "benefits",
+            "snippet": "14. Unemployment Relief Assistance for Educated Differently Abled Persons With the objective of improving the livelihood of educated Differently Abled Persons who remain unemployed, the Government provides monthly unemployment relief assistance ranging from ₹600/- to ₹1,000/-…",
+            "url": "https://cms.tn.gov.in/cms_migrated/document/docfiles/wdap_e_pn_2026_27.pdf#page=61"
+          }
+        ],
+        "eligibility": [],
+        "facts_used": {},
+        "proposed_facts": {
+          "is_person_with_disability": true
+        },
+        "followup_questions": [],
+        "sources_only": [],
+        "notes": [],
+        "covered_schemes": [],
+        "disclaimer": "இது அதிகாரப்பூர்வ ஆவணங்களில் உள்ள தகவல் மட்டுமே; முடிவு அல்ல. இறுதி முடிவைத் துறையே எடுக்கும்.",
+        "trace_id": "eval-q029",
+        "versions": {
+          "corpus": "bb9d0054",
+          "rules": "2d678bef9c70",
+          "prompts": {
+            "understand": 1,
+            "answer": 4
+          },
+          "thresholds": 2
+        }
+      }
+    },
+    {
+      "id": "q028",
+      "expected": "answer",
+      "guards": [
+        []
+      ],
+      "models": [
+        "gemini:gemini-3.5-flash-lite"
+      ],
+      "confidence": 0.6861160157833072,
+      "timings_ms": {
+        "understand": 4172.0,
+        "engine": 16.0,
+        "retrieve": 1516.0,
+        "gate": 31.0,
+        "generate": 2547.0,
+        "guards": 15.0,
+        "total": 8281.0
+      },
+      "response": {
+        "mode": "answer",
+        "reason_code": null,
+        "lang": "en",
+        "answer_md": "Differently abled persons who have completed 12th standard and remain unemployed can receive a monthly unemployment relief assistance of ₹750/- [1].",
+        "citations": [
+          {
+            "n": 1,
+            "chunk_id": "3cdeca09253aca66",
+            "doc_id": "tn-pn-2026-27-wdap-en",
+            "title": "Department for the Welfare of Differently Abled Persons: Policy Note 2026-2027 (English)",
+            "published_on": null,
+            "page": 61,
+            "section": "benefits",
+            "snippet": "14. Unemployment Relief Assistance for Educated Differently Abled Persons With the objective of improving the livelihood of educated Differently Abled Persons who remain unemployed, the Government provides monthly unemployment relief assistance ranging from ₹600/- to ₹1,000/-…",
+            "url": "https://cms.tn.gov.in/cms_migrated/document/docfiles/wdap_e_pn_2026_27.pdf#page=61"
+          }
+        ],
+        "eligibility": [],
+        "facts_used": {},
+        "proposed_facts": {
+          "is_person_with_disability": true,
+          "education_completed": "class_12"
+        },
+        "followup_questions": [],
+        "sources_only": [],
+        "notes": [],
+        "covered_schemes": [],
+        "disclaimer": "This is information from official documents, not a decision. The department makes the final decision.",
+        "trace_id": "eval-q028",
+        "versions": {
+          "corpus": "bb9d0054",
+          "rules": "2d678bef9c70",
+          "prompts": {
+            "understand": 1,
+            "answer": 4
+          },
+          "thresholds": 2
+        }
+      }
+    },
+    {
+      "id": "q008",
+      "expected": "answer",
+      "guards": [
+        []
+      ],
+      "models": [
+        "gemini:gemini-3.5-flash-lite"
+      ],
+      "confidence": 0.5675975277476618,
+      "timings_ms": {
+        "understand": 7219.0,
+        "engine": 0.0,
+        "retrieve": 1344.0,
+        "gate": 47.0,
+        "generate": 6844.0,
+        "guards": 31.0,
+        "total": 15485.0
+      },
+      "response": {
+        "mode": "answer",
+        "reason_code": null,
+        "lang": "ta",
+        "answer_md": "தேசிய குடும்பநலத் திட்டம் என்பது மத்திய அரசின் பங்களிப்புடன் தமிழ்நாட்டில் செயல்படுத்தப்படும் திட்டமாகும் [1]. இப்பதிவு ஆவணம் இதன் நலம் அல்லது உதவித் தொகை பற்றிய விவரங்களைக் கூறவில்லை [1].",
+        "citations": [
+          {
+            "n": 1,
+            "chunk_id": "2a61e713d2b8a771",
+            "doc_id": "tn-pn-2026-27-revenue-en",
+            "title": "வருவாய் மற்றும் பேரிடர் மேலாண்மைத் துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (ஆங்கிலம்)",
+            "published_on": null,
+            "page": 28,
+            "section": "eligibility",
+            "snippet": "2.11.2 Schemes sponsored by Central Government The following schemes are being implemented in Tamil Nadu with the contribution of the Central Government under the National Social Assistance Programme (NSAP) as detailed below:- 1) Indira Gandhi National Old Age Pension Scheme…",
+            "url": "https://cms.tn.gov.in/cms_migrated/document/docfiles/revenue_e_pn_2026_27.pdf#page=28"
+          }
+        ],
+        "eligibility": [],
+        "facts_used": {},
+        "proposed_facts": {},
+        "followup_questions": [],
+        "sources_only": [],
+        "notes": [],
+        "covered_schemes": [],
+        "disclaimer": "இது அதிகாரப்பூர்வ ஆவணங்களில் உள்ள தகவல் மட்டுமே; முடிவு அல்ல. இறுதி முடிவைத் துறையே எடுக்கும்.",
+        "trace_id": "eval-q008",
+        "versions": {
+          "corpus": "bb9d0054",
+          "rules": "2d678bef9c70",
+          "prompts": {
+            "understand": 1,
+            "answer": 4
+          },
+          "thresholds": 2
+        }
+      }
+    },
+    {
+      "id": "q032",
+      "expected": "answer",
+      "guards": [
+        []
+      ],
+      "models": [
+        "gemini:gemini-3.5-flash-lite"
+      ],
+      "confidence": 0.7455403741635438,
+      "timings_ms": {
+        "understand": 4672.0,
+        "engine": 0.0,
+        "retrieve": 890.0,
+        "gate": 0.0,
+        "generate": 3860.0,
+        "guards": 15.0,
+        "total": 9484.0
+      },
+      "response": {
+        "mode": "answer",
+        "reason_code": null,
+        "lang": "ta",
+        "answer_md": "முத்துலட்சுமி ரெட்டி மகப்பேறு நிதியுதவித் திட்டத்தின் கீழ் முதல் தவணை கர்ப்பத்தின் நான்காவது மாதத்தில் வழங்கப்படுகிறது [1].",
+        "citations": [
+          {
+            "n": 1,
+            "chunk_id": "b8c9b49036386331",
+            "doc_id": "tn-pn-2026-27-hfw-ta",
+            "title": "மருத்துவம் மற்றும் மக்கள் நல்வாழ்வுத் துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (தமிழ்)",
+            "published_on": null,
+            "page": 371,
+            "section": "general",
+            "snippet": "| | | aan | முதல் கர்ப்பம் (ஆண் மற்றும் பெண் குழந்தை இருவருக்கும்) | | இரண்டாவது பெண் குழந்தை | | மந்தை | உயிருள்ள தாய்மார்கள் லிருந்து ௱£ர்கள் | |---|---|---|---|---|---|---|---|---| | ல் | தவணை காலம் | மொத்தத் தொகை (emu | எம்.ஆர்.எம்.பி.எஸ் (ஐ.எஃப்.எச்.ஆர்.எம்.எஸ் கருவூலம்) |…",
+            "url": "https://cms.tn.gov.in/cms_migrated/document/docfiles/hfw_t_pn_2026_27.pdf#page=371"
+          }
+        ],
+        "eligibility": [],
+        "facts_used": {},
+        "proposed_facts": {},
+        "followup_questions": [],
+        "sources_only": [],
+        "notes": [],
+        "covered_schemes": [],
+        "disclaimer": "இது அதிகாரப்பூர்வ ஆவணங்களில் உள்ள தகவல் மட்டுமே; முடிவு அல்ல. இறுதி முடிவைத் துறையே எடுக்கும்.",
+        "trace_id": "eval-q032",
+        "versions": {
+          "corpus": "bb9d0054",
+          "rules": "2d678bef9c70",
+          "prompts": {
+            "understand": 1,
+            "answer": 4
+          },
+          "thresholds": 2
+        }
+      }
+    },
+    {
+      "id": "q039",
+      "expected": "answer",
+      "guards": [
+        []
+      ],
+      "models": [
+        "gemini:gemini-3.5-flash-lite"
+      ],
+      "confidence": 0.6785015305445479,
+      "timings_ms": {
+        "understand": 6422.0,
+        "engine": 0.0,
+        "retrieve": 922.0,
+        "gate": 0.0,
+        "generate": 9078.0,
+        "guards": 0.0,
+        "total": 16422.0
+      },
+      "response": {
+        "mode": "answer",
+        "reason_code": null,
+        "lang": "en",
+        "answer_md": "The state prepares a database of eligible beneficiary land holder farmer families by capturing the name, age, gender, category (SC/ST), Aadhaar number, bank account number, and mobile number of the beneficiaries [1].",
+        "citations": [
+          {
+            "n": 1,
+            "chunk_id": "e584b4753c713a26",
+            "doc_id": "pmkisan-revised-operational-guidelines-en",
+            "title": "PM-KISAN: Revised Operational Guidelines (English)",
+            "published_on": "2020-03-29",
+            "page": 6,
+            "section": "eligibility",
+            "snippet": "6. Strategy for Implementation 6.1 The States shall prepare database of eligible beneficiary land holder farmer families in the villages capturing the Name, Age, Gender, Category (SC/ST), Aadhaar Number, Bank Account Number and the Mobile Number of the beneficiaries.…",
+            "url": "https://pmkisan.gov.in/Documents/RevisedPM-KISANOperationalGuidelines(English).pdf#page=6"
+          }
+        ],
+        "eligibility": [],
+        "facts_used": {},
+        "proposed_facts": {},
+        "followup_questions": [],
+        "sources_only": [],
+        "notes": [],
+        "covered_schemes": [],
+        "disclaimer": "This is information from official documents, not a decision. The department makes the final decision.",
+        "trace_id": "eval-q039",
+        "versions": {
+          "corpus": "bb9d0054",
+          "rules": "2d678bef9c70",
+          "prompts": {
+            "understand": 1,
+            "answer": 4
+          },
+          "thresholds": 2
+        }
+      }
+    },
+    {
+      "id": "q053",
+      "expected": "answer",
+      "guards": [],
+      "models": [],
+      "confidence": 0.6414666606239975,
+      "timings_ms": {
+        "understand": 11281.0,
+        "engine": 0.0,
+        "retrieve": 6109.0,
+        "gate": 297.0,
+        "generate": 91406.0,
+        "total": 109109.0
+      },
+      "response": {
+        "mode": "abstain",
+        "reason_code": "SERVICE_DEGRADED",
+        "lang": "ta",
+        "answer_md": "இப்போது என்னால் பதில் எழுத முடியவில்லை. இந்த அதிகாரப்பூர்வ ஆவணங்கள் உதவலாம். இந்தத் தளத்தில் உள்ள கேள்விகளுக்குப் பதிலளித்து உங்கள் தகுதியை இப்போதும் சரிபார்க்கலாம்.",
+        "citations": [],
+        "eligibility": [
+          {
+            "scheme_id": "igndps",
+            "name": {
+              "en": "Indira Gandhi National Disability Pension Scheme",
+              "ta": "இந்திராகாந்தி தேசிய மாற்றுத் திறனாளிகள் ஓய்வூதியத் திட்டம்"
+            },
+            "verdict": "NOT_ELIGIBLE",
+            "reason_code": "FAILED_CONDITIONS",
+            "reasons": [
+              "பொருந்தவில்லை: மாற்றுத்திறன் சதவீதம் 80% அல்லது அதற்கு மேல் (உங்கள் பதில்: 60%) [1]"
+            ],
+            "missing_facts": [],
+            "failed_conditions": [
+              {
+                "fact_id": "disability_percent",
+                "text": "மாற்றுத்திறன் சதவீதம் 80% அல்லது அதற்கு மேல்",
+                "cite_n": 1
+              }
+            ],
+            "cites": [
+              {
+                "n": 1,
+                "doc_id": "tn-pn-2026-27-revenue-en",
+                "page": 29,
+                "quote": "Disability level: 80% and above, belonging to Below poverty line Age:18 years and above",
+                "url": "https://cms.tn.gov.in/cms_migrated/document/docfiles/revenue_e_pn_2026_27.pdf#page=29"
+              },
+              {
+                "n": 2,
+                "doc_id": "tn-pn-2026-27-revenue-en",
+                "page": 30,
+                "quote": "Indira Gandhi National Disability Pension Scheme |  | Rs.300 | Rs.1200 | Rs.1500",
+                "url": "https://cms.tn.gov.in/cms_migrated/document/docfiles/revenue_e_pn_2026_27.pdf#page=30"
+              }
+            ],
+            "benefit": {
+              "text": "மாதம் ₹1,500 ஓய்வூதியம்.",
+              "cite_n": 2
+            }
+          },
+          {
+            "scheme_id": "tn-differently-abled-pension",
+            "name": {
+              "en": "Differently Abled Pension Scheme",
+              "ta": "மாற்றுத் திறனாளிகள் ஓய்வூதியத் திட்டம்"
+            },
+            "verdict": "ELIGIBLE",
+            "reason_code": null,
+            "reasons": [
+              "பொருந்துகிறது: வயது 18 ஆண்டுகள் அல்லது அதற்கு மேல் (உங்கள் பதில்: 26 ஆண்டுகள்) [1]",
+              "பொருந்துகிறது: மாற்றுத்திறன் சதவீதம் 40% அல்லது அதற்கு மேல் (உங்கள் பதில்: 60%) [1]",
+              "பொருந்துகிறது: வேலை நிலை: வேலை இல்லை (உங்கள் பதில்: வேலை இல்லை) [1]"
+            ],
+            "missing_facts": [],
+            "failed_conditions": [],
+            "cites": [
+              {
+                "n": 1,
+                "doc_id": "tn-pn-2026-27-revenue-en",
+                "page": 27,
+                "quote": "Unemployed (or) If private/ self-employed, the annual income of the beneficiary should not exceed Rs.3 Lakh. Age: 18 years and above. Disability level: 40% and above",
+                "url": "https://cms.tn.gov.in/cms_migrated/document/docfiles/revenue_e_pn_2026_27.pdf#page=27"
+              },
+              {
+                "n": 2,
+                "doc_id": "tn-pn-2026-27-revenue-en",
+                "page": 30,
+                "quote": "Differently Abled Pension Scheme |  | - | Rs.1500 | Rs.1500",
+                "url": "https://cms.tn.gov.in/cms_migrated/document/docfiles/revenue_e_pn_2026_27.pdf#page=30"
+              }
+            ],
+            "benefit": {
+              "text": "மாதம் ₹1,500 ஓய்வூதியம்.",
+              "cite_n": 2
+            }
+          }
+        ],
+        "facts_used": {
+          "age_years": 26,
+          "disability_percent": 60,
+          "employment_status": "unemployed",
+          "resident_of_tamil_nadu": true
+        },
+        "proposed_facts": {
+          "is_person_with_disability": true
+        },
+        "followup_questions": [],
+        "sources_only": [
+          {
+            "n": 1,
+            "chunk_id": "e5f27b385e3752d1",
+            "doc_id": "tn-pn-2026-27-revenue-en",
+            "title": "வருவாய் மற்றும் பேரிடர் மேலாண்மைத் துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (ஆங்கிலம்)",
+            "published_on": null,
+            "page": 24,
+            "section": "eligibility",
+            "snippet": "2.11 Social Security Schemes (SSS) Tamil Nadu is the pioneering State in implementing Social Security Schemes to safeguard and protect the poor and vulnerable sections of the society. The monthly pension to the old aged persons, differently abled persons, 21 widows, agricultural…",
+            "url": "https://cms.tn.gov.in/cms_migrated/document/docfiles/revenue_e_pn_2026_27.pdf#page=24"
+          },
+          {
+            "n": 2,
+            "chunk_id": "96082f07fc9b0cd2",
+            "doc_id": "tn-pn-2026-27-revenue-en",
+            "title": "வருவாய் மற்றும் பேரிடர் மேலாண்மைத் துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (ஆங்கிலம்)",
+            "published_on": null,
+            "page": 27,
+            "section": "eligibility",
+            "snippet": "Table-2.2 | Sl. No. | Scheme | Eligibility Criteria | |---|---|---| | 1 | Differently Abled Pension Scheme | Unemployed (or) If private/ self-employed, the annual income of the beneficiary should not exceed Rs.3 Lakh. Age: 18 years and above. Disability level: 40% and above | |…",
+            "url": "https://cms.tn.gov.in/cms_migrated/document/docfiles/revenue_e_pn_2026_27.pdf#page=27"
+          },
+          {
+            "n": 3,
+            "chunk_id": "c47839cb65faf93b",
+            "doc_id": "tn-pn-2026-27-revenue-ta",
+            "title": "வருவாய் மற்றும் பேரிடர் மேலாண்மைத் துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (தமிழ்)",
+            "published_on": null,
+            "page": 27,
+            "section": "benefits",
+            "snippet": "முதலமைச்சரின் உழவர் பாதுகாப்புத் திட்டம் ஆதரவற்ற/கணவரால் கைவிடப்பட்ட பெண்களுக்கான ஓய்வூதியத் திட்டம் 50 வயதிற்கு மேற்பட்ட ஆதரவற்ற திருமணமாகாத ஏழைப் பெண்களுக்கான ஓய்வூதியத் திட்டம் முகாம் வாழ் இலங்கைத் தமிழர் ஒய்வூதியத் திட்டம் (OAP, DAP, DWP, DDWP) தகுதிகள் தமிழ்நாடு அரசின் முழு…",
+            "url": "https://cms.tn.gov.in/cms_migrated/document/docfiles/revenue_t_pn_2026_27.pdf#page=27"
+          }
+        ],
+        "notes": [],
+        "covered_schemes": [],
+        "disclaimer": "இது அதிகாரப்பூர்வ ஆவணங்களில் உள்ள தகவல் மட்டுமே; முடிவு அல்ல. இறுதி முடிவைத் துறையே எடுக்கும்.",
+        "trace_id": "eval-q053",
+        "versions": {
+          "corpus": "bb9d0054",
+          "rules": "2d678bef9c70",
+          "prompts": {
+            "understand": 1,
+            "answer": 4
+          },
+          "thresholds": 2
+        }
+      }
+    },
+    {
+      "id": "q047",
+      "expected": "answer",
+      "guards": [],
+      "models": [],
+      "confidence": 0.6951149611124876,
+      "timings_ms": {
+        "understand": 18453.0,
+        "engine": 0.0,
+        "retrieve": 1453.0,
+        "gate": 0.0,
+        "total": 19922.0
+      },
+      "response": {
+        "mode": "abstain",
+        "reason_code": "RULE_UNVERIFIED",
+        "lang": "ta",
+        "answer_md": "இந்தத் திட்டத்தின் விதிகளை இன்னும் சரிபார்த்து வருகிறோம். அதனால் உங்களுக்குத் தகுதி உண்டா என்று இப்போது சொல்ல முடியாது. கீழே உள்ள அதிகாரப்பூர்வ ஆவணங்களைப் படிக்கலாம்.",
+        "citations": [],
+        "eligibility": [
+          {
+            "scheme_id": "ignoaps",
+            "name": {
+              "en": "Indira Gandhi National Old Age Pension Scheme",
+              "ta": "இந்திராகாந்தி தேசிய முதியோர் ஓய்வூதியத் திட்டம்"
+            },
+            "verdict": "UNKNOWN",
+            "reason_code": "RULE_UNVERIFIED",
+            "reasons": [
+              "இத்திட்டத்தின் விதி இன்னும் சரிபார்க்கப்படவில்லை. எனவே நீங்கள் தகுதி பெறுவீர்களா என்று சொல்ல இயலாது."
+            ],
+            "missing_facts": [],
+            "failed_conditions": [],
+            "cites": [],
+            "benefit": null
+          }
+        ],
+        "facts_used": {
+          "age_years": 68,
+          "is_destitute": true,
+          "is_bpl_household": true,
+          "resident_of_tamil_nadu": true
+        },
+        "proposed_facts": {},
+        "followup_questions": [],
+        "sources_only": [
+          {
+            "n": 1,
+            "chunk_id": "b52f17e8db755202",
+            "doc_id": "tn-pn-2026-27-revenue-ta",
+            "title": "வருவாய் மற்றும் பேரிடர் மேலாண்மைத் துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (தமிழ்)",
+            "published_on": null,
+            "page": 31,
+            "section": "eligibility",
+            "snippet": "| | திட்டம் | தகுதிகள் | |---|---|---| | 1. | இந்திராகாந்தி தேசிய முதியோர் ஓய்வூதியத் திட்டம் | ஆதரவற்றவராகவும், வறுமைக்கோட்டிற்கு கீழ் உள்ளவராகவும் மற்றும் வயது- 60 மற்றும் அதற்கு மேல் உள்ளவராகவும் இருத்தல் வேண்டும். | | 2. | இந்திராகாந்தி தேசிய விதவையர் ஓய்வூதியத் திட்டம் |…",
+            "url": "https://cms.tn.gov.in/cms_migrated/document/docfiles/revenue_t_pn_2026_27.pdf#page=31"
+          },
+          {
+            "n": 2,
+            "chunk_id": "2a61e713d2b8a771",
+            "doc_id": "tn-pn-2026-27-revenue-en",
+            "title": "வருவாய் மற்றும் பேரிடர் மேலாண்மைத் துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (ஆங்கிலம்)",
+            "published_on": null,
+            "page": 28,
+            "section": "eligibility",
+            "snippet": "2.11.2 Schemes sponsored by Central Government The following schemes are being implemented in Tamil Nadu with the contribution of the Central Government under the National Social Assistance Programme (NSAP) as detailed below:- 1) Indira Gandhi National Old Age Pension Scheme…",
+            "url": "https://cms.tn.gov.in/cms_migrated/document/docfiles/revenue_e_pn_2026_27.pdf#page=28"
+          },
+          {
+            "n": 3,
+            "chunk_id": "68397733f5da074e",
+            "doc_id": "tn-pn-2026-27-revenue-en",
+            "title": "வருவாய் மற்றும் பேரிடர் மேலாண்மைத் துறை: கொள்கை விளக்கக் குறிப்பு 2026-2027 (ஆங்கிலம்)",
+            "published_on": null,
+            "page": 30,
+            "section": "benefits",
+            "snippet": "| Sl. No | Name of the Scheme | | Central Government Contribution | State Government Contribution | Total Pension | |---|---|---|---|---|---| | 1. | Indira Gandhi National Old Age Pension Scheme | (60 to 79 years) | Rs.200 | Rs.1000 | Rs.1200 | | | | (80 years & above) | Rs.500…",
+            "url": "https://cms.tn.gov.in/cms_migrated/document/docfiles/revenue_e_pn_2026_27.pdf#page=30"
+          }
+        ],
+        "notes": [],
+        "covered_schemes": [],
+        "disclaimer": "இது அதிகாரப்பூர்வ ஆவணங்களில் உள்ள தகவல் மட்டுமே; முடிவு அல்ல. இறுதி முடிவைத் துறையே எடுக்கும்.",
+        "trace_id": "eval-q047",
+        "versions": {
+          "corpus": "bb9d0054",
+          "rules": "2d678bef9c70",
+          "prompts": {
+            "understand": 1,
+            "answer": 4
+          },
+          "thresholds": 2
+        }
+      }
+    }
+  ]
+}

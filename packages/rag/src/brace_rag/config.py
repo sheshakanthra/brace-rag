@@ -42,6 +42,9 @@ class GenerationThresholds(_Strict):
     temperature: float = Field(ge=0, le=2)
     max_regenerations: int = Field(ge=0)
     max_answer_chars: MaxAnswerChars
+    # A named scheme with less source text than this is "thin": the answer must say what the
+    # documents do not state (brace_rag.answer.coverage). 0 turns the check off.
+    thin_scheme_tokens: int = Field(ge=0)
 
 
 class Limits(_Strict):
@@ -113,6 +116,8 @@ class GuardLexicon(_Strict):
     says_no: str
     promise: Phrases
     intermediary: Phrases
+    not_stated: Phrases
+    thin_purpose: Phrases
 
 
 class Lexicons(_Strict):

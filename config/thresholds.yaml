@@ -1,7 +1,7 @@
 # Versioned tunables for retrieval, abstention and generation.
 # Defaults from docs/05-RAG-PIPELINE.md §14. Calibrated values (dev split only) replace them in Phase 06.
 # Bump `version` whenever any value changes; /v1/meta and every eval report record it.
-version: 1
+version: 2
 retrieval:
   prefetch_dense: 40
   prefetch_sparse: 40
@@ -19,6 +19,11 @@ generation:
   max_answer_chars:
     ta: 1200
     en: 900
+  # Named schemes whose source text adds up to fewer tokens than this (and that no chunk is about
+  # alone) are "thin": the answer must say what the documents do not state. The q006 / NFBS lesson.
+  # Corpus-wide totals on 2026-12-09: nfbs 98, cm-uzhavar-pathukappu-oap 75, tn-destitute-widow-pension 69;
+  # every other scheme 104 or more, or has its own chunks. 0 = off.
+  thin_scheme_tokens: 100
 limits:
   question_max_chars: 1000
   max_next_questions: 3

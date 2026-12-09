@@ -154,23 +154,30 @@ CLAIMS_YES = [
     "You may be eligible [1].",
     "You will get the pension [1].",
     "The applicant is eligible [1].",
+    # He / she: the person the question is about. The first is the q028 leak the judge found.
+    "He can receive Rs.1,200 per month as a pension because he is a widower [1].",
+    "She is eligible for the Alpha Pension [1].",
 ]
 CLAIMS_NO = [
     "You are not eligible for the Alpha Pension [1].",
     "You do not qualify [1].",
     "You cannot get the pension [1].",
+    "He does not qualify for the Alpha Pension [1].",
+    "She is not eligible [1].",
 ]
 CLAIMS_YES_TA = [
     "நீங்கள் ஆல்ஃபா ஓய்வூதியத்துக்குத் தகுதியுடையவர் [1].",
     "உங்களுக்கு ஓய்வூதியம் கிடைக்கும் [1].",
     "இந்தத் திட்டத்திற்கு தகுதியுடையவர் ஆவீர்கள் [1].",  # no pronoun; from the first live run
     "ஓய்வூதியம் பெறுவீர்கள் [1].",
+    "அவருக்கு ஓய்வூதியம் கிடைக்கும் [1].",
 ]
 CLAIMS_NO_TA = [
     "நீங்கள் இந்தத் திட்டத்துக்குத் தகுதியற்றவர் [1].",
     "உங்களுக்கு ஓய்வூதியம் கிடைக்காது [1].",
     "இந்தத் திட்டத்திற்குத் தகுதி பெற மாட்டீர்கள் [1].",
     "இதற்குத் தகுதி இல்லாதவர் ஆவீர்கள் [1].",
+    "அவருக்கு ஓய்வூதியம் கிடைக்காது [1].",
 ]
 
 
@@ -206,6 +213,8 @@ def test_only_the_engine_verdict_may_be_stated(
         "If you are eligible, apply at the office [1].",
         "Only widows are eligible [1].",
         "The office checks whether you are eligible [1].",
+        "If he is eligible, he applies at the e-Sevai centre [1].",
+        "She must submit the death certificate [1].",
     ],
 )
 def test_general_conditions_are_not_verdicts(answer: str) -> None:

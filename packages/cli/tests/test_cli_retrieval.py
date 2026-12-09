@@ -312,6 +312,7 @@ def _script_llms(
         "generate": FakeProvider(
             *([json.dumps({"answer_md": answer, "citations": [1]})] if answer else [])
         ),
+        "judge": FakeProvider('{"leaks": []}'),
     }
 
     def make_llm(task: str, _paths: object, *, on_call: object = None, **_: object) -> LLM:
@@ -352,6 +353,8 @@ def test_eval_full_writes_an_unscored_report(
     md = (report / "full.md").read_text(encoding="utf-8")
     assert "not a measurement" in md
     assert "understand@" in md
+    assert "| Verdict leaks (judge, every answer) | = 0 | 0 of 1 | ✅ | ✅ |" in md
+    assert data["verdict_leaks"]["passed"] is True
 
 
 def test_eval_full_with_the_llm_down_never_answers(

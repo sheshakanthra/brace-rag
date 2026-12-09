@@ -11,6 +11,8 @@ import truststore
 from pydantic import SecretStr
 
 RETRYABLE_STATUS = frozenset({408, 409, 429, 500, 502, 503, 504})
+# Overloaded or rate-limited: asking the same provider again soon rarely helps, the next one might.
+FAILOVER_STATUS = frozenset({429, 503})
 _RETRY_DELAY = re.compile(r'"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"')  # Gemini puts it in the body
 
 
@@ -19,14 +21,21 @@ class LLMError(RuntimeError):
 
 
 class ProviderError(LLMError):
-    """One call failed. ``retryable``: the same call may work later."""
+    """One call failed. ``retryable``: the same call may work later. ``failover``: go to the next
+    provider at once (HTTP 429 / 503 or a timeout), without trying this one again."""
 
     def __init__(
-        self, message: str, *, retryable: bool = False, retry_after: float | None = None
+        self,
+        message: str,
+        *,
+        retryable: bool = False,
+        retry_after: float | None = None,
+        failover: bool = False,
     ) -> None:
         super().__init__(message)
         self.retryable = retryable
         self.retry_after = retry_after
+        self.failover = failover
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,12 +124,14 @@ class OpenAICompatible:
                 self._url, json=body, headers=headers, timeout=call.timeout_s
             )
         except httpx.HTTPError as exc:  # timeouts and connection failures
-            raise ProviderError(type(exc).__name__, retryable=True) from None
+            timed_out = isinstance(exc, httpx.TimeoutException)
+            raise ProviderError(type(exc).__name__, retryable=True, failover=timed_out) from None
         if response.status_code != httpx.codes.OK:
             raise ProviderError(
                 f"HTTP {response.status_code}",
                 retryable=response.status_code in RETRYABLE_STATUS,
                 retry_after=_retry_after(response),
+                failover=response.status_code in FAILOVER_STATUS,
             )
         try:
             data = response.json()

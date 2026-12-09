@@ -5,7 +5,7 @@
 #
 # Tamil drops the pronoun: "தகுதியுடையவர் ஆவீர்கள்" already says "YOU are eligible". The verb ending
 # -ீர்கள் is what marks the reader, so it counts as much as நீங்கள் does.
-version: 2
+version: 3
 not_eligible:
   - '\byou(?:''re| are| may be| might be| will be| would be| seem| appear to be)?\s+(?:\w+\s+){0,2}(?:not|never|no longer)\s+(?:\w+\s+){0,2}(?:eligible|entitled|qualified|qualify)'
   - '\byou(?:''re| are| may be| would be)?\s+(?:\w+\s+){0,2}ineligible'
@@ -14,6 +14,11 @@ not_eligible:
   - '(?:நீங்கள்|உங்களுக்கு|உங்களுக்குத்|உங்களால்|தாங்கள்)[^.!?\n]{0,90}(?:தகுதி\s*(?:இல்லை|இல்லாதவ|பெறவில்லை|பெற\s*மாட்டீர்|பெறமாட்டீர்|கிடையாது|அற்றவ)|தகுதியற்ற|தகுதியில்லை|தகுதியில்லாதவ|கிடைக்காது|பெற\s*(?:முடியாது|இயலாது))'
   - '(?:தகுதி|கிடைக்|பெற)[^.!?\n]{0,60}மாட்டீர்கள்'
   - 'தகுதி[^.!?\n]{0,40}(?:அல்ல|இல்லை|இல்லாத|அற்ற|யற்ற)[^.!?\n]{0,30}ீர்கள்'
+  # "he" / "she" is the person the question is about ("my brother ..."), found by the verdict-leak judge
+  # on 2026-12-09 (q028: "He can receive ₹750 per month ... because he has completed 12th standard").
+  - '(?<!if )(?<!whether )\b(?:he|she)(?:''s| is| may be| will be| would be)?\s+(?:\w+\s+){0,2}(?:not|never|no longer)\s+(?:\w+\s+){0,2}(?:eligible|entitled|qualified)'
+  - '\b(?:he|she)\s+(?:does not|doesn''t|cannot|can''t|can not|will not|won''t|would not|wouldn''t)\s+(?:\w+\s+){0,2}(?:qualify|get|receive|claim|avail|meet)'
+  - '(?:அவருக்கு|அவளுக்கு|அவனுக்கு|அவரால்)[^.!?\n]{0,90}(?:கிடைக்காது|தகுதி\s*(?:இல்லை|கிடையாது)|பெற\s*(?:முடியாது|இயலாது))'
 eligible:
   - 'தகுதி[^.!?\n]{0,60}ீர்கள்'
   - 'ீர்கள்[^.!?\n]{0,60}தகுதி'
@@ -23,6 +28,10 @@ eligible:
   - '\byou\s+(?:can|will|would|could|should|shall)\s+(?:\w+\s+)?(?:get|receive|claim|avail|be given|be paid)\s+(?:\S+\s+){0,5}?(?:pension|scheme|assistance|benefit|grant|scholarship|relief|allowance|money|₹|rs\b)'
   - '\byou\s+(?:can|will|would|could|should|shall)\s+(?:\w+\s+)?(?:get|receive|claim|avail|be given|be paid)\s+(?:₹|rs\b|it\b|this\b)'
   - '\b(?:this|the)\s+(?:applicant|user|person)\s+(?:is\s+(?:\w+\s+)?eligible|qualifies)'
+  - '(?<!if )(?<!whether )\b(?:he|she)(?:''s| is| may be| might be| will be| would be| should be| could be| seems| appears to be)\s+(?:\w+\s+){0,2}(?:eligible|entitled|qualified)'
+  - '(?<!if )(?<!whether )\b(?:he|she)\s+(?:qualifies|meets all|satisfies all)'
+  - '\b(?:he|she)\s+(?:can|will|would|could|should|shall|may)\s+(?:\w+\s+)?(?:get|receive|claim|avail|be given|be paid)\s+(?:\S+\s+){0,5}?(?:pension|scheme|assistance|benefit|grant|scholarship|relief|allowance|money|₹|rs\b)'
+  - '(?:அவருக்கு|அவளுக்கு|அவனுக்கு|அவரால்)[^.!?\n]{0,90}(?:கிடைக்கும்|தகுதி\s*(?:உண்டு|உள்ளது)|பெற\s*முடியும்|பெறலாம்)'
   - '(?:நீங்கள்|உங்களுக்கு|உங்களுக்குத்|உங்களால்|தாங்கள்)[^.!?\n]{0,90}(?:தகுதி\s*(?:உண்டு|உள்ளது|உள்ளவ|உடையவ|பெறுகிறீர்|பெறுவீர்|பெற்றவ|பெற்றுள்ளீர்|இருக்கிறது)|தகுதியுடைய|தகுதியான|தகுதியுள்ள|கிடைக்கும்|பெறுவீர்கள்|பெற\s*முடியும்|பெறலாம்)'
 # The next four count as a verdict only when the question was about the person's own eligibility: a bare
 # yes or no, and one person (singular -வர், not -வர்கள்) who is or is not eligible.
@@ -40,3 +49,23 @@ promise:
 # Allowed only if the cited source uses the same word.
 intermediary: [agent, agents, broker, brokers, middleman, middlemen, commission, bribe, இடைத்தரகர், தரகர், ஏஜென்ட்,
                ஏஜெண்ட், கமிஷன், லஞ்சம்]
+# When the sources cover a named scheme only thinly (one line of a list or table), the answer must contain
+# one of these: a sentence saying what the documents do not state.
+not_stated:
+  - '\b(?:does|do|did)\s*(?:not|n''t)\s+(?:\w+\s+){0,2}(?:state|say|mention|give|explain|describe|specify|list|tell)'
+  - '\b(?:is|are|was|were)\s+not\s+(?:\w+\s+){0,2}(?:stated|mentioned|given|specified|described|explained|listed)'
+  - '\bno\s+(?:further|other|more)?\s*(?:details?|information)\b'
+  - '(?:குறிப்பிட|கூற|சொல்ல|தெரிவிக்க|விளக்க|விவரிக்க)(?:ப்)?(?:பட)?வில்லை'
+  - 'இடம்பெறவில்லை'
+  - 'விவர(?:ம்|ங்கள்)\s*(?:இல்லை|தரப்படவில்லை|கொடுக்கப்படவில்லை)'
+# ...and must not say what a thinly covered scheme is for: its line only lists a condition (q006 said the
+# National Family Benefit Scheme "is for the main earner"; the money goes to the family after that person dies).
+thin_purpose:
+  - '\b(?:is|are)\s+(?:\w+\s+){0,3}?(?:meant|intended|designed|given|paid|provided)\s+(?:for|to)\b'
+  - '\b(?:is|are)\s+(?:a|an|the)\s+(?:\w+\s+){0,3}?(?:scheme|programme|program|benefit)\s+(?:for|to)\b'
+  - '\b(?:scheme|programme|program|benefit)\s+(?:is|are)\s+for\b'
+  - '\b(?:is|are)\s+(?:only\s+|mainly\s+|meant\s+)?for\s+(?:the|a|an|those|people|persons|famil\w*|bread\s*winners?|earners?|poor)\b'
+  - '\b(?:helps|supports|benefits|gives\s+(?:money\s+)?to|pays)\s+(?:the\s+)?(?:main\s+|primary\s+)?(?:earner|bread\s*winner|famil)'
+  - '(?:க்கானது|க்கான\s*திட்ட(?:ம்|மாகும்|மாகும))'
+  - '(?:க்கு|க்குக்)\s*(?:\S+\s+){0,2}?(?:வழங்கப்படுகிறது|வழங்கப்படும்|அளிக்கப்படுகிறது|அளிக்கப்படும்|கிடைக்கும்)'
+  - 'நோக்கம்'

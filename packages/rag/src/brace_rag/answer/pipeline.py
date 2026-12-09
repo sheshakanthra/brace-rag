@@ -114,6 +114,7 @@ class Trace:
     models: list[str] = field(default_factory=list)
     timings_ms: dict[str, float] = field(default_factory=dict)
     cached: bool = False
+    thin: tuple[str, ...] = ()  # named schemes the sources cover only thinly
 
 
 @dataclass(frozen=True, slots=True)
@@ -196,6 +197,7 @@ class _Run:
     sources: tuple[Source, ...] = ()
     results: tuple[SchemeResult, ...] = ()
     preferred: tuple[Source, ...] = ()
+    thin_names: tuple[str, ...] = ()  # in the answer's language
 
 
 class AnswerPipeline:
@@ -212,9 +214,12 @@ class AnswerPipeline:
         thresholds: Thresholds,
         lexicons: Lexicons,
         corpus_version: str,
+        thin_schemes: frozenset[str] = frozenset(),
         executor: Executor | None = None,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
+        """``thin_schemes``: schemes the corpus covers only thinly
+        (:func:`brace_rag.answer.coverage.thin_in_corpus`)."""
         self._book = book
         self._docs = docs
         self._retriever = retriever
@@ -225,6 +230,8 @@ class AnswerPipeline:
         self._executor = executor
         self._clock = clock
         self._resolver = SchemeResolver(book.registry)
+        self._names = {s.scheme_id: s.names for s in book.registry.schemes}
+        self._thin = thin_schemes
         self._guards = Guards(
             lexicons.guards, self._resolver, thresholds.generation.max_answer_chars
         )
@@ -473,11 +480,24 @@ class AnswerPipeline:
                 out |= numbers_in(f"{reason.en}\n{reason.ta}")
         return out
 
+    def _mark_thin(self, run: _Run) -> None:
+        """Which named schemes the corpus covers only thinly, and their names."""
+        ids = tuple(t for t in run.targets if t in self._thin)
+        run.trace.thin = ids
+        names = [self._names[i] for i in ids if i in self._names]
+        run.thin_names = tuple((n.ta or n.en) if run.lang == "ta" else n.en for n in names)
+
     async def _generate(self, run: _Run, progress: Progress) -> Outcome:
         cfg = self._cfg.generation
         prompt = self._gen_prompts[run.lang]
+        self._mark_thin(run)
         base = user_message(
-            run.question, run.sources, run.results, self._book.ruleset.facts, run.lang
+            run.question,
+            run.sources,
+            run.results,
+            self._book.ruleset.facts,
+            run.lang,
+            thin=run.thin_names,
         )
         user = base
         for attempt in range(cfg.max_regenerations + 1):
@@ -512,6 +532,7 @@ class AnswerPipeline:
             question_numbers=Numbers() if run.results else numbers_in(run.question),
             engine_numbers=self._engine_numbers(run),
             lang=run.lang,
+            thin=run.thin_names,
         )
 
     def _passed(self, run: _Run, draft: GeneratedAnswer, report: GuardReport) -> Outcome:

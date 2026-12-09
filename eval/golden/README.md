@@ -68,6 +68,7 @@ Editors: VS Code with the YAML extension gives autocompletion and red squiggles 
 | `author` | your initials | |
 | `created_on` | the date you wrote it | `YYYY-MM-DD` |
 | `verified` | `false` while drafting | **You** set `true` after re-reading the item on another day and checking the quote in the PDF. Only verified items count in metrics. Claude never sets it. |
+| `verified_by`, `verified_on` | absent | Written by `uv run brace golden review` when you accept an item: your `REVIEWER_NAME` and the date. Leave them out when you edit by hand. |
 | `example` | `false` | `true` only for template examples. |
 | `notes` | anything useful | e.g. "cross-lingual", "tricky: old scheme name". |
 
@@ -204,3 +205,28 @@ numbers in phase reports.
 - [ ] Every quote is on the cited PDF page (checked in the viewer).
 - [ ] `expected_behavior` is what a careful human helper would do.
 - [ ] `uv run brace golden validate` shows no errors for this item.
+
+## 9. Reviewing with `brace golden review` (you only)
+
+Run it in your own terminal, with your name set once per shell:
+
+```
+export REVIEWER_NAME="Your Name"        # PowerShell: $env:REVIEWER_NAME = "Your Name"
+uv run brace golden review              # goes on from where you stopped last time
+uv run brace golden review --from q040  # or start at a given item
+```
+
+For each unverified item it shows the question, the expected behaviour, reason and verdicts, the key points,
+and every cited quote highlighted (`>>>…<<<`) in the extracted text of its page, with the match score and
+any digits that are not on the page. Then:
+
+- **[a]ccept**: the item is marked verified at once, with your name and today's date. Offered only when the
+  validator finds no error in the item.
+- **[e]dit**: opens `golden.yaml` in `$EDITOR` (Notepad on Windows) and tells you the item's line; the item
+  is shown again after you save.
+- **[s]kip**: leave it unverified for now.
+- **[q]uit**: stop; the next run starts at this item.
+
+Keys typed before a prompt appears are thrown away, so holding down a key cannot accept items unseen.
+The page text is the extracted text (OCR for some Tamil pages): when it looks wrong, check the PDF page.
+Claude never runs this command.

@@ -27,7 +27,10 @@ from brace_rag.llm import (
 )
 
 PROMPT = Prompt("test", 1, "system text")
-RATE_LIMITED = ProviderError("HTTP 429", retryable=True)
+RATE_LIMITED = ProviderError("HTTP 429", retryable=True, failover=True)
+OVERLOADED = ProviderError("HTTP 503", retryable=True, failover=True)
+TIMED_OUT = ProviderError("ReadTimeout", retryable=True, failover=True)
+SERVER_ERROR = ProviderError("HTTP 500", retryable=True)
 
 
 class Out(BaseModel):
@@ -67,16 +70,33 @@ def test_chain_falls_through_to_the_next_provider() -> None:
     assert make(FakeProvider()).primary == "p0:m"
 
 
-@pytest.mark.parametrize("error", [RATE_LIMITED, ProviderError("ReadTimeout", retryable=True)])
-def test_rate_limits_and_timeouts_are_retried_once_with_backoff(error: ProviderError) -> None:
+def test_server_errors_are_retried_once_with_backoff() -> None:
     clock = Clock()
-    assert make(FakeProvider(error, "ok"), clock=clock).complete(PROMPT, "hi") == "ok"
+    assert make(FakeProvider(SERVER_ERROR, "ok"), clock=clock).complete(PROMPT, "hi") == "ok"
     assert len(clock.slept) == 1
     assert 0.25 <= clock.slept[0] <= 0.75
 
-    first, second = FakeProvider(error, error, "never"), FakeProvider("fallback")
+    first, second = FakeProvider(SERVER_ERROR, SERVER_ERROR, "never"), FakeProvider("fallback")
     assert make(first, second).complete(PROMPT, "hi") == "fallback"
     assert len(first.calls) == 2
+
+
+@pytest.mark.parametrize("error", [RATE_LIMITED, OVERLOADED, TIMED_OUT])
+def test_rate_limits_overloads_and_timeouts_fail_over_at_once(error: ProviderError) -> None:
+    clock = Clock()
+    first, second = FakeProvider(error, "never"), FakeProvider("fallback")
+    assert make(first, second, clock=clock).complete(PROMPT, "hi") == "fallback"
+    assert len(first.calls) == 1  # no second try on the same provider
+    assert clock.slept == []  # and no waiting
+
+
+@pytest.mark.parametrize("error", [RATE_LIMITED, OVERLOADED, TIMED_OUT])
+def test_the_phase_05_behaviour_can_be_switched_back_on(error: ProviderError) -> None:
+    clock = Clock()
+    first = FakeProvider(error, "ok")
+    assert make(first, clock=clock, retry_same_provider=True).complete(PROMPT, "hi") == "ok"
+    assert len(first.calls) == 2
+    assert len(clock.slept) == 1
 
 
 def test_client_errors_are_not_retried() -> None:
@@ -85,14 +105,27 @@ def test_client_errors_are_not_retried() -> None:
     assert len(first.calls) == 1
 
 
+def test_a_stated_wait_keeps_later_requests_away() -> None:
+    clock = Clock()
+    limited = ProviderError("HTTP 429", retryable=True, retry_after=3.0, failover=True)
+    first, second = FakeProvider(limited, "back"), FakeProvider("fb1", "fb2")
+    model = make(first, second, clock=clock)
+    assert model.complete(PROMPT, "a") == "fb1"
+    assert model.complete(PROMPT, "b") == "fb2"  # still inside the 3 s we were told to wait
+    assert len(first.calls) == 1
+    assert clock.slept == []
+    clock.now += 4
+    assert model.complete(PROMPT, "c") == "back"
+
+
 def test_retry_after_is_honoured_or_the_provider_is_skipped() -> None:
     clock = Clock()
-    short = ProviderError("HTTP 429", retryable=True, retry_after=3.0)
+    short = ProviderError("HTTP 500", retryable=True, retry_after=3.0)
     assert make(FakeProvider(short, "ok"), clock=clock).complete(PROMPT, "hi") == "ok"
     assert clock.slept == [3.0]
 
     clock = Clock()
-    long = ProviderError("HTTP 429", retryable=True, retry_after=40.0)
+    long = ProviderError("HTTP 500", retryable=True, retry_after=40.0)
     first, second = FakeProvider(long, "back"), FakeProvider("fb1", "fb2")
     model = make(first, second, clock=clock)
     assert model.complete(PROMPT, "a") == "fb1"
@@ -101,6 +134,20 @@ def test_retry_after_is_honoured_or_the_provider_is_skipped() -> None:
     assert clock.slept == []
     clock.now += 41
     assert model.complete(PROMPT, "c") == "back"
+
+
+def test_each_call_carries_the_timeout() -> None:
+    fake = FakeProvider("ok")
+    make(fake, timeout_s=6.0).complete(PROMPT, "hi")
+    assert fake.calls[0].timeout_s == 6.0
+
+
+def test_task_timeouts() -> None:
+    settings = LLMSettings(_env_file=None)  # type: ignore[call-arg]
+    assert settings.timeout("understand") == 6.0
+    assert settings.timeout("generate") == 8.0
+    assert settings.timeout("judge") == settings.llm_timeout_s == 20.0
+    assert not settings.llm_retry_same_provider
 
 
 def test_circuit_opens_after_three_failures_and_closes_after_a_minute() -> None:
@@ -154,6 +201,15 @@ def test_replies_are_cached_per_prompt_version_and_scope() -> None:
     assert model.complete(Prompt("test", 2, "system text"), "hi") == "second"
     assert LLM(chain, store, scope="corpus-2").complete(PROMPT, "hi") == "third"
     assert len(provider.calls) == 3
+
+
+def test_fresh_runs_ask_again_but_keep_the_cache_warm() -> None:
+    provider, store = FakeProvider("first", "second"), LLMStore()
+    chain = (Link("fake", "m", provider),)
+    assert LLM(chain, store).complete(PROMPT, "hi") == "first"
+    assert LLM(chain, store, read_cache=False).complete(PROMPT, "hi") == "second"
+    assert LLM(chain, store).complete(PROMPT, "hi") == "second"
+    assert len(provider.calls) == 2
 
 
 def test_cache_hit_costs_no_budget_and_old_replies_are_purged() -> None:
@@ -210,7 +266,7 @@ def test_unrepairable_reply_moves_on_and_is_not_cached(junk: str) -> None:
 # --------------------------------------------------------------------------- records
 def test_call_records_carry_no_content() -> None:
     records: list[CallRecord] = []
-    model = make(FakeProvider(RATE_LIMITED, '{"n": 1}'), on_call=records.append)
+    model = make(FakeProvider(SERVER_ERROR, '{"n": 1}'), on_call=records.append)
     model.complete_json(PROMPT, "my secret question", Out)
     model.complete_json(PROMPT, "my secret question", Out)
     assert [r.outcome for r in records] == ["error", "ok", "cached"]
@@ -279,34 +335,48 @@ def test_openai_compatible_request() -> None:
 
 
 @pytest.mark.parametrize(
-    ("response", "retryable", "wait"),
+    ("response", "retryable", "wait", "failover"),
     [
-        (httpx.Response(429, text="KEY", headers={"retry-after": "7"}), True, 7.0),
-        (httpx.Response(429, text='{"retryDelay": "37s"}'), True, 37.0),
-        (httpx.Response(503, text="KEY"), True, None),
-        (httpx.Response(401, text="KEY"), False, None),
-        (httpx.Response(200, json={"choices": []}), False, None),
-        (httpx.Response(200, json={"choices": [{"message": {"content": None}}]}), True, None),
-        (httpx.Response(200, text="not json"), False, None),
+        (httpx.Response(429, text="KEY", headers={"retry-after": "7"}), True, 7.0, True),
+        (httpx.Response(429, text='{"retryDelay": "37s"}'), True, 37.0, True),
+        (httpx.Response(503, text="KEY"), True, None, True),
+        (httpx.Response(500, text="KEY"), True, None, False),
+        (httpx.Response(401, text="KEY"), False, None, False),
+        (httpx.Response(200, json={"choices": []}), False, None, False),
+        (
+            httpx.Response(200, json={"choices": [{"message": {"content": None}}]}),
+            True,
+            None,
+            False,
+        ),
+        (httpx.Response(200, text="not json"), False, None, False),
     ],
 )
 def test_provider_errors_never_leak(
-    response: httpx.Response, retryable: bool, wait: float | None
+    response: httpx.Response, retryable: bool, wait: float | None, failover: bool
 ) -> None:
     with pytest.raises(ProviderError) as exc:
         _provider(response).complete(Call("m", "sys", "usr"))
     assert (exc.value.retryable, exc.value.retry_after) == (retryable, wait)
+    assert exc.value.failover == failover
     assert "KEY" not in str(exc.value)
 
 
-def test_timeouts_are_retryable() -> None:
-    def handler(request: httpx.Request) -> httpx.Response:
+def test_timeouts_fail_over_and_connection_errors_retry() -> None:
+    def slow(request: httpx.Request) -> httpx.Response:
         raise httpx.ReadTimeout("slow", request=request)
 
-    p = OpenAICompatible("http://x", SecretStr(""), httpx.MockTransport(handler))
+    def down(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("down", request=request)
+
+    p = OpenAICompatible("http://x", SecretStr(""), httpx.MockTransport(slow))
     with pytest.raises(ProviderError, match="ReadTimeout") as exc:
         p.complete(Call("m", "s", "u"))
-    assert exc.value.retryable
+    assert (exc.value.retryable, exc.value.failover) == (True, True)
+    p = OpenAICompatible("http://x", SecretStr(""), httpx.MockTransport(down))
+    with pytest.raises(ProviderError, match="ConnectError") as exc:
+        p.complete(Call("m", "s", "u"))
+    assert (exc.value.retryable, exc.value.failover) == (True, False)
 
 
 @pytest.mark.parametrize("name", ["rule_draft", "understand", "answer"])

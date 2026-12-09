@@ -79,12 +79,14 @@ def user_message(
     results: Sequence[SchemeResult],
     facts: FactsRegistry,
     lang: Lang,
+    thin: Sequence[str] = (),
 ) -> str:
-    """The data for one answer."""
+    """The data for one answer. ``thin``: names of the schemes the sources cover only thinly."""
     blocks = "\n".join(_source_block(s) for s in sources)
     return (
         f"<sources>\n{blocks}\n</sources>\n"
         f"<engine>{engine_json(results, facts)}</engine>\n"
+        f"<thin_schemes>{json.dumps(list(thin), ensure_ascii=False)}</thin_schemes>\n"
         f"{wrap_question(question)}\n"
         f"Answer in {LANGUAGE[lang]}. End every sentence and bullet with its citation, like [1]."
     )

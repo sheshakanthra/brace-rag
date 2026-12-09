@@ -238,12 +238,14 @@ def _finish(review: Review, rule: SchemeRule, text: str, ui: Terminal) -> bool:
     return True
 
 
-def check_reviewer(is_tty: bool, name: str, warn: Callable[[str], None]) -> bool:
+def check_reviewer(
+    is_tty: bool, name: str, warn: Callable[[str], None], command: str = "brace rules review"
+) -> bool:
     """A person at a keyboard, with a name?"""
     if not is_tty:
-        warn("`brace rules review` is for a person: run it in an interactive terminal.")
+        warn(f"`{command}` is for a person: run it in an interactive terminal.")
         return False
     if not name.strip():
-        warn("Set REVIEWER_NAME first (for example in your shell): it is stored with the rule.")
+        warn("Set REVIEWER_NAME first (for example in your shell): it is stored with the review.")
         return False
     return True

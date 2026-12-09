@@ -171,6 +171,11 @@ class SchemeResolver:
     def __len__(self) -> int:
         return len(self._aliases)
 
+    def alias_tokens(self) -> list[tuple[str, tuple[str, ...]]]:
+        """``(scheme_id, normalized alias tokens)`` for every alias, longest first."""
+        pairs = {(a.scheme_id, tuple(a.norm.split())) for a in self._aliases}
+        return sorted(pairs, key=lambda p: (-len(p[1]), p))
+
     @staticmethod
     def _score(alias: _Alias, query: str, compact: str, tokens: list[str]) -> float:
         if f" {alias.norm} " in f" {query} ":

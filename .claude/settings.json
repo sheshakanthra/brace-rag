@@ -64,7 +64,9 @@
       "Bash(uv run brace rules review *)",
       "Bash(brace rules review *)",
       "Bash(uv run brace golden accept *)",
-      "Bash(brace golden accept *)"
+      "Bash(brace golden accept *)",
+      "Bash(uv run brace golden review*)",
+      "Bash(brace golden review*)"
     ]
   },
   "hooks": {
