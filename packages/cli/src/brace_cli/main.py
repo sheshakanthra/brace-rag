@@ -18,10 +18,12 @@ from brace_cli import (
     answer_eval_cmd,
     corpus_cmd,
     eval_cmd,
+    export_cmd,
     golden_cmd,
     index_cmd,
     ingest_cmd,
     rules_cmd,
+    scored_eval_cmd,
     search_cmd,
 )
 from brace_cli.schemas import schemas
@@ -56,19 +58,11 @@ STUB_GROUPS: dict[str, tuple[str, tuple[Stub, ...]]] = {
     ),
     "eval": (
         "Evaluation runs and reports.",
-        (
-            Stub("judge-sample", "06", "Sample judge decisions for human labeling."),
-            Stub("judge-agreement", "06", "Judge vs human agreement (kappa)."),
-            Stub("calibrate", "06", "Calibrate thresholds on the dev split only."),
-            Stub("report", "06", "Render the latest eval report."),
-        ),
+        (),
     ),
     "export": (
         "Export build artifacts for other apps.",
-        (
-            Stub("openapi", "07", "Write apps/api/openapi.json."),
-            Stub("web-content", "06", "Write apps/web/content/*.json."),
-        ),
+        (Stub("openapi", "07", "Write apps/api/openapi.json."),),
     ),
 }
 
@@ -112,6 +106,7 @@ COMMANDS: dict[str, tuple[tuple[str, Callable[..., None]], ...]] = {
         ("alias", index_cmd.alias_cmd),
         ("status", index_cmd.status),
     ),
+    "export": (("web-content", export_cmd.web_content),),
     "rules": (
         ("validate", rules_cmd.validate),
         ("draft", rules_cmd.draft),
@@ -128,7 +123,10 @@ COMMANDS: dict[str, tuple[tuple[str, Callable[..., None]], ...]] = {
         ("retrieval", eval_cmd.retrieval),
         ("bakeoff", eval_cmd.bakeoff),
         ("latency", eval_cmd.latency),
-        ("full", answer_eval_cmd.full),
+        ("full", scored_eval_cmd.full),
+        ("calibrate", scored_eval_cmd.calibrate),
+        ("judge-sample", scored_eval_cmd.judge_sample),
+        ("judge-agreement", scored_eval_cmd.judge_agreement),
         ("tanglish", answer_eval_cmd.tanglish),
     ),
 }

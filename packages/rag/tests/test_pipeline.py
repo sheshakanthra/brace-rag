@@ -39,6 +39,10 @@ def test_answer() -> None:
     assert out.results == ()  # not an eligibility question
     assert w.retriever.calls[0]["variants"] == ["alpha question", "ஆல்ஃபா கேள்வி"]
     assert w.retriever.calls[0]["ids"] == ("alpha",)
+    # The eval judge needs every source the answer was written from, cited or not.
+    assert out.context
+    assert {c.chunk_id for c in out.citations} <= {c.chunk_id for c in out.context}
+    assert out.trace.reached_tau
 
 
 def test_the_request_language_wins() -> None:
@@ -107,6 +111,12 @@ def test_a4_low_confidence(found: list[Any]) -> None:
     assert (out.mode, out.reason) == ("abstain", "LOW_RETRIEVAL_CONFIDENCE")
     assert out.sources_only == ()
     assert w.gen.calls == []
+
+
+def test_only_questions_that_reach_the_tau_gate_are_marked() -> None:
+    assert ask(World([understood()], found=[candidate(dense=0.1)])).trace.reached_tau
+    assert not ask(World([ASKS_VERDICT])).trace.reached_tau  # stopped by A1 first
+    assert not ask(World([understood(intent="decision_request")])).trace.reached_tau
 
 
 def test_a4_the_model_says_the_sources_do_not_tell() -> None:

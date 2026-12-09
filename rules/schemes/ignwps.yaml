@@ -2,7 +2,9 @@
 # Indira Gandhi National Widow Pension Scheme. DRAFT: a human verifies it with `uv run brace rules review ignwps`.
 scheme_id: ignwps
 version: 1
-status: draft
+status: verified
+verified_by: "Shesh"
+verified_on: 2026-12-09
 age_as_of: application_date
 
 eligibility:

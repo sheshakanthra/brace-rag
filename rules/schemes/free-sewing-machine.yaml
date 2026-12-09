@@ -2,7 +2,9 @@
 # Annai Sathyavani Muthu Ammaiyar Ninaivu Free Supply of Sewing Machine Scheme. DRAFT: a human verifies it with `uv run brace rules review free-sewing-machine`.
 scheme_id: free-sewing-machine
 version: 1
-status: draft
+status: verified
+verified_by: "Shesh"
+verified_on: 2026-12-09
 age_as_of: application_date
 
 eligibility:

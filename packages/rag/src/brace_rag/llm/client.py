@@ -1,5 +1,6 @@
 """A chain of models behind one call: cache, budget, circuit breaker, retries, JSON repair."""
 
+import copy
 import hashlib
 import json
 import random
@@ -17,6 +18,7 @@ from brace_rag.llm.store import LLMStore
 
 MAX_TRIES = 2
 BACKOFF_S = 0.5
+PATIENT_BACKOFF_S = 2.0  # eval runs: 2, 4, 8, 16 s ... while the question's patience lasts
 BREAKER_FAILURES = 3
 BREAKER_COOLDOWN_S = 60.0
 MAX_REPORTED_ERRORS = 8
@@ -57,6 +59,26 @@ class _InvalidReplyError(Exception):
 
 
 @dataclass(slots=True)
+class Patience:
+    """Eval runs only: how long one question may wait for busy providers (HTTP 429 / 503,
+    timeouts, server errors) before the chain moves on. Call :meth:`start` before each question;
+    every LLM sharing this object draws on the same deadline. The live API never uses it: there a
+    person is waiting, so it fails over at once."""
+
+    budget_s: float
+    clock: Callable[[], float] = time.monotonic
+    deadline: float = 0.0
+
+    def start(self) -> None:
+        """A new question: the full budget again."""
+        self.deadline = self.clock() + self.budget_s
+
+    def allows(self, wait: float) -> bool:
+        """True when waiting ``wait`` seconds still ends before the deadline."""
+        return self.clock() + wait <= self.deadline
+
+
+@dataclass(slots=True)
 class _Breaker:
     failures: int = 0
     open_until: float = 0.0
@@ -66,6 +88,16 @@ class _Breaker:
 class _State:
     lock: threading.Lock = field(default_factory=threading.Lock)
     breakers: dict[tuple[str, str], _Breaker] = field(default_factory=dict)
+
+
+def model_family(model: str) -> str:
+    """The family a model belongs to, so a judge never grades its own kind: ``gemini``,
+    ``gpt-oss``, ``qwen``, ``llama`` …, else the model id itself."""
+    name = model.rsplit("/", 1)[-1].casefold()
+    for family in ("gemini", "gemma", "gpt-oss", "qwen", "llama", "mistral", "deepseek"):
+        if family in name:
+            return family
+    return name
 
 
 def extract_json(text: str) -> object:
@@ -104,6 +136,7 @@ class LLM:
         cache: bool = True,
         read_cache: bool = True,
         retry_same_provider: bool = False,
+        patience: Patience | None = None,
         on_call: Callable[[CallRecord], None] | None = None,
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
@@ -113,7 +146,9 @@ class LLM:
         replies, only the daily counters; ``read_cache=False`` still stores them but always asks
         (for latency runs). A rate limit (429), an overload (503) or a timeout moves on to the next
         provider at once; ``retry_same_provider=True`` asks the same one again first (the Phase 05
-        behaviour, kept for before/after measurements)."""
+        behaviour, kept for before/after measurements). ``patience`` (eval runs) instead retries
+        the same provider with backoff while the question's :class:`Patience` lasts, and the
+        circuit breaker stays out of it."""
         self._chain = chain
         self._store = store or LLMStore()
         self._budgets = budgets or {}
@@ -123,6 +158,7 @@ class LLM:
         self._cache = cache
         self._read_cache = read_cache
         self._retry_same = retry_same_provider
+        self._patience = patience
         self._on_call = on_call
         self._sleep = sleep
         self._clock = clock
@@ -137,6 +173,17 @@ class LLM:
     def primary(self) -> str:
         """``provider:model`` of the first step ("none" without one)."""
         return f"{self._chain[0].name}:{self._chain[0].model}" if self._chain else "none"
+
+    @property
+    def families(self) -> tuple[str, ...]:
+        """:func:`model_family` of every step, in order."""
+        return tuple(model_family(link.model) for link in self._chain)
+
+    def excluding(self, family: str) -> "LLM":
+        """The same chain without the steps of ``family`` (shares cache, budgets and breakers)."""
+        other = copy.copy(self)
+        other._chain = tuple(link for link in self._chain if model_family(link.model) != family)
+        return other
 
     def complete(self, prompt: Prompt, user: str) -> str:
         """The first provider's reply as text (raises :class:`LLMError` when all fail)."""
@@ -208,6 +255,8 @@ class LLM:
     def _send(self, link: Link, prompt: Prompt, call: Call) -> Reply:
         """One reply. Server errors are retried once on the same provider; rate limits, overloads
         and timeouts go straight to the next provider (unless ``retry_same_provider``)."""
+        if self._patience is not None:
+            return self._send_patiently(link, prompt, call, self._patience)
         error = ProviderError("circuit open")
         for attempt in range(MAX_TRIES):
             if self._is_open(link):
@@ -236,6 +285,27 @@ class LLM:
             self._record(link, prompt, "ok", start=start, reply=reply)
             return reply
         raise error  # pragma: no cover - the loop always returns or raises
+
+    def _send_patiently(self, link: Link, prompt: Prompt, call: Call, patience: Patience) -> Reply:
+        """Eval runs: ask the same provider again after 2, 4, 8 … s (or its stated wait) while the
+        question's patience lasts, then let the chain move on."""
+        attempt = 0
+        while True:
+            if not self._store.spend(link.name, self._budgets.get(link.name, 0)):
+                raise ProviderError("daily budget used up")
+            start = self._clock()
+            try:
+                reply = link.provider.complete(call)
+            except ProviderError as exc:
+                self._record(link, prompt, "error", start=start, error=str(exc))
+                wait = max(PATIENT_BACKOFF_S * 2**attempt, exc.retry_after or 0.0)
+                if not (exc.retryable or exc.failover) or not patience.allows(wait):
+                    raise
+                self._sleep(wait)
+                attempt += 1
+                continue
+            self._record(link, prompt, "ok", start=start, reply=reply)
+            return reply
 
     # ------------------------------------------------------------------ circuit breaker
     def _breaker(self, link: Link) -> _Breaker:

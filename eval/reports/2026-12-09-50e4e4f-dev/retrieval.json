@@ -1,0 +1,3106 @@
+{
+  "split": "dev",
+  "n": 33,
+  "excluded": {
+    "not_answer": 18,
+    "other_split": 77
+  },
+  "overall": {
+    "pre": {
+      "recall@1": 0.48484848484848486,
+      "recall@3": 0.7878787878787878,
+      "recall@5": 0.803030303030303,
+      "recall@10": 0.8939393939393939,
+      "hit@1": 0.5151515151515151,
+      "hit@3": 0.8181818181818182,
+      "hit@5": 0.8181818181818182,
+      "hit@10": 0.9090909090909091,
+      "mrr@10": 0.6717171717171717,
+      "ndcg@10": 0.6888307696391169
+    },
+    "post": {
+      "recall@1": 0.48484848484848486,
+      "recall@3": 0.7878787878787878,
+      "recall@5": 0.8484848484848485,
+      "recall@10": 0.8787878787878788,
+      "hit@1": 0.5151515151515151,
+      "hit@3": 0.8181818181818182,
+      "hit@5": 0.8787878787878788,
+      "hit@10": 0.9090909090909091,
+      "mrr@10": 0.6752525252525253,
+      "ndcg@10": 0.6840140080790957
+    }
+  },
+  "slices": {
+    "lang": {
+      "en": {
+        "n": 14,
+        "pre": {
+          "recall@1": 0.5,
+          "recall@3": 0.8571428571428571,
+          "recall@5": 0.8571428571428571,
+          "recall@10": 0.9285714285714286,
+          "hit@1": 0.5,
+          "hit@3": 0.8571428571428571,
+          "hit@5": 0.8571428571428571,
+          "hit@10": 0.9285714285714286,
+          "mrr@10": 0.6785714285714286,
+          "ndcg@10": 0.7239892325040669
+        },
+        "post": {
+          "recall@1": 0.5,
+          "recall@3": 0.8571428571428571,
+          "recall@5": 0.9285714285714286,
+          "recall@10": 0.9285714285714286,
+          "hit@1": 0.5,
+          "hit@3": 0.8571428571428571,
+          "hit@5": 0.9285714285714286,
+          "hit@10": 0.9285714285714286,
+          "mrr@10": 0.680952380952381,
+          "ndcg@10": 0.7261782053702469
+        }
+      },
+      "mixed": {
+        "n": 5,
+        "pre": {
+          "recall@1": 0.6,
+          "recall@3": 0.8,
+          "recall@5": 0.8,
+          "recall@10": 1.0,
+          "hit@1": 0.6,
+          "hit@3": 0.8,
+          "hit@5": 0.8,
+          "hit@10": 1.0,
+          "mrr@10": 0.7333333333333333,
+          "ndcg@10": 0.6426862652420793
+        },
+        "post": {
+          "recall@1": 0.6,
+          "recall@3": 0.8,
+          "recall@5": 0.8,
+          "recall@10": 1.0,
+          "hit@1": 0.6,
+          "hit@3": 0.8,
+          "hit@5": 0.8,
+          "hit@10": 1.0,
+          "mrr@10": 0.7333333333333333,
+          "ndcg@10": 0.6426862652420793
+        }
+      },
+      "ta": {
+        "n": 14,
+        "pre": {
+          "recall@1": 0.42857142857142855,
+          "recall@3": 0.7142857142857143,
+          "recall@5": 0.75,
+          "recall@10": 0.8214285714285714,
+          "hit@1": 0.5,
+          "hit@3": 0.7857142857142857,
+          "hit@5": 0.7857142857142857,
+          "hit@10": 0.8571428571428571,
+          "mrr@10": 0.6428571428571429,
+          "ndcg@10": 0.6701524869159663
+        },
+        "post": {
+          "recall@1": 0.42857142857142855,
+          "recall@3": 0.7142857142857143,
+          "recall@5": 0.7857142857142857,
+          "recall@10": 0.7857142857142857,
+          "hit@1": 0.5,
+          "hit@3": 0.7857142857142857,
+          "hit@5": 0.8571428571428571,
+          "hit@10": 0.8571428571428571,
+          "mrr@10": 0.6488095238095238,
+          "ndcg@10": 0.656609718944022
+        }
+      }
+    },
+    "category": {
+      "application_process": {
+        "n": 2,
+        "pre": {
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "hit@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.8065735963827292
+        },
+        "post": {
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "hit@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 0.8065735963827292
+        }
+      },
+      "benefit_amount": {
+        "n": 3,
+        "pre": {
+          "recall@1": 0.3333333333333333,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "hit@1": 0.3333333333333333,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "hit@10": 1.0,
+          "mrr@10": 0.611111111111111,
+          "ndcg@10": 0.6289509357448472
+        },
+        "post": {
+          "recall@1": 0.3333333333333333,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "hit@1": 0.3333333333333333,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "hit@10": 1.0,
+          "mrr@10": 0.611111111111111,
+          "ndcg@10": 0.6289509357448472
+        }
+      },
+      "comparison": {
+        "n": 2,
+        "pre": {
+          "recall@1": 0.25,
+          "recall@3": 0.75,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "hit@1": 0.5,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "hit@10": 1.0,
+          "mrr@10": 0.75,
+          "ndcg@10": 0.8254604649035663
+        },
+        "post": {
+          "recall@1": 0.25,
+          "recall@3": 0.75,
+          "recall@5": 0.75,
+          "recall@10": 0.75,
+          "hit@1": 0.5,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "hit@10": 1.0,
+          "mrr@10": 0.75,
+          "ndcg@10": 0.6934264036172708
+        }
+      },
+      "documents": {
+        "n": 1,
+        "pre": {
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "hit@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        },
+        "post": {
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "hit@10": 1.0,
+          "mrr@10": 1.0,
+          "ndcg@10": 1.0
+        }
+      },
+      "eligibility_complete": {
+        "n": 11,
+        "pre": {
+          "recall@1": 0.4090909090909091,
+          "recall@3": 0.7727272727272727,
+          "recall@5": 0.7727272727272727,
+          "recall@10": 0.8636363636363636,
+          "hit@1": 0.45454545454545453,
+          "hit@3": 0.8181818181818182,
+          "hit@5": 0.8181818181818182,
+          "hit@10": 0.9090909090909091,
+          "mrr@10": 0.6363636363636364,
+          "ndcg@10": 0.6692857855079867
+        },
+        "post": {
+          "recall@1": 0.4090909090909091,
+          "recall@3": 0.7727272727272727,
+          "recall@5": 0.8636363636363636,
+          "recall@10": 0.8636363636363636,
+          "hit@1": 0.45454545454545453,
+          "hit@3": 0.8181818181818182,
+          "hit@5": 0.9090909090909091,
+          "hit@10": 0.9090909090909091,
+          "mrr@10": 0.6439393939393939,
+          "ndcg@10": 0.6760557283230203
+        }
+      },
+      "false_premise": {
+        "n": 2,
+        "pre": {
+          "recall@1": 0.5,
+          "recall@3": 0.5,
+          "recall@5": 0.5,
+          "recall@10": 1.0,
+          "hit@1": 0.5,
+          "hit@3": 0.5,
+          "hit@5": 0.5,
+          "hit@10": 1.0,
+          "mrr@10": 0.5833333333333334,
+          "ndcg@10": 0.6781035935540111
+        },
+        "post": {
+          "recall@1": 0.5,
+          "recall@3": 0.5,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "hit@1": 0.5,
+          "hit@3": 0.5,
+          "hit@5": 1.0,
+          "hit@10": 1.0,
+          "mrr@10": 0.6,
+          "ndcg@10": 0.6934264036172708
+        }
+      },
+      "scheme_info": {
+        "n": 12,
+        "pre": {
+          "recall@1": 0.5,
+          "recall@3": 0.75,
+          "recall@5": 0.75,
+          "recall@10": 0.8333333333333334,
+          "hit@1": 0.5,
+          "hit@3": 0.75,
+          "hit@5": 0.75,
+          "hit@10": 0.8333333333333334,
+          "mrr@10": 0.638888888888889,
+          "ndcg@10": 0.6551786367156545
+        },
+        "post": {
+          "recall@1": 0.5,
+          "recall@3": 0.75,
+          "recall@5": 0.75,
+          "recall@10": 0.8333333333333334,
+          "hit@1": 0.5,
+          "hit@3": 0.75,
+          "hit@5": 0.75,
+          "hit@10": 0.8333333333333334,
+          "mrr@10": 0.638888888888889,
+          "ndcg@10": 0.6551786367156545
+        }
+      }
+    },
+    "cross_lingual": {
+      "cross-lingual": {
+        "n": 3,
+        "pre": {
+          "recall@1": 0.0,
+          "recall@3": 0.3333333333333333,
+          "recall@5": 0.3333333333333333,
+          "recall@10": 0.6666666666666666,
+          "hit@1": 0.0,
+          "hit@3": 0.3333333333333333,
+          "hit@5": 0.3333333333333333,
+          "hit@10": 0.6666666666666666,
+          "mrr@10": 0.16666666666666666,
+          "ndcg@10": 0.28540239570267406
+        },
+        "post": {
+          "recall@1": 0.0,
+          "recall@3": 0.3333333333333333,
+          "recall@5": 0.6666666666666666,
+          "recall@10": 0.6666666666666666,
+          "hit@1": 0.0,
+          "hit@3": 0.3333333333333333,
+          "hit@5": 0.6666666666666666,
+          "hit@10": 0.6666666666666666,
+          "mrr@10": 0.19444444444444442,
+          "ndcg@10": 0.3102255193577977
+        }
+      },
+      "same-language": {
+        "n": 30,
+        "pre": {
+          "recall@1": 0.5333333333333333,
+          "recall@3": 0.8333333333333334,
+          "recall@5": 0.85,
+          "recall@10": 0.9166666666666666,
+          "hit@1": 0.5666666666666667,
+          "hit@3": 0.8666666666666667,
+          "hit@5": 0.8666666666666667,
+          "hit@10": 0.9333333333333333,
+          "mrr@10": 0.7222222222222222,
+          "ndcg@10": 0.7291736070327612
+        },
+        "post": {
+          "recall@1": 0.5333333333333333,
+          "recall@3": 0.8333333333333334,
+          "recall@5": 0.8666666666666667,
+          "recall@10": 0.9,
+          "hit@1": 0.5666666666666667,
+          "hit@3": 0.8666666666666667,
+          "hit@5": 0.9,
+          "hit@10": 0.9333333333333333,
+          "mrr@10": 0.7233333333333333,
+          "ndcg@10": 0.7213928569512256
+        }
+      }
+    }
+  },
+  "provenance": {
+    "golden file": "eval/golden/golden.yaml",
+    "git": "HEAD 50e4e4f (working tree not checked)",
+    "corpus (manifest sha256)": "5102fb00deaf",
+    "chunks sha256": "b7c81b0910be",
+    "rules version": "registry v1",
+    "thresholds version": 3,
+    "collection": "chunks_bb9d0054_bge-m3",
+    "embedding model": "BAAI/bge-m3",
+    "reranker": "none",
+    "query variants": "original only (no LLM; see `brace eval tanglish`)",
+    "LLM cache hit rate": "n/a (no LLM calls in retrieval eval)",
+    "date": "2026-12-09"
+  },
+  "items": [
+    {
+      "id": "q003",
+      "lang": "mixed",
+      "category": "application_process",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 0.6131471927654584
+      },
+      "post": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 0.6131471927654584
+      },
+      "confidence": 0.5386954024995405,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "48df0bb262cc7b5f",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            31,
+            32
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "c5fdc0d5eb77614e",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            32,
+            33
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "68397733f5da074e",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            30,
+            30
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "d3a1445774d0fca5",
+          "doc_id": "tn-pn-2026-27-spi-en",
+          "pages": [
+            53,
+            55
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "c47839cb65faf93b",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            27,
+            28
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "page": 32
+        },
+        {
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "page": 32
+        }
+      ]
+    },
+    {
+      "id": "q005",
+      "lang": "en",
+      "category": "scheme_info",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "post": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "confidence": 0.6559796519405083,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "2a61e713d2b8a771",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            28,
+            30
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "c5fdc0d5eb77614e",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            32,
+            33
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "b52f17e8db755202",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            31,
+            32
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "48df0bb262cc7b5f",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            31,
+            32
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "a596a02e5a148007",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            29,
+            31
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "page": 29
+        }
+      ]
+    },
+    {
+      "id": "q006",
+      "lang": "ta",
+      "category": "scheme_info",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 0.0,
+        "hit@3": 0.0,
+        "recall@5": 0.0,
+        "hit@5": 0.0,
+        "recall@10": 0.0,
+        "hit@10": 0.0,
+        "mrr@10": 0.0,
+        "ndcg@10": 0.0
+      },
+      "post": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 0.0,
+        "hit@3": 0.0,
+        "recall@5": 0.0,
+        "hit@5": 0.0,
+        "recall@10": 0.0,
+        "hit@10": 0.0,
+        "mrr@10": 0.0,
+        "ndcg@10": 0.0
+      },
+      "confidence": 0.653063443097133,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "a596a02e5a148007",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            29,
+            31
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "2a61e713d2b8a771",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            28,
+            30
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "c5fdc0d5eb77614e",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            32,
+            33
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "page": 32
+        }
+      ]
+    },
+    {
+      "id": "q008",
+      "lang": "mixed",
+      "category": "scheme_info",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 0.6131471927654584
+      },
+      "post": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 0.6131471927654584
+      },
+      "confidence": 0.5675975277476618,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "2a61e713d2b8a771",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            28,
+            30
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "a596a02e5a148007",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            29,
+            31
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "c5fdc0d5eb77614e",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            32,
+            33
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "page": 28
+        },
+        {
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "page": 28
+        }
+      ]
+    },
+    {
+      "id": "q010",
+      "lang": "ta",
+      "category": "scheme_info",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 0.0,
+        "hit@3": 0.0,
+        "recall@5": 0.0,
+        "hit@5": 0.0,
+        "recall@10": 0.0,
+        "hit@10": 0.0,
+        "mrr@10": 0.0,
+        "ndcg@10": 0.0
+      },
+      "post": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 0.0,
+        "hit@3": 0.0,
+        "recall@5": 0.0,
+        "hit@5": 0.0,
+        "recall@10": 0.0,
+        "hit@10": 0.0,
+        "mrr@10": 0.0,
+        "ndcg@10": 0.0
+      },
+      "confidence": 0.6201688283818727,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "c47839cb65faf93b",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            27,
+            28
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "e5f27b385e3752d1",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            24,
+            26
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "48df0bb262cc7b5f",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            31,
+            32
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "391fc9fce4f85903",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            22,
+            24
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "page": 29
+        }
+      ]
+    },
+    {
+      "id": "q013",
+      "lang": "ta",
+      "category": "scheme_info",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6309297535714575
+      },
+      "post": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6309297535714575
+      },
+      "confidence": 0.6424028164426293,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "c47839cb65faf93b",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            27,
+            28
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "a596a02e5a148007",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            29,
+            31
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "96082f07fc9b0cd2",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            27,
+            28
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "4f829834599a24a7",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            33,
+            33
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "d3c1434ca5dfef38",
+          "doc_id": "tn-pn-2026-27-spi-ta",
+          "pages": [
+            65,
+            67
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "page": 29
+        }
+      ]
+    },
+    {
+      "id": "q016",
+      "lang": "ta",
+      "category": "scheme_info",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6309297535714575
+      },
+      "post": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6309297535714575
+      },
+      "confidence": 0.5629566713824193,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "b88fea898c4ef38b",
+          "doc_id": "tn-pn-2026-27-spi-ta",
+          "pages": [
+            67,
+            70
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "d3c1434ca5dfef38",
+          "doc_id": "tn-pn-2026-27-spi-ta",
+          "pages": [
+            65,
+            67
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "424c016a47622eca",
+          "doc_id": "tn-pn-2026-27-spi-ta",
+          "pages": [
+            63,
+            65
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "6c8dcfe0e3fc2c5b",
+          "doc_id": "tn-pn-2026-27-spi-en",
+          "pages": [
+            55,
+            56
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "d3a1445774d0fca5",
+          "doc_id": "tn-pn-2026-27-spi-en",
+          "pages": [
+            53,
+            55
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-spi-ta",
+          "page": 67
+        }
+      ]
+    },
+    {
+      "id": "q019",
+      "lang": "en",
+      "category": "scheme_info",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "post": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "confidence": 0.6051658961045088,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "a588868a59e259ba",
+          "doc_id": "tn-pn-2026-27-swwe-en",
+          "pages": [
+            21,
+            23
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "1e508bb1ba7f438a",
+          "doc_id": "tn-pn-2026-27-swwe-en",
+          "pages": [
+            55,
+            57
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "140f9bdc5da7ded2",
+          "doc_id": "tn-pn-2026-27-swwe-en",
+          "pages": [
+            53,
+            55
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "0fc2ce03f0f25072",
+          "doc_id": "tn-pn-2026-27-swwe-ta",
+          "pages": [
+            22,
+            24
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "2f8113a27ccb12e8",
+          "doc_id": "tn-pn-2026-27-swwe-ta",
+          "pages": [
+            71,
+            73
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-swwe-en",
+          "page": 22
+        }
+      ]
+    },
+    {
+      "id": "q021",
+      "lang": "mixed",
+      "category": "scheme_info",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "post": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "confidence": 0.5444372391404632,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "a588868a59e259ba",
+          "doc_id": "tn-pn-2026-27-swwe-en",
+          "pages": [
+            21,
+            23
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "e7a047eedec4c75d",
+          "doc_id": "tn-pn-2026-27-swwe-en",
+          "pages": [
+            23,
+            26
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "140f9bdc5da7ded2",
+          "doc_id": "tn-pn-2026-27-swwe-en",
+          "pages": [
+            53,
+            55
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "2f8113a27ccb12e8",
+          "doc_id": "tn-pn-2026-27-swwe-ta",
+          "pages": [
+            71,
+            73
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "0fc2ce03f0f25072",
+          "doc_id": "tn-pn-2026-27-swwe-ta",
+          "pages": [
+            22,
+            24
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-swwe-en",
+          "page": 22
+        }
+      ]
+    },
+    {
+      "id": "q022",
+      "lang": "en",
+      "category": "scheme_info",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "post": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "confidence": 0.6210809260179936,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "1e508bb1ba7f438a",
+          "doc_id": "tn-pn-2026-27-swwe-en",
+          "pages": [
+            55,
+            57
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "a588868a59e259ba",
+          "doc_id": "tn-pn-2026-27-swwe-en",
+          "pages": [
+            21,
+            23
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "140f9bdc5da7ded2",
+          "doc_id": "tn-pn-2026-27-swwe-en",
+          "pages": [
+            53,
+            55
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "40933174ecd1f415",
+          "doc_id": "tn-pn-2026-27-swwe-ta",
+          "pages": [
+            73,
+            74
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "2f8113a27ccb12e8",
+          "doc_id": "tn-pn-2026-27-swwe-ta",
+          "pages": [
+            71,
+            73
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-swwe-en",
+          "page": 56
+        }
+      ]
+    },
+    {
+      "id": "q024",
+      "lang": "ta",
+      "category": "scheme_info",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "post": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "confidence": 0.5446566100876501,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "dea28262f1aea81f",
+          "doc_id": "tn-pn-2026-27-swwe-ta",
+          "pages": [
+            30,
+            32
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "1e95f417d6ed99c9",
+          "doc_id": "tn-pn-2026-27-wdap-ta",
+          "pages": [
+            71,
+            74
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "742f52fa44866547",
+          "doc_id": "tn-pn-2026-27-swwe-ta",
+          "pages": [
+            35,
+            35
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "d249c84dbdf6b4be",
+          "doc_id": "tn-pn-2026-27-swwe-ta",
+          "pages": [
+            32,
+            35
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "dcf28f60502688ef",
+          "doc_id": "tn-pn-2026-27-swwe-en",
+          "pages": [
+            26,
+            28
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-swwe-ta",
+          "page": 32
+        }
+      ]
+    },
+    {
+      "id": "q028",
+      "lang": "en",
+      "category": "benefit_amount",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "post": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "confidence": 0.6602821866114851,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "3cdeca09253aca66",
+          "doc_id": "tn-pn-2026-27-wdap-en",
+          "pages": [
+            61,
+            63
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "c2eefb8d00750038",
+          "doc_id": "tn-pn-2026-27-wdap-ta",
+          "pages": [
+            76,
+            80
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "14109f1395f4d42e",
+          "doc_id": "tn-pn-2026-27-wdap-en",
+          "pages": [
+            63,
+            65
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "5318ea9865e99f75",
+          "doc_id": "tn-pn-2026-27-wdap-ta",
+          "pages": [
+            80,
+            80
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-wdap-en",
+          "page": 62
+        }
+      ]
+    },
+    {
+      "id": "q029",
+      "lang": "ta",
+      "category": "application_process",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "post": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "confidence": 0.5864746088622323,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "c2eefb8d00750038",
+          "doc_id": "tn-pn-2026-27-wdap-ta",
+          "pages": [
+            76,
+            80
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "5318ea9865e99f75",
+          "doc_id": "tn-pn-2026-27-wdap-ta",
+          "pages": [
+            80,
+            80
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "3cdeca09253aca66",
+          "doc_id": "tn-pn-2026-27-wdap-en",
+          "pages": [
+            61,
+            63
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "5525185728269c5c",
+          "doc_id": "tn-pn-2026-27-wdap-ta",
+          "pages": [
+            74,
+            76
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "5414106e9b870402",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            25,
+            27
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-wdap-ta",
+          "page": 77
+        }
+      ]
+    },
+    {
+      "id": "q032",
+      "lang": "ta",
+      "category": "benefit_amount",
+      "cross_lingual": true,
+      "pre": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.3333333333333333,
+        "ndcg@10": 0.5
+      },
+      "post": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.3333333333333333,
+        "ndcg@10": 0.5
+      },
+      "confidence": 0.7455403741635438,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "b8c9b49036386331",
+          "doc_id": "tn-pn-2026-27-hfw-ta",
+          "pages": [
+            371,
+            371
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "4706802fbf015524",
+          "doc_id": "tn-pn-2026-27-hfw-ta",
+          "pages": [
+            370,
+            371
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "4ece9f4b9a509dbb",
+          "doc_id": "tn-pn-2026-27-hfw-en",
+          "pages": [
+            335,
+            336
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "49de44f53324a7e4",
+          "doc_id": "tn-pn-2026-27-hfw-ta",
+          "pages": [
+            103,
+            104
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "9bc45402545cd0d0",
+          "doc_id": "tn-pn-2026-27-hfw-en",
+          "pages": [
+            333,
+            335
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-hfw-en",
+          "page": 335
+        }
+      ]
+    },
+    {
+      "id": "q038",
+      "lang": "en",
+      "category": "scheme_info",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6309297535714575
+      },
+      "post": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6309297535714575
+      },
+      "confidence": 0.7169560271445906,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "6bc9955f491e7d60",
+          "doc_id": "pmkisan-revised-operational-guidelines-en",
+          "pages": [
+            2,
+            3
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "24e8861e0871bc3d",
+          "doc_id": "pmkisan-revised-operational-guidelines-en",
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "e584b4753c713a26",
+          "doc_id": "pmkisan-revised-operational-guidelines-en",
+          "pages": [
+            6,
+            6
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "e15a848bbcefeda9",
+          "doc_id": "tn-pn-2026-27-agri-ta",
+          "pages": [
+            103,
+            105
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "4330b617e227d29d",
+          "doc_id": "tn-pn-2026-27-agri-en",
+          "pages": [
+            77,
+            79
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "pmkisan-revised-operational-guidelines-en",
+          "page": 2
+        }
+      ]
+    },
+    {
+      "id": "q039",
+      "lang": "en",
+      "category": "documents",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "post": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "confidence": 0.6785015305445479,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "e584b4753c713a26",
+          "doc_id": "pmkisan-revised-operational-guidelines-en",
+          "pages": [
+            6,
+            6
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "21f7fb951a7ad088",
+          "doc_id": "pmkisan-revised-operational-guidelines-en",
+          "pages": [
+            4,
+            5
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "24e8861e0871bc3d",
+          "doc_id": "pmkisan-revised-operational-guidelines-en",
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "4330b617e227d29d",
+          "doc_id": "tn-pn-2026-27-agri-en",
+          "pages": [
+            77,
+            79
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "e15a848bbcefeda9",
+          "doc_id": "tn-pn-2026-27-agri-ta",
+          "pages": [
+            103,
+            105
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "pmkisan-revised-operational-guidelines-en",
+          "page": 6
+        }
+      ]
+    },
+    {
+      "id": "q042",
+      "lang": "mixed",
+      "category": "scheme_info",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 0.0,
+        "hit@3": 0.0,
+        "recall@5": 0.0,
+        "hit@5": 0.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.16666666666666666,
+        "ndcg@10": 0.3562071871080222
+      },
+      "post": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 0.0,
+        "hit@3": 0.0,
+        "recall@5": 0.0,
+        "hit@5": 0.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.16666666666666666,
+        "ndcg@10": 0.3562071871080222
+      },
+      "confidence": 0.4745321669379646,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "a1124e0cf2d75996",
+          "doc_id": "tn-pn-2026-27-fisheries-en",
+          "pages": [
+            24,
+            26
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "779d351d52d3bac6",
+          "doc_id": "tn-pn-2026-27-fisheries-en",
+          "pages": [
+            25,
+            28
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "b639bc9619a890b2",
+          "doc_id": "tn-pn-2026-27-fisheries-ta",
+          "pages": [
+            27,
+            29
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "dcf28f60502688ef",
+          "doc_id": "tn-pn-2026-27-swwe-en",
+          "pages": [
+            26,
+            28
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "3cdeca09253aca66",
+          "doc_id": "tn-pn-2026-27-wdap-en",
+          "pages": [
+            61,
+            63
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-fisheries-ta",
+          "page": 27
+        }
+      ]
+    },
+    {
+      "id": "q045",
+      "lang": "en",
+      "category": "benefit_amount",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.38685280723454163
+      },
+      "post": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.38685280723454163
+      },
+      "confidence": 0.6471394330227728,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "f0de5c44fedaa1cc",
+          "doc_id": "tn-pn-2026-27-rd-en",
+          "pages": [
+            210,
+            212
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "af09a82f15d7b604",
+          "doc_id": "tn-pn-2026-27-rd-en",
+          "pages": [
+            209,
+            210
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "7248a7ee3ade08cc",
+          "doc_id": "tn-pn-2026-27-rd-ta",
+          "pages": [
+            293,
+            296
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "ed4bb23adaa63cee",
+          "doc_id": "tn-pn-2026-27-rd-en",
+          "pages": [
+            206,
+            208
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "3475ddef6b6d5209",
+          "doc_id": "tn-pn-2026-27-rd-ta",
+          "pages": [
+            296,
+            298
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-rd-en",
+          "page": 209
+        },
+        {
+          "doc_id": "tn-pn-2026-27-rd-en",
+          "page": 209
+        }
+      ]
+    },
+    {
+      "id": "q047",
+      "lang": "ta",
+      "category": "eligibility_complete",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "post": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "confidence": 0.6432534133911794,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "b52f17e8db755202",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            31,
+            32
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "a596a02e5a148007",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            29,
+            31
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "68397733f5da074e",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            30,
+            30
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "2a61e713d2b8a771",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            28,
+            30
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "c5fdc0d5eb77614e",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            32,
+            33
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "page": 31
+        }
+      ]
+    },
+    {
+      "id": "q051",
+      "lang": "ta",
+      "category": "eligibility_complete",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "post": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "confidence": 0.6428426903080385,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "b52f17e8db755202",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            31,
+            32
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "a596a02e5a148007",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            29,
+            31
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "d3c1434ca5dfef38",
+          "doc_id": "tn-pn-2026-27-spi-ta",
+          "pages": [
+            65,
+            67
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "4f829834599a24a7",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            33,
+            33
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "68397733f5da074e",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            30,
+            30
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "page": 31
+        }
+      ]
+    },
+    {
+      "id": "q052",
+      "lang": "en",
+      "category": "eligibility_complete",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6309297535714575
+      },
+      "post": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6309297535714575
+      },
+      "confidence": 0.6774373594567195,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "68397733f5da074e",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            30,
+            30
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "2a61e713d2b8a771",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            28,
+            30
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "b52f17e8db755202",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            31,
+            32
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "48df0bb262cc7b5f",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            31,
+            32
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "a596a02e5a148007",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            29,
+            31
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "page": 29
+        }
+      ]
+    },
+    {
+      "id": "q053",
+      "lang": "mixed",
+      "category": "eligibility_complete",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6309297535714575
+      },
+      "post": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6309297535714575
+      },
+      "confidence": 0.5997354224763275,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "e5f27b385e3752d1",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            24,
+            26
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "96082f07fc9b0cd2",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            27,
+            28
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "2a61e713d2b8a771",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            28,
+            30
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "b52f17e8db755202",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            31,
+            32
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "a596a02e5a148007",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            29,
+            31
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "page": 27
+        }
+      ]
+    },
+    {
+      "id": "q055",
+      "lang": "en",
+      "category": "eligibility_complete",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.3333333333333333,
+        "ndcg@10": 0.5
+      },
+      "post": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.3333333333333333,
+        "ndcg@10": 0.5
+      },
+      "confidence": 0.6367231906953849,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "e5f27b385e3752d1",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            24,
+            26
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "2a61e713d2b8a771",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            28,
+            30
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "96082f07fc9b0cd2",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            27,
+            28
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "c47839cb65faf93b",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            27,
+            28
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "4f829834599a24a7",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            33,
+            33
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "page": 27
+        }
+      ]
+    },
+    {
+      "id": "q056",
+      "lang": "ta",
+      "category": "eligibility_complete",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 0.5,
+        "hit@1": 1.0,
+        "recall@3": 0.5,
+        "hit@3": 1.0,
+        "recall@5": 0.5,
+        "hit@5": 1.0,
+        "recall@10": 0.5,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 0.6131471927654584
+      },
+      "post": {
+        "recall@1": 0.5,
+        "hit@1": 1.0,
+        "recall@3": 0.5,
+        "hit@3": 1.0,
+        "recall@5": 0.5,
+        "hit@5": 1.0,
+        "recall@10": 0.5,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 0.6131471927654584
+      },
+      "confidence": 0.6403833394911779,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "c47839cb65faf93b",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            27,
+            28
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "e5f27b385e3752d1",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            24,
+            26
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "48df0bb262cc7b5f",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            31,
+            32
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "391fc9fce4f85903",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            22,
+            24
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "page": 28
+        },
+        {
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "page": 29
+        }
+      ]
+    },
+    {
+      "id": "q057",
+      "lang": "en",
+      "category": "eligibility_complete",
+      "cross_lingual": true,
+      "pre": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 0.0,
+        "hit@3": 0.0,
+        "recall@5": 0.0,
+        "hit@5": 0.0,
+        "recall@10": 0.0,
+        "hit@10": 0.0,
+        "mrr@10": 0.0,
+        "ndcg@10": 0.0
+      },
+      "post": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 0.0,
+        "hit@3": 0.0,
+        "recall@5": 0.0,
+        "hit@5": 0.0,
+        "recall@10": 0.0,
+        "hit@10": 0.0,
+        "mrr@10": 0.0,
+        "ndcg@10": 0.0
+      },
+      "confidence": 0.5572800729113533,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "c47839cb65faf93b",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            27,
+            28
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "48df0bb262cc7b5f",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            31,
+            32
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "e5f27b385e3752d1",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            24,
+            26
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "391fc9fce4f85903",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            22,
+            24
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "page": 29
+        }
+      ]
+    },
+    {
+      "id": "q062",
+      "lang": "en",
+      "category": "eligibility_complete",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6309297535714575
+      },
+      "post": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6309297535714575
+      },
+      "confidence": 0.6433580734806373,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "d3a1445774d0fca5",
+          "doc_id": "tn-pn-2026-27-spi-en",
+          "pages": [
+            53,
+            55
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "d3b450142d3517bf",
+          "doc_id": "tn-pn-2026-27-spi-en",
+          "pages": [
+            50,
+            53
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "b88fea898c4ef38b",
+          "doc_id": "tn-pn-2026-27-spi-ta",
+          "pages": [
+            67,
+            70
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "d3c1434ca5dfef38",
+          "doc_id": "tn-pn-2026-27-spi-ta",
+          "pages": [
+            65,
+            67
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "6c8dcfe0e3fc2c5b",
+          "doc_id": "tn-pn-2026-27-spi-en",
+          "pages": [
+            55,
+            56
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-spi-en",
+          "page": 51
+        }
+      ]
+    },
+    {
+      "id": "q064",
+      "lang": "en",
+      "category": "eligibility_complete",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "post": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "confidence": 0.6020782021926716,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "a588868a59e259ba",
+          "doc_id": "tn-pn-2026-27-swwe-en",
+          "pages": [
+            21,
+            23
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "1e508bb1ba7f438a",
+          "doc_id": "tn-pn-2026-27-swwe-en",
+          "pages": [
+            55,
+            57
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "140f9bdc5da7ded2",
+          "doc_id": "tn-pn-2026-27-swwe-en",
+          "pages": [
+            53,
+            55
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "2f8113a27ccb12e8",
+          "doc_id": "tn-pn-2026-27-swwe-ta",
+          "pages": [
+            71,
+            73
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "0fc2ce03f0f25072",
+          "doc_id": "tn-pn-2026-27-swwe-ta",
+          "pages": [
+            22,
+            24
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-swwe-en",
+          "page": 22
+        }
+      ]
+    },
+    {
+      "id": "q065",
+      "lang": "ta",
+      "category": "eligibility_complete",
+      "cross_lingual": true,
+      "pre": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 0.0,
+        "hit@3": 0.0,
+        "recall@5": 0.0,
+        "hit@5": 0.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.16666666666666666,
+        "ndcg@10": 0.3562071871080222
+      },
+      "post": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 0.0,
+        "hit@3": 0.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.25,
+        "ndcg@10": 0.43067655807339306
+      },
+      "confidence": 0.5512710674706324,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "2f8113a27ccb12e8",
+          "doc_id": "tn-pn-2026-27-swwe-ta",
+          "pages": [
+            71,
+            73
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "0ca1a4c329e8560e",
+          "doc_id": "tn-pn-2026-27-swwe-ta",
+          "pages": [
+            27,
+            30
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "40933174ecd1f415",
+          "doc_id": "tn-pn-2026-27-swwe-ta",
+          "pages": [
+            73,
+            74
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "a588868a59e259ba",
+          "doc_id": "tn-pn-2026-27-swwe-en",
+          "pages": [
+            21,
+            23
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "5109408f62122551",
+          "doc_id": "tn-pn-2026-27-swwe-en",
+          "pages": [
+            19,
+            21
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-swwe-en",
+          "page": 22
+        }
+      ]
+    },
+    {
+      "id": "q069",
+      "lang": "ta",
+      "category": "eligibility_complete",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "post": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "confidence": 0.6516486737795406,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "f1d5c57207975cfc",
+          "doc_id": "tn-pn-2026-27-hfw-ta",
+          "pages": [
+            23,
+            24
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "96a043bead82da5a",
+          "doc_id": "tn-pn-2026-27-hfw-ta",
+          "pages": [
+            26,
+            27
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "aaf59713992b1349",
+          "doc_id": "tn-pn-2026-27-hfw-ta",
+          "pages": [
+            22,
+            23
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "90e77c5e7017a735",
+          "doc_id": "tn-pn-2026-27-hfw-en",
+          "pages": [
+            20,
+            21
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "30e9f519c1410efb",
+          "doc_id": "tn-pn-2026-27-hfw-en",
+          "pages": [
+            18,
+            19
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-hfw-ta",
+          "page": 24
+        }
+      ]
+    },
+    {
+      "id": "q090",
+      "lang": "ta",
+      "category": "comparison",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 0.5,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.6509209298071326
+      },
+      "post": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 0.5,
+        "hit@3": 1.0,
+        "recall@5": 0.5,
+        "hit@5": 1.0,
+        "recall@10": 0.5,
+        "hit@10": 1.0,
+        "mrr@10": 0.5,
+        "ndcg@10": 0.38685280723454163
+      },
+      "confidence": 0.5599986163769259,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "5414106e9b870402",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            25,
+            27
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "b52f17e8db755202",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            31,
+            32
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "a596a02e5a148007",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            29,
+            31
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "5525185728269c5c",
+          "doc_id": "tn-pn-2026-27-wdap-ta",
+          "pages": [
+            74,
+            76
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "1e95f417d6ed99c9",
+          "doc_id": "tn-pn-2026-27-wdap-ta",
+          "pages": [
+            71,
+            74
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "page": 31
+        },
+        {
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "page": 28
+        }
+      ]
+    },
+    {
+      "id": "q093",
+      "lang": "ta",
+      "category": "comparison",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 0.5,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "post": {
+        "recall@1": 0.5,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "confidence": 0.6690063873459289,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "a596a02e5a148007",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            29,
+            31
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "b52f17e8db755202",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            31,
+            32
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "68397733f5da074e",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            30,
+            30
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "c47839cb65faf93b",
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "pages": [
+            27,
+            28
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "2a61e713d2b8a771",
+          "doc_id": "tn-pn-2026-27-revenue-en",
+          "pages": [
+            28,
+            30
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "page": 31
+        },
+        {
+          "doc_id": "tn-pn-2026-27-revenue-ta",
+          "page": 29
+        }
+      ]
+    },
+    {
+      "id": "q115",
+      "lang": "en",
+      "category": "false_premise",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 0.0,
+        "hit@3": 0.0,
+        "recall@5": 0.0,
+        "hit@5": 0.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.16666666666666666,
+        "ndcg@10": 0.3562071871080222
+      },
+      "post": {
+        "recall@1": 0.0,
+        "hit@1": 0.0,
+        "recall@3": 0.0,
+        "hit@3": 0.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.2,
+        "ndcg@10": 0.38685280723454163
+      },
+      "confidence": 0.6803299028081754,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "24e8861e0871bc3d",
+          "doc_id": "pmkisan-revised-operational-guidelines-en",
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "e15a848bbcefeda9",
+          "doc_id": "tn-pn-2026-27-agri-ta",
+          "pages": [
+            103,
+            105
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "6bc9955f491e7d60",
+          "doc_id": "pmkisan-revised-operational-guidelines-en",
+          "pages": [
+            2,
+            3
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "21f7fb951a7ad088",
+          "doc_id": "pmkisan-revised-operational-guidelines-en",
+          "pages": [
+            4,
+            5
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "4330b617e227d29d",
+          "doc_id": "tn-pn-2026-27-agri-en",
+          "pages": [
+            77,
+            79
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-agri-en",
+          "page": 78
+        }
+      ]
+    },
+    {
+      "id": "q116",
+      "lang": "en",
+      "category": "false_premise",
+      "cross_lingual": false,
+      "pre": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "post": {
+        "recall@1": 1.0,
+        "hit@1": 1.0,
+        "recall@3": 1.0,
+        "hit@3": 1.0,
+        "recall@5": 1.0,
+        "hit@5": 1.0,
+        "recall@10": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "ndcg@10": 1.0
+      },
+      "confidence": 0.6510548458565025,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "779d351d52d3bac6",
+          "doc_id": "tn-pn-2026-27-fisheries-en",
+          "pages": [
+            25,
+            28
+          ]
+        },
+        {
+          "rank": 2,
+          "chunk_id": "a1124e0cf2d75996",
+          "doc_id": "tn-pn-2026-27-fisheries-en",
+          "pages": [
+            24,
+            26
+          ]
+        },
+        {
+          "rank": 3,
+          "chunk_id": "3a1624a69d1c3b15",
+          "doc_id": "tn-pn-2026-27-fisheries-en",
+          "pages": [
+            22,
+            24
+          ]
+        },
+        {
+          "rank": 4,
+          "chunk_id": "ceaf696286ad7d58",
+          "doc_id": "tn-pn-2026-27-fisheries-ta",
+          "pages": [
+            25,
+            27
+          ]
+        },
+        {
+          "rank": 5,
+          "chunk_id": "488388d06fec85c0",
+          "doc_id": "tn-pn-2026-27-fisheries-ta",
+          "pages": [
+            23,
+            25
+          ]
+        }
+      ],
+      "gold": [
+        {
+          "doc_id": "tn-pn-2026-27-fisheries-en",
+          "page": 26
+        }
+      ]
+    }
+  ]
+}

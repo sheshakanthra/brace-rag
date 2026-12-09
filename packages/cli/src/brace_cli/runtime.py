@@ -16,7 +16,7 @@ from qdrant_client import QdrantClient
 from brace_cli.paths import RepoPaths
 from brace_rag.index.embed import DEFAULT_MODEL, Embedder
 from brace_rag.index.qdrant_store import open_client
-from brace_rag.llm import LLM, CallRecord, LLMSettings, LLMStore, Task, build_llm
+from brace_rag.llm import LLM, CallRecord, LLMSettings, LLMStore, Patience, Task, build_llm
 from brace_rag.retrieve.rerank import DEFAULT_RERANKER, Reranker
 
 QdrantUrlOption = Annotated[
@@ -74,10 +74,12 @@ def make_llm(  # pragma: no cover - real providers
     *,
     scope: str = "",
     fresh: bool = False,
+    patience: Patience | None = None,
+    timeout_s: float | None = None,
     on_call: Callable[[CallRecord], None] | None = None,
 ) -> LLM:
     """The real chain for ``task``. Replies are cached for good. ``fresh``: ask anyway (and
-    store the reply), to measure latency."""
+    store the reply), to measure latency. ``patience`` / ``timeout_s``: the eval policy."""
     store = LLMStore(paths.root / "eval" / "cache" / "llm.sqlite")
     return build_llm(
         task,
@@ -86,6 +88,8 @@ def make_llm(  # pragma: no cover - real providers
         scope=scope,
         max_wait_s=65,
         read_cache=not fresh,
+        patience=patience,
+        timeout_s=timeout_s,
         on_call=on_call,
     )
 

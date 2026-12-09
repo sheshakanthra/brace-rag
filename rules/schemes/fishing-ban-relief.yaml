@@ -2,7 +2,9 @@
 # Fishing Ban Period Relief Assistance. DRAFT: a human verifies it with `uv run brace rules review fishing-ban-relief`.
 scheme_id: fishing-ban-relief
 version: 1
-status: draft
+status: verified
+verified_by: "Shesh"
+verified_on: 2026-12-09
 age_as_of: application_date
 
 eligibility:

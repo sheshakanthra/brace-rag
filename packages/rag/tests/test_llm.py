@@ -19,6 +19,7 @@ from brace_rag.llm import (
     LLMSettings,
     LLMStore,
     OpenAICompatible,
+    Patience,
     Prompt,
     ProviderError,
     build_chain,
@@ -99,6 +100,84 @@ def test_the_phase_05_behaviour_can_be_switched_back_on(error: ProviderError) ->
     assert len(clock.slept) == 1
 
 
+# --------------------------------------------------------------------------- eval patience
+@pytest.mark.parametrize("error", [RATE_LIMITED, OVERLOADED, TIMED_OUT, SERVER_ERROR])
+def test_eval_patience_retries_the_same_provider_with_backoff(error: ProviderError) -> None:
+    clock = Clock()
+    patience = Patience(60.0, clock=clock)
+    patience.start()
+    first = FakeProvider(error, error, error, "ok")
+    llm = make(first, FakeProvider("never"), clock=clock, patience=patience)
+    assert llm.complete(PROMPT, "hi") == "ok"
+    assert clock.slept == [2.0, 4.0, 8.0]
+
+
+def test_eval_patience_ends_at_the_question_deadline_then_fails_over() -> None:
+    clock = Clock()
+    patience = Patience(20.0, clock=clock)
+    patience.start()
+    busy = FakeProvider(*([RATE_LIMITED] * 10))
+    llm = make(busy, FakeProvider("fallback"), clock=clock, patience=patience)
+    assert llm.complete(PROMPT, "hi") == "fallback"
+    assert clock.slept == [2.0, 4.0, 8.0]  # 16 more would pass the 20 s deadline
+    # The deadline is per question: 6 s are left for the rest of it (2 + 4 fit, 8 more do not).
+    busy_again = FakeProvider(RATE_LIMITED, RATE_LIMITED, RATE_LIMITED, "x")
+    assert (
+        make(busy_again, FakeProvider("y"), clock=clock, patience=patience).complete(PROMPT, "hi")
+        == "y"
+    )
+    patience.start()  # a new question
+    assert (
+        make(FakeProvider(RATE_LIMITED, "x"), clock=clock, patience=patience).complete(PROMPT, "hi")
+        == "x"
+    )
+
+
+def test_eval_patience_honours_a_stated_wait_and_skips_the_breaker() -> None:
+    clock = Clock()
+    patience = Patience(60.0, clock=clock)
+    patience.start()
+    slow = ProviderError("HTTP 429", retryable=True, failover=True, retry_after=30.0)
+    assert (
+        make(FakeProvider(slow, "ok"), clock=clock, patience=patience).complete(PROMPT, "hi")
+        == "ok"
+    )
+    assert clock.slept == [30.0]
+    # Four failures in a row would open the breaker in the live policy; here they are waited out.
+    llm = make(FakeProvider(*([SERVER_ERROR] * 4), "ok"), clock=clock, patience=patience)
+    patience.start()
+    assert llm.complete(PROMPT, "hi") == "ok"
+
+
+def test_eval_patience_does_not_retry_client_errors() -> None:
+    clock = Clock()
+    patience = Patience(60.0, clock=clock)
+    patience.start()
+    bad = ProviderError("HTTP 400")
+    llm = make(FakeProvider(bad, "never"), FakeProvider("next"), clock=clock, patience=patience)
+    assert llm.complete(PROMPT, "hi") == "next"
+    assert clock.slept == []
+
+
+def test_a_judge_chain_can_leave_out_the_generators_family() -> None:
+    from brace_rag.llm.client import model_family
+
+    assert model_family("openai/gpt-oss-120b") == "gpt-oss"
+    assert model_family("gemini-3.6-flash") == "gemini"
+    assert model_family("qwen2.5:3b-instruct") == "qwen"
+    assert model_family("something-else") == "something-else"
+    chain = (
+        Link("groq", "openai/gpt-oss-120b", FakeProvider("groq")),
+        Link("gemini", "gemini-3.6-flash", FakeProvider("gemini")),
+    )
+    judge = LLM(chain)
+    assert judge.families == ("gpt-oss", "gemini")
+    other = judge.excluding("gpt-oss")
+    assert other.primary == "gemini:gemini-3.6-flash"
+    assert other.complete(PROMPT, "hi") == "gemini"
+    assert judge.primary == "groq:openai/gpt-oss-120b"  # the original is untouched
+
+
 def test_client_errors_are_not_retried() -> None:
     first, second = FakeProvider(ProviderError("HTTP 400"), "never"), FakeProvider("fallback")
     assert make(first, second).complete(PROMPT, "hi") == "fallback"
@@ -140,6 +219,20 @@ def test_each_call_carries_the_timeout() -> None:
     fake = FakeProvider("ok")
     make(fake, timeout_s=6.0).complete(PROMPT, "hi")
     assert fake.calls[0].timeout_s == 6.0
+
+
+def test_eval_settings_patience_and_timeout_override() -> None:
+    settings = LLMSettings(
+        _env_file=None,  # type: ignore[call-arg]
+        gen_chain="groq:m",
+        groq_api_key=SecretStr("k"),
+    )
+    assert settings.llm_eval_patience_s == 60.0
+    patience = Patience(settings.llm_eval_patience_s)
+    llm = build_llm("generate", settings, patience=patience, timeout_s=20.0)
+    assert llm._timeout == 20.0
+    assert llm._patience is patience
+    assert build_llm("generate", settings)._timeout == 8.0
 
 
 def test_task_timeouts() -> None:

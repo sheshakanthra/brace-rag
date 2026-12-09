@@ -528,3 +528,45 @@ ship gate (docs/06 §8), and an answer the judge could not check counts as a fai
 found a real leak the patterns missed ("He can receive ₹750 … because he has completed 12th standard"),
 now covered by he/she patterns in the guard lexicon (v3). It also flagged general third-person statements
 twice. The judge-audit labels (06.7) will measure how often that happens.
+
+### ADR-034 · Eval runs: patient LLM policy, golden errors scored apart, chat mode taps nothing · Accepted · 2026-12-09
+**Context:** With the live policy (ADR-031), 3 of 10 dev questions ended `SERVICE_DEGRADED` on a busy
+free-tier afternoon. That measures Gemini's load, not the system. An audit by the human also found 7
+golden items whose expectation cannot be right.
+**Decision:**
+1. **Patient policy for eval runs only** (`brace eval full | calibrate`). A 429, 503, timeout or 5xx is
+   retried on the same provider after 2, 4, 8 … s, or after its stated wait, while the question's
+   `LLM_EVAL_PATIENCE_S` (60 s, shared by every call of that question) lasts. Only then does the chain move
+   on. Requests time out after 20 s, and the circuit breaker stays out of it. Items still degraded after
+   one re-run at the end are listed as invalid and never counted. The API keeps ADR-031.
+2. **Golden errors:** `eval/golden/errata.yaml` holds the human's list (q047, q049, q055, q056, q058, q060,
+   q072) with the corrected expectation. Those items are scored apart and left out of every headline
+   metric; `golden.yaml` stays exactly as the human wrote it.
+3. **Chat mode taps nothing** (docs/06 §6). The Phase 05 smoke run passed the item's `profile` as
+   confirmed facts. The scored run passes none, so only auto-accepted facts reach the engine, and fact
+   extraction is measured against `profile`. Wizard mode (profile → engine) is measured separately.
+**Consequences:** Eval latency is not live latency; the report says so. Four golden errors are in the test
+split, so the official test run waits for the human (🛑).
+
+### ADR-035 · `eval full` writes the scored report; judges skip the generator's family · Accepted · 2026-12-09
+**Decision:**
+1. `brace eval full` scores and writes `report.md`, `report.json`, `worst_cases.md` and `answers.md` itself,
+   so the planned separate `brace eval report` command is dropped. `--split test` needs `--official`, and
+   only that run updates `eval/reports/latest.json`.
+2. The faithfulness and verdict-leak judges come from `JUDGE_CHAIN` minus the model family that wrote the
+   answer (`LLM.excluding`): Groq `gpt-oss-120b` judges Gemini answers, Gemini judges Groq answers.
+3. The judge receives `Outcome.context`, every source the answer was written from (cited or not), and the
+   engine summary `[E]`.
+4. Calibration (docs/06 §7) runs each `final_k` once at τ = 0.05 and replays higher τ from the recorded
+   confidence (`Trace.reached_tau`). That is exact, because τ only adds A4 abstentions before generation,
+   and it costs no LLM calls.
+5. **The official run describes the production chain.** Every report shows who understood and who answered
+   each item, and each provider's share of the answers. `--stop-if-dry gemini` stops the official run
+   (exit 3, nothing written) when Gemini's daily quota or budget runs out and another provider answers
+   instead. The human decided (2026-12-09) to run the test split only after Gemini's quota resets.
+6. `JUDGE_CHAIN` gains `groq:qwen/qwen3.8-27b` as its second step. On 2026-12-09 it was the only model on
+   Groq's free tier from neither the Gemini family nor the gpt-oss family. Without it, answers from the Groq
+   fallback (gpt-oss) would be judged by Gemini, or by the 3B local model once Gemini's budget is used up.
+7. `brace export web-content` writes `schemes.json` (registry + verified rules rendered in both languages,
+   with cited benefit, documents and how-to-apply lines) and copies `latest.json` to `eval-latest.json`
+   only when it comes from an official test run.

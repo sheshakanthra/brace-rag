@@ -4,7 +4,7 @@ Every provider speaks the OpenAI chat-completions protocol (Gemini, Groq and Oll
 written by a user must be PII-scrubbed (:mod:`brace_rag.pii`) before it reaches this package.
 """
 
-from brace_rag.llm.client import LLM, CallRecord, Completion
+from brace_rag.llm.client import LLM, CallRecord, Completion, Patience
 from brace_rag.llm.config import LLMSettings, Task, build_chain, build_llm
 from brace_rag.llm.prompts import Prompt, load_prompt
 from brace_rag.llm.providers import (
@@ -30,6 +30,7 @@ __all__ = [
     "LLMStore",
     "Link",
     "OpenAICompatible",
+    "Patience",
     "Prompt",
     "Provider",
     "ProviderError",

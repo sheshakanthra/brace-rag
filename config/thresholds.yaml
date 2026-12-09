@@ -1,7 +1,7 @@
 # Versioned tunables for retrieval, abstention and generation.
-# Defaults from docs/05-RAG-PIPELINE.md §14. Calibrated values (dev split only) replace them in Phase 06.
+# Defaults from docs/05-RAG-PIPELINE.md §14; tau_retrieval and final_k calibrated on dev in Phase 06 (below).
 # Bump `version` whenever any value changes; /v1/meta and every eval report record it.
-version: 2
+version: 3
 retrieval:
   prefetch_dense: 40
   prefetch_sparse: 40
@@ -11,7 +11,7 @@ retrieval:
   section_boost: 0.05
   scheme_filter_min_confidence: 0.9
 abstention:
-  tau_retrieval: 0.30
+  tau_retrieval: 0.300
   out_of_scope_min_confidence: 0.7
 generation:
   temperature: 0.1
@@ -27,3 +27,13 @@ generation:
 limits:
   question_max_chars: 1000
   max_next_questions: 3
+# Written by `brace eval calibrate` (dev split only; docs/06 §7).
+calibration:
+  date: "2026-12-09"
+  split: "dev"
+  n: 45
+  objective: "max abstention accuracy s.t. harmful <= 0.05, recall@5 within 0.01 of best"
+  value: 0.8222
+  harmful_rate: 0.0
+  recall_at_5: 0.85
+  report: "eval/reports/2026-12-09-50e4e4f-calibration/calibration.md"

@@ -2,7 +2,9 @@
 # Scholarship schemes for Backward Classes, Most Backward Classes and Denotified Communities students. DRAFT: a human verifies it with `uv run brace rules review bc-mbc-scholarships`.
 scheme_id: bc-mbc-scholarships
 version: 1
-status: draft
+status: verified
+verified_by: "Shesh"
+verified_on: 2026-12-09
 age_as_of: application_date
 
 eligibility:

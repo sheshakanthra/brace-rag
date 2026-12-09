@@ -2,7 +2,9 @@
 # Pension to Poor Unmarried Women of age 50 years and above. DRAFT: a human verifies it with `uv run brace rules review tn-unmarried-women-pension`.
 scheme_id: tn-unmarried-women-pension
 version: 1
-status: draft
+status: verified
+verified_by: "Shesh"
+verified_on: 2026-12-09
 age_as_of: application_date
 
 eligibility:

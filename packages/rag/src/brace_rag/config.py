@@ -1,6 +1,8 @@
 """Typed loaders for versioned tunables in ``config/`` (thresholds are data, not code)."""
 
+from datetime import date
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
@@ -54,6 +56,19 @@ class Limits(_Strict):
     max_next_questions: int = Field(gt=0)
 
 
+class Calibration(_Strict):
+    """How ``tau_retrieval`` and ``final_k`` were chosen (``brace eval calibrate``, docs/06 §7)."""
+
+    date: date
+    split: Literal["dev"]
+    n: int = Field(ge=0)
+    objective: str
+    value: float = Field(ge=0, le=1)
+    harmful_rate: float | None = Field(default=None, ge=0, le=1)
+    recall_at_5: float | None = Field(default=None, ge=0, le=1)
+    report: str
+
+
 class Thresholds(_Strict):
     """Schema of ``config/thresholds.yaml``. ``version`` is bumped whenever a value changes."""
 
@@ -62,6 +77,7 @@ class Thresholds(_Strict):
     abstention: AbstentionThresholds
     generation: GenerationThresholds
     limits: Limits
+    calibration: Calibration | None = None
 
 
 def load_thresholds(path: Path) -> Thresholds:

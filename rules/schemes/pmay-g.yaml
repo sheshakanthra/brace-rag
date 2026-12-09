@@ -2,7 +2,9 @@
 # Pradhan Mantri Awaas Yojana - Gramin. DRAFT: a human verifies it with `uv run brace rules review pmay-g`.
 scheme_id: pmay-g
 version: 1
-status: draft
+status: verified
+verified_by: "Shesh"
+verified_on: 2026-12-09
 age_as_of: application_date
 
 eligibility:

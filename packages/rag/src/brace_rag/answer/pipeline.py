@@ -115,6 +115,7 @@ class Trace:
     timings_ms: dict[str, float] = field(default_factory=dict)
     cached: bool = False
     thin: tuple[str, ...] = ()  # named schemes the sources cover only thinly
+    reached_tau: bool = False  # got as far as the A4 τ_retrieval check (calibration replays it)
 
 
 @dataclass(frozen=True, slots=True)
@@ -134,6 +135,7 @@ class Outcome:
     facts_used: Mapping[str, object] = field(default_factory=dict)
     proposed_facts: Mapping[str, object] = field(default_factory=dict)
     preferred: tuple[Source, ...] = ()  # newer documents that overruled older ones
+    context: tuple[Source, ...] = ()  # every source the answer was written from (eval judge)
 
     def __post_init__(self) -> None:
         if self.mode == "answer":
@@ -400,6 +402,7 @@ class AnswerPipeline:
             undecided = self._undecided(run)
             if undecided is not None:
                 return undecided
+        run.trace.reached_tau = True
         if not run.sources or (found.confidence or 0.0) < self._cfg.abstention.tau_retrieval:  # A4
             return self._stop(run, "LOW_RETRIEVAL_CONFIDENCE")
         named = set(run.targets)
@@ -550,4 +553,5 @@ class AnswerPipeline:
             facts_used=run.facts,
             proposed_facts=run.grounded.suggested,
             preferred=run.preferred,
+            context=run.sources,
         )

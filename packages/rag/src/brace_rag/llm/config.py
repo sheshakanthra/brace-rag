@@ -6,7 +6,7 @@ from typing import Any, Literal
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from brace_rag.llm.client import LLM, CallRecord
+from brace_rag.llm.client import LLM, CallRecord, Patience
 from brace_rag.llm.providers import Link, LLMError, OpenAICompatible
 from brace_rag.llm.store import LLMStore
 
@@ -42,6 +42,9 @@ class LLMSettings(BaseSettings):
     llm_timeout_generate_s: float = 8.0
     # true = Phase 05 behaviour: retry the same provider on 429/503/timeout (measurements only).
     llm_retry_same_provider: bool = False
+    # Eval runs only (`brace eval full | calibrate`): seconds one question may wait for busy
+    # providers, retrying with backoff, before the chain moves on. The API fails over at once.
+    llm_eval_patience_s: float = 60.0
 
     def chain(self, task: Task) -> str:
         """The chain spec for ``task``."""
@@ -100,19 +103,23 @@ def build_llm(
     max_wait_s: float = 5.0,
     cache: bool = True,
     read_cache: bool = True,
+    patience: Patience | None = None,
+    timeout_s: float | None = None,
     on_call: Callable[[CallRecord], None] | None = None,
 ) -> LLM:
-    """The chain for ``task`` (empty when ``LLM_ENABLED=false``)."""
+    """The chain for ``task`` (empty when ``LLM_ENABLED=false``). ``patience`` and ``timeout_s``:
+    eval runs (see :class:`Patience`); the default timeout is the task's."""
     chain = build_chain(settings.chain(task), settings) if settings.llm_enabled else ()
     return LLM(
         chain,
         store,
         budgets=settings.budgets(),
         scope=scope,
-        timeout_s=settings.timeout(task),
+        timeout_s=settings.timeout(task) if timeout_s is None else timeout_s,
         max_wait_s=max_wait_s,
         cache=cache,
         read_cache=read_cache,
         retry_same_provider=settings.llm_retry_same_provider,
+        patience=patience,
         on_call=on_call,
     )

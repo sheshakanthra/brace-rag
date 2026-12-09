@@ -2,7 +2,9 @@
 # Magalir Urimai Thittam. DRAFT: a human verifies it with `uv run brace rules review magalir-urimai-thittam`.
 scheme_id: magalir-urimai-thittam
 version: 1
-status: draft
+status: verified
+verified_by: "Shesh"
+verified_on: 2026-12-09
 age_as_of: application_date
 
 eligibility:

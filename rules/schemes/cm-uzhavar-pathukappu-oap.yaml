@@ -2,7 +2,9 @@
 # Chief Minister's Uzhavar Pathukappu Thittam (OAP). DRAFT: a human verifies it with `uv run brace rules review cm-uzhavar-pathukappu-oap`.
 scheme_id: cm-uzhavar-pathukappu-oap
 version: 1
-status: draft
+status: verified
+verified_by: "Shesh"
+verified_on: 2026-12-09
 age_as_of: application_date
 
 eligibility:

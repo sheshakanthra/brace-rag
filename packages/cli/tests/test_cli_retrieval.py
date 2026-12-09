@@ -1,11 +1,13 @@
 """Retrieval and answer commands end to end in a scratch repo with fake models and embedded Qdrant:
 index build / status / export / load / alias, search, eval retrieval / latency / bakeoff, and
-(Phase 05) eval full / tanglish with a scripted LLM.
+eval full / calibrate / judge-sample / judge-agreement / tanglish and export web-content with a
+scripted LLM (Phases 05-06).
 
 The golden file written here is an invented test fixture inside tmp_path, not the golden set.
 """
 
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -13,15 +15,17 @@ import pytest
 import yaml
 from typer.testing import CliRunner
 
-from brace_cli import eval_cmd, runtime
+from brace_cli import eval_cmd, runtime, scored_eval_cmd
 from brace_cli.answer_eval_cmd import pick_items
 from brace_cli.main import app
 from brace_cli.paths import find_root
 from brace_evals.bakeoff import BakeoffConfig
 from brace_evals.golden import GoldenItem
+from brace_evals.stats import SplitConfig, split_of
+from brace_rag.config import load_thresholds
 from brace_rag.index.embed import FakeEmbedder
 from brace_rag.ingest.models import Chunk
-from brace_rag.llm import LLM, FakeProvider, Link
+from brace_rag.llm import LLM, FakeProvider, Link, LLMSettings, ProviderError
 from brace_rag.retrieve.rerank import FakeReranker
 
 runner = CliRunner()
@@ -303,74 +307,241 @@ UNDERSTOOD = {
 }
 
 
+FAITHFUL = json.dumps({"claims": [{"claim": "land records", "label": "supported", "source": "1"}]})
+
+
 def _script_llms(
-    monkeypatch: pytest.MonkeyPatch, answer: str | None, understood: int = 1
+    monkeypatch: pytest.MonkeyPatch, answer: str | None, understood: int = 1, runs: int = 1
 ) -> dict[str, FakeProvider]:
-    """Replace the real chains; ``answer=None`` means that every provider is down."""
+    """Replace the real chains; ``answer=None`` means that every provider is down. Identical
+    questions get cached replies, so one canned reply serves every item of one run."""
     replies = {
-        "understand": FakeProvider(*[json.dumps(UNDERSTOOD, ensure_ascii=False)] * understood),
-        "generate": FakeProvider(
-            *([json.dumps({"answer_md": answer, "citations": [1]})] if answer else [])
+        "understand": FakeProvider(
+            *[json.dumps(UNDERSTOOD, ensure_ascii=False)] * understood * runs
         ),
-        "judge": FakeProvider('{"leaks": []}'),
+        "generate": FakeProvider(
+            *([json.dumps({"answer_md": answer, "citations": [1]})] * runs if answer else [])
+        ),
+        "judge": FakeProvider(*[FAITHFUL, '{"leaks": []}'] * runs),
     }
 
     def make_llm(task: str, _paths: object, *, on_call: object = None, **_: object) -> LLM:
-        link = Link("fake", "fake-1", replies[task])
+        link = Link("fake", f"{task}-1", replies[task])  # three model families
         return LLM((link,), sleep=lambda _: None, on_call=on_call)  # type: ignore[arg-type]
 
     monkeypatch.setattr(runtime, "make_llm", make_llm)
+    monkeypatch.setattr(
+        scored_eval_cmd,
+        "eval_settings",
+        lambda: LLMSettings(_env_file=None),  # type: ignore[call-arg]
+    )
     return replies
 
 
 @pytest.fixture
 def answer_repo(scratch: Path) -> Path:
-    """The scratch repo plus what the answer pipeline loads: lexicons, rules and a golden item."""
+    """The scratch repo plus what the answer pipeline loads: lexicons, rules and golden items."""
     for path in (REPO / "config").glob("*_lexicon.yaml"):
         shutil.copy(path, scratch / "config" / path.name)
     (scratch / "rules" / "schemes").mkdir(exist_ok=True)
     thresholds = scratch / "config" / "thresholds.yaml"
     text = thresholds.read_text(encoding="utf-8")
-    assert "tau_retrieval: 0.30" in text  # the fake embedder's cosines mean nothing
-    thresholds.write_text(
-        text.replace("tau_retrieval: 0.30", "tau_retrieval: 0.0"), encoding="utf-8"
-    )
-    _golden(scratch, verified=False)
+    # The fake embedder's cosines mean nothing.
+    text, n = re.subn(r"(?m)^  tau_retrieval: [\d.]+$", "  tau_retrieval: 0.0", text)
+    assert n == 1
+    thresholds.write_text(text, encoding="utf-8")
+    _golden(scratch, verified=True)
     assert run(scratch, "index", "build")[0] == 0
     return scratch
 
 
-def test_eval_full_writes_an_unscored_report(
-    answer_repo: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def _ids(split: str) -> list[str]:
+    cfg = SplitConfig(13, 0.4)
+    return [f"t{i:03d}" for i in range(1, 9) if split_of(f"t{i:03d}", cfg) == split]
+
+
+def _report(root: Path, suffix: str) -> Path:
+    return next((root / "eval" / "reports").glob(f"*-{suffix}"))
+
+
+def test_eval_full_scores_the_dev_split(answer_repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     _script_llms(monkeypatch, "Applicants must hold land records [1].")
-    code, out = run(answer_repo, "eval", "full", "--limit", "1")
+    dev = _ids("dev")
+    code, out = run(answer_repo, "eval", "full")
     assert code == 0, out
-    report = next((answer_repo / "eval" / "reports").glob("*-dev-smoke"))
-    data = json.loads((report / "full.json").read_text(encoding="utf-8"))
-    assert data["scored"] is False
-    assert len(data["items"]) == 1
-    md = (report / "full.md").read_text(encoding="utf-8")
-    assert "not a measurement" in md
-    assert "understand@" in md
-    assert "| Verdict leaks (judge, every answer) | = 0 | 0 of 1 | ✅ | ✅ |" in md
-    assert data["verdict_leaks"]["passed"] is True
+    assert "| Faithfulness (macro) | ≥ 0.90 | 1.000" in out
+    report = _report(answer_repo, "dev")
+    md = (report / "report.md").read_text(encoding="utf-8")
+    assert "## Ship gate (docs/06 §8)" in md
+    assert "| Verdict leaks (judge, every answer) | = 0 | 0 of" in md
+    assert "| Judge κ vs human | ≥ 0.60 | not measured | - | ✅ |" in md
+    assert "Cost: ₹0" in md
+    assert "## Golden errata (excluded from every headline number)" in md
+    assert "| Excluded from every row above | - | 0 golden errata (none); 0 SERVICE_DEGRADED" in md
+    data = json.loads((report / "report.json").read_text(encoding="utf-8"))
+    assert data["n"]["scored"] == len(dev)
+    assert data["abstention"]["accuracy"] == 1.0
+    assert data["faithfulness"]["macro"] == 1.0
+    assert data["smoke"] is False
+    assert (report / "worst_cases.md").exists()
+    assert "Applicants must hold land records [1]." in (report / "answers.md").read_text("utf-8")
+    outputs = answer_repo / "eval" / "runs" / report.name / "outputs.jsonl"
+    rows = [json.loads(line) for line in outputs.read_text(encoding="utf-8").splitlines()]
+    assert rows[0]["context"]
+    assert rows[0]["faithfulness"]["judge"] == "fake:judge-1"
+    assert not (answer_repo / "eval" / "reports" / "latest.json").exists()  # dev never is
+
+    # 06.7: a stratified sample for the human, then agreement from their labels.
+    code, out = run(answer_repo, "eval", "judge-sample", "--n", "5")
+    assert code == 0, out
+    sample = next((answer_repo / "eval" / "judge_audit").glob("sample-*.csv"))
+    labels = sample.with_name(sample.name.replace("sample-", "labels-"))
+    text = sample.read_text(encoding="utf-8-sig")
+    labels.write_text(text.replace(",supported,1,,", ",supported,1,supported,"), "utf-8")
+    code, out = run(answer_repo, "eval", "judge-agreement", str(labels))
+    assert code == 0, out
+    assert f"N = {min(5, len(dev))} labelled claims" in out  # one claim per answer
+    code, out = run(answer_repo, "eval", "full", "--ids", dev[0])
+    assert code == 0, out
+    assert "N=1)" in (_report(answer_repo, "dev-smoke") / "report.md").read_text("utf-8")
 
 
-def test_eval_full_with_the_llm_down_never_answers(
+def test_eval_full_reports_golden_errors_and_degraded_items_apart(
     answer_repo: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    dev = _ids("dev")
+    _write(
+        answer_repo / "eval" / "golden" / "errata.yaml",
+        {
+            "version": 1,
+            "errata": [
+                {
+                    "id": dev[0],
+                    "golden_says": "answer",
+                    "correct_behavior": "clarify",
+                    "correct_reason": "MISSING_FACTS",
+                    "why": "invented for the test",
+                }
+            ],
+        },
+    )
     _script_llms(monkeypatch, None, understood=0)
-    code, out = run(answer_repo, "eval", "full", "--limit", "1")
+    code, out = run(answer_repo, "eval", "full")
     assert code == 0, out
-    report = next((answer_repo / "eval" / "reports").glob("*-dev-smoke"))
-    item = json.loads((report / "full.json").read_text(encoding="utf-8"))["items"][0]
-    assert item["response"]["mode"] != "answer"
+    data = json.loads((_report(answer_repo, "dev") / "report.json").read_text("utf-8"))
+    assert data["n"]["golden_errors"] == [dev[0]]
+    assert data["n"]["degraded"] == dev[1:]  # the LLM is down: invalid, never counted
+    assert data["n"]["scored"] == 0
+    assert data["golden_errors"][0]["matches_corrected"] is False
+    rows = answer_repo / "eval" / "runs" / _report(answer_repo, "dev").name / "outputs.jsonl"
+    assert json.loads(rows.read_text("utf-8").splitlines()[1])["attempts"] == 2
 
 
-def test_eval_full_keeps_the_test_split_unseen(answer_repo: Path) -> None:
-    assert run(answer_repo, "eval", "full", "--split", "test")[0] != 0
+def test_eval_full_keeps_the_test_split_for_the_official_run(
+    answer_repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert run(answer_repo, "eval", "full", "--split", "test")[0] != 0  # needs --official
+    assert run(answer_repo, "eval", "full", "--split", "x")[0] != 0
     assert run(answer_repo, "eval", "full", "--ids", "nope")[0] == 1
+    assert run(answer_repo, "eval", "calibrate", "--split", "test")[0] != 0
+    code, out = run(answer_repo, "export", "web-content")
+    assert code == 0, out
+    assert "eval-latest.json not written" in out
+    schemes = json.loads(
+        (answer_repo / "apps" / "web" / "content" / "schemes.json").read_text("utf-8")
+    )
+    assert schemes["schemes"][0]["id"] == "sample-scheme"
+    assert schemes["schemes"][0]["sources"][0]["url"].startswith("https://")
+    _script_llms(monkeypatch, "Applicants must hold land records [1].")
+    code, out = run(answer_repo, "eval", "full", "--split", "test", "--official")
+    assert code == 0, out
+    latest = json.loads((answer_repo / "eval" / "reports" / "latest.json").read_text("utf-8"))
+    assert latest["split"] == "test"
+    assert latest["n"]["scored"] == len(_ids("test"))
+    code, out = run(answer_repo, "export", "web-content")
+    assert code == 0, out
+    exported = answer_repo / "apps" / "web" / "content" / "eval-latest.json"
+    assert json.loads(exported.read_text("utf-8"))["run_id"] == latest["run_id"]
+
+
+def test_eval_full_stops_when_the_primary_provider_runs_dry(
+    answer_repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    answer = json.dumps({"answer_md": "Applicants must hold land records [1].", "citations": [1]})
+    understood = json.dumps(UNDERSTOOD, ensure_ascii=False)
+
+    def make_llm(task: str, _paths: object, *, on_call: object = None, **_: object) -> LLM:
+        chain = {
+            "understand": (
+                Link("gemini", "flash", FakeProvider(understood)),
+                Link("groq", "oss", FakeProvider(understood)),
+            ),
+            # Gemini's quota is gone: groq would answer instead.
+            "generate": (
+                Link("gemini", "flash", FakeProvider(ProviderError("HTTP 429", failover=True))),
+                Link("groq", "oss", FakeProvider(answer)),
+            ),
+            "judge": (Link("judge", "j", FakeProvider(FAITHFUL, '{"leaks": []}')),),
+        }[task]
+        return LLM(chain, sleep=lambda _: None, on_call=on_call)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(runtime, "make_llm", make_llm)
+    settings = LLMSettings(_env_file=None)  # type: ignore[call-arg]
+    monkeypatch.setattr(scored_eval_cmd, "eval_settings", lambda: settings)
+    code, out = run(answer_repo, "eval", "full", "--stop-if-dry", "gemini")
+    assert code == 3, out
+    assert "gemini ran dry (HTTP 429) and groq:oss answered instead" in out
+    assert not list((answer_repo / "eval" / "reports").glob("*-dev"))  # nothing written
+    # Without the switch the chain falls back, and the report says who answered.
+    code, out = run(answer_repo, "eval", "full")
+    assert code == 0, out
+    md = (_report(answer_repo, "dev") / "report.md").read_text("utf-8")
+    assert "| groq:oss | " in md
+    assert "| 100% | " in md
+    assert "| gemini:flash | groq:oss |" in md
+    data = json.loads((_report(answer_repo, "dev") / "report.json").read_text("utf-8"))
+    assert data["providers"]["answers"] == {"groq:oss": len(_ids("dev"))}
+    # A budget too small for the run refuses to start.
+    poor = LLMSettings(_env_file=None, llm_budget_gemini_rpd=1)  # type: ignore[call-arg]
+    monkeypatch.setattr(scored_eval_cmd, "eval_settings", lambda: poor)
+    code, out = run(answer_repo, "eval", "full", "--stop-if-dry", "gemini")
+    assert code == 3
+    assert "STOPPED before starting" in out
+
+
+def test_eval_calibrate_writes_a_calibration_block(
+    answer_repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Each calibration run builds new chains (the real ones share the eval/cache/ store).
+    _script_llms(monkeypatch, "Applicants must hold land records [1].", runs=9)
+    code, out = run(answer_repo, "eval", "calibrate", "--dry-run")
+    assert code == 0, out
+    assert "chosen: final_k=" in out
+    v = load_thresholds(answer_repo / "config" / "thresholds.yaml").version  # dry run: unchanged
+    code, out = run(answer_repo, "eval", "calibrate")
+    assert code == 0, out
+    text = (answer_repo / "config" / "thresholds.yaml").read_text("utf-8")
+    assert f"version: {v + 1}" in text
+    assert "calibration:\n  date: " in text
+    assert 'split: "dev"' in text
+    t = load_thresholds(answer_repo / "config" / "thresholds.yaml")
+    assert t.calibration is not None
+    assert t.calibration.split == "dev"
+    md = (_report(answer_repo, "calibration") / "calibration.md").read_text("utf-8")
+    assert "⬅ chosen" in md
+    # A second calibration replaces the block instead of adding another.
+    assert run(answer_repo, "eval", "calibrate")[0] == 0
+    text = (answer_repo / "config" / "thresholds.yaml").read_text("utf-8")
+    assert text.count("calibration:") == 1
+    assert f"version: {v + 2}" in text
+    # --apply writes a dry run's choice without asking any LLM.
+    chosen = _report(answer_repo, "calibration") / "calibration.json"
+    code, out = run(answer_repo, "eval", "calibrate", "--apply", str(chosen))
+    assert code == 0, out
+    assert f"version: {v + 3}" in (answer_repo / "config" / "thresholds.yaml").read_text("utf-8")
+    empty = chosen.with_name("empty.json")
+    empty.write_text('{"chosen": null}', "utf-8")
+    assert run(answer_repo, "eval", "calibrate", "--apply", str(empty))[0] == 1
 
 
 def test_eval_tanglish_compares_with_and_without_the_variants(

@@ -125,16 +125,31 @@ explicitly).
 uv run brace golden validate | stats
 uv run brace golden suggest-evidence <id>              # writes eval/golden/suggestions/<id>.yaml (human accepts)
 uv run brace eval retrieval --split dev|test            # no LLM; deterministic; runs in CI
-uv run brace eval full --split dev|test [--limit N]     # full pipeline + judge; cached; local/manual
-uv run brace eval calibrate --split dev
+uv run brace eval full --split dev [--limit N|--ids …]  # full pipeline + judges, scored; cached; local/manual
+uv run brace eval full --split test --official --stop-if-dry gemini   # the one official run → latest.json
+uv run brace eval calibrate [--dry-run]                 # dev only (§7)
 uv run brace eval judge-sample --n 30 | judge-agreement <labels.csv>
-uv run brace eval report                                # writes eval/reports/<date>-<sha>/ + latest.json
-uv run brace export web-content                         # copies summary → apps/web/content/eval-latest.json
+uv run brace export web-content                         # schemes.json + latest.json → apps/web/content/
 ```
-- System outputs go to `eval/runs/<run_id>/outputs.jsonl` (gitignored). Reports go to
-  `eval/reports/<run_id>/{report.json,report.md,worst_cases.md}` (committed).
-- If any item hits `SERVICE_DEGRADED`, the run is marked **invalid** for those items. Re-run them; never
-  count them.
+- `eval full` writes the report itself (ADR-035): `eval/reports/<date>-<sha>-<split>/{report.md,
+  report.json,worst_cases.md,answers.md}` (committed); `--limit` / `--ids` runs end in `-smoke` and say
+  they are not a measurement. System outputs go to `eval/runs/<run_id>/outputs.jsonl` (gitignored).
+- If any item hits `SERVICE_DEGRADED`, it is re-run once at the end. If it is still degraded, the report
+  lists it as **invalid** and never counts it.
+- **Patient LLM policy (eval runs only).** A busy provider (HTTP 429/503, timeout, 5xx) is asked again with
+  backoff (2, 4, 8 … s) for up to `LLM_EVAL_PATIENCE_S` (60 s) per question, with the 20 s request
+  timeout, before the chain moves on. The live API keeps failing over at once (ADR-031), so eval latency is
+  not live latency.
+- **Golden errors.** `eval/golden/errata.yaml` (human-maintained) lists items whose expectation an audit
+  found wrong, with the corrected expectation. They are scored separately as *golden errors* and left out
+  of every headline metric, until the human fixes `golden.yaml` and removes the entry.
+- **Who answered.** Every report lists the model that understood and the model that answered each item,
+  and each provider's share of the answers. The official run uses `--stop-if-dry gemini`: if Gemini's daily
+  quota or budget runs out mid-run and another provider answers instead, the run stops (exit 3) and writes
+  nothing, so the official numbers always describe the production chain. It also refuses to start with
+  fewer than 2 Gemini requests per question left.
+- The judges (faithfulness, verdict leaks) never come from the model family that wrote the answer: the
+  judge chain skips that family (Groq `gpt-oss-120b` judges Gemini answers, Gemini judges Groq answers).
 - Eval chat mode simulates a user who taps nothing. Only auto-accepted facts (§ fact grounding in
   `05-RAG-PIPELINE.md` §7) reach the engine.
 
@@ -143,6 +158,11 @@ Grid-search `τ_retrieval` ∈ [0.05, 0.60] step 0.025, × `final_k` ∈ {4, 6, 
 abstention accuracy** subject to harmful-answer rate ≤ 0.05 and recall@5 within 0.01 of the best. Write
 the chosen values to `config/thresholds.yaml` (bump `version`, add a `calibration:` block with date, split,
 N and objective value). Then run **test once** and report.
+
+Each `final_k` is run once on dev with τ at the bottom of the grid. Higher τ values are replayed from the
+recorded retrieval confidence: τ only adds A4 abstentions before generation, so the replay is exact and
+costs no LLM call. Golden errors and items degraded in any run are left out. Ties go to the lower harmful
+rate, then less over-abstention, then the current `final_k`, then the middle τ of the tied run.
 
 ## 8. Ship gate (held-out test split; N_test ≥ 60)
 | Metric | Target | Required |

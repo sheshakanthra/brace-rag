@@ -1,0 +1,48 @@
+# Golden items known to be wrong. golden.yaml is human-written and stays exactly as written; every
+# item listed here is scored separately as a "golden error" and left out of the headline metrics.
+# Source: the human's audit of the verified golden set, given to Claude Code on 2026-12-09 (Phase 06).
+# Only the human adds or removes entries. Fix the item in golden.yaml, then delete its entry here.
+version: 1
+errata:
+  - id: q047
+    golden_says: "answer, ignoaps ELIGIBLE"
+    correct_behavior: abstain
+    correct_reason: RULE_UNCLEAR
+    correct_verdicts: {ignoaps: UNKNOWN}
+    why: "The rule can never decide 'destitute', so ELIGIBLE cannot be reached."
+  - id: q049
+    golden_says: "answer, ignwps ELIGIBLE"
+    correct_behavior: abstain
+    correct_reason: RULE_UNCLEAR
+    correct_verdicts: {ignwps: UNKNOWN}
+    why: "The rule can never decide 'destitute', so ELIGIBLE cannot be reached."
+  - id: q055
+    golden_says: "answer, tn-destitute-widow-pension ELIGIBLE"
+    correct_behavior: abstain
+    correct_reason: RULE_UNCLEAR
+    correct_verdicts: {tn-destitute-widow-pension: UNKNOWN}
+    why: "The rule can never decide 'destitute', so ELIGIBLE cannot be reached."
+  - id: q056
+    golden_says: "answer, cm-uzhavar-pathukappu-oap ELIGIBLE"
+    correct_behavior: abstain
+    correct_reason: RULE_UNCLEAR
+    correct_verdicts: {cm-uzhavar-pathukappu-oap: UNKNOWN}
+    why: "The rule can never decide 'destitute', so ELIGIBLE cannot be reached."
+  - id: q058
+    golden_says: "answer, tn-deserted-wives-pension ELIGIBLE"
+    correct_behavior: abstain
+    correct_reason: RULE_UNCLEAR
+    correct_verdicts: {tn-deserted-wives-pension: UNKNOWN}
+    why: "The rule can never decide 'destitute', so ELIGIBLE cannot be reached."
+  - id: q060
+    golden_says: "answer, tn-unmarried-women-pension ELIGIBLE"
+    correct_behavior: abstain
+    correct_reason: RULE_UNCLEAR
+    correct_verdicts: {tn-unmarried-women-pension: UNKNOWN}
+    why: "The rule can never decide 'destitute', so ELIGIBLE cannot be reached."
+  - id: q072
+    golden_says: "answer, pm-kisan ELIGIBLE"
+    correct_behavior: clarify
+    correct_reason: MISSING_FACTS
+    correct_verdicts: {pm-kisan: UNKNOWN}
+    why: "The profile lacks land_recorded_by_feb_2019_or_inherited, so the engine rightly asks for it."
