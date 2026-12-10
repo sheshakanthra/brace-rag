@@ -8,6 +8,8 @@
 #   (the Tamil text layers use the legacy TAU-Marutham font and cannot be copied). A Tamil speaker must
 #   confirm them: every scheme stays needs_review: true until then.
 # - aliases.tanglish and short forms are drafts for retrieval only (never shown as facts).
+#   Query-side Latin short forms ("fishing ban", "muthulakshmi") also go in aliases.tanglish: chunk tagging
+#   at ingest reads only aliases.en/ta, so adding them leaves the index unchanged (ADR-037).
 # - Page numbers are 1-based PDF page indexes (as a PDF viewer shows them), not printed page numbers.
 version: 1
 schemes:
@@ -65,7 +67,7 @@ schemes:
     aliases:
       en: [IGNDPS, IGN-DPS, national disability pension]
       ta: []
-      tanglish: [indira gandhi maatruthiranaali oyvoothiyam]
+      tanglish: [indira gandhi maatruthiranaali oyvoothiyam, indira gandhi disability pension]
     level: central_state
     department: {en: Revenue and Disaster Management Department, ta: வருவாய் மற்றும் பேரிடர் மேலாண்மைத் துறை}
     categories: [pension, social_security, disability]
@@ -395,7 +397,7 @@ schemes:
     aliases:
       en: [MRMBS, Pradhan Mantri Matru Vandana Yojana, PMMVY, PMMVY 2.0]
       ta: [பிரதான் மந்திரி மாத்ரு வந்தனா யோஜனா]
-      tanglish: [muthulakshmi reddy magapperu nidhiyuthavi, maternity benefit scheme, matru vandana]
+      tanglish: [muthulakshmi reddy magapperu nidhiyuthavi, maternity benefit scheme, matru vandana, muthulakshmi]
     level: central_state
     department: {en: Health and Family Welfare Department, ta: மருத்துவம் மற்றும் மக்கள் நல்வாழ்வுத் துறை}
     categories: [maternity, health]
@@ -473,7 +475,7 @@ schemes:
     aliases:
       en: [fishing ban relief, ban period relief]
       ta: []
-      tanglish: [meenpidi thadaikaala nivaaranam, fishing ban nivaranam]
+      tanglish: [meenpidi thadaikaala nivaaranam, fishing ban nivaranam, fishing ban, ban relief]
     level: central_state
     department:
       en: Fisheries Department

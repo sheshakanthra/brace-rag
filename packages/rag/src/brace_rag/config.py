@@ -106,6 +106,7 @@ class FactLexicon(_Strict):
 
     version: int = Field(ge=1)
     speaker: Phrases
+    relatives: Phrases = ()
     negation: Phrases
     topic: Phrases
     numeric: dict[str, NumericCue]

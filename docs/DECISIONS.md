@@ -570,3 +570,123 @@ split, so the official test run waits for the human (🛑).
 7. `brace export web-content` writes `schemes.json` (registry + verified rules rendered in both languages,
    with cited benefit, documents and how-to-apply lines) and copies `latest.json` to `eval-latest.json`
    only when it comes from an official test run.
+
+## ADR-036: Dev fixes before the official Phase 06 run (2026-12-10)
+**Context.** The dev error analysis (Phase 06 report §6) found over-abstention and a Tamil retrieval gap.
+The human decided on five fixes and a verdict-leak rule, to be checked on dev with Groq only before the
+official test run.
+
+**Decision.**
+1. **Simulated user confirms what they said** (docs/06 §6). This is eval harness only: the proposed facts
+   that match the item's `profile` are confirmed and the question is asked again. Fact extraction is still
+   scored on the first turn, so no metric definition changes.
+2. **Intent** (`understand.md` v2): "who is scheme X for?" and "can <a group> get it?" are `scheme_info`,
+   even with "kidaikuma". A question about a particular person (the asker, "my friend …") stays
+   `eligibility`.
+3. **Thin schemes** (`answer.md` v5, rule 8): the coverage guard was right to reject q006. Both rejected
+   drafts said the scheme "is for" the bread winner (`…க்கானது`), which is the misreading the guard
+   exists for. Cached drafts that state the document's line and say what it leaves out already pass. So
+   the prompt now tells the model how to answer "who is it for?" about a thin scheme, with an example in
+   both languages, and the guard is unchanged.
+4. **False premises** (`answer.md` v5, rule 5): when the sources contradict the question, correct the
+   premise with a citation instead of `insufficient_context`.
+5. **Row tables** (`brace_rag.ingest.rowtables`, `config/ingest.yaml` `chunk.row_tables`):
+   - Scope: the social-security pension tables of the Revenue PN 2026-27 (ta pp. 28–32, en pp. 27–31).
+   - Each table row is chunked on its own, with the header repeated.
+   - A table broken by a page end is stitched back together.
+   - A row without a serial number stays with the row before it (rows that run on, sub-rows); no cell
+     text is merged or rewritten.
+   - English Table-2.3, which was extracted as plain text, is split at its serial numbers.
+   - The rule is configured per document and page range. Applying it to every scheme table is a Phase 08
+     candidate once measured. Extraction is unchanged, so the ingest `version` stays and the page cache
+     is reused.
+   - **Thin-scheme detection** had to follow (`answer/coverage.py`): a chunk counts as a scheme's own only
+     if it is not just table lines and, when it names the scheme, says a full window (40 tokens) about it.
+     A table row, or a list of scheme names whose other entries OCR damaged, is not "about" one scheme.
+     On the old chunks the thin set is unchanged ({cm-uzhavar, nfbs, tn-destitute-widow-pension}). On
+     the new chunks it adds igndps, whose lines are now all table rows.
+6. **Verdict-leak rule** (`judge_verdict_leak.md` v2): general conditions are not a leak; applying them
+   to the person asked about is.
+
+**Consequences.**
+- Index `chunks_3629fdf9_bge-m3` (156 chunks).
+- Dev recall@5 is 0.933 excluding the 3 dev errata (was 0.850), with Tamil 0.917 (was 0.792) and the
+  Ta−En gap 0.083.
+- The prompt changes invalidate the LLM cache for every question; the official run spends its Gemini
+  quota on fresh calls, which is expected.
+
+## ADR-037: Routing and grounding fixes from the Groq dev re-run (2026-12-10)
+**Context.** The finished Groq dev re-run (`eval/reports/2026-12-10-c407476-dev/`) had 12 of 21 `answer`
+items come back as `clarify MISSING_FACTS`. The analysis was offline, with no LLM calls: the cached
+understand replies were replayed through the code. It found 3 code causes besides model noise:
+(a) the pipeline trusted `needs_eligibility` even when the intent was not `eligibility` (q116,
+`application_process`, ran the engine over all 22 schemes);
+(b) `gpt-oss-20b` still classes some general questions as eligibility, despite `understand.md` v2;
+(c) facts were lost or schemes not found on the way: "96,000" as a string, "Indira Gandhi disability
+pension" resolving to the state scheme, and "fishing ban" / "Muthulakshmi" resolving to nothing.
+
+**Decision.**
+1. **Verdicts only for eligibility questions** (`answer/understand.py`): `needs_eligibility` requires
+   `intent == "eligibility"`, as the no-LLM heuristic already did.
+2. **A question that names nobody is general** (`answer/pipeline.py`, `_general_question`). An
+   eligibility question that names no person and states no fact is answered as `scheme_info`. "Names no
+   person" means no `speaker` word and none of the new `relatives` list in `config/fact_lexicon.yaml`
+   ("Appa …", "my son"). "States no fact" means no accepted or confirmed fact. In that case the engine
+   has nothing to decide and could only ask for every fact of every scheme. The model's intent is kept in
+   `trace.intent_was`. Every `eligibility_*` dev item names a person, so none of them changes.
+3. **Numbers written as strings** (`answer/grounding.py`): "96,000", "₹1,20,000" and "62.5" are read as
+   numbers for numeric facts, before the strict `parse_value`. The value must still be the number the
+   user stated, so this fixes only the model's spelling. The engine stays strict.
+4. **Query-side aliases** (`rules/registry.yaml`, `aliases.tanglish`): igndps "indira gandhi disability
+   pension"; fishing-ban-relief "fishing ban" and "ban relief"; maternity-benefit-mrmbs "muthulakshmi".
+   They go in `tanglish` on purpose: chunk tagging at ingest reads only `en`/`ta`, so the index
+   (`chunks_3629fdf9_bge-m3`) is unchanged. Tamil-script questions still depend on `query_en` for these
+   names.
+5. **`understand.md` v3:**
+   - Intent: a question that names nobody is never eligibility.
+   - `needs_eligibility` only with intent eligibility.
+   - Facts: read every sentence. A relative word gives gender, a Tamil Nadu town gives residency, the
+     opposite of a yes/no fact gives false, and numbers are plain JSON numbers.
+   - The examples paraphrase dev failures. The test split was not looked at.
+
+**Consequences.**
+- Replayed on the 51 cached dev replies:
+  - q005, q010, q013 and q100 route as general questions.
+  - q116 routes as `application_process` with target fishing-ban-relief.
+  - q051 targets igndps, and q085 targets mrmbs.
+  - q069 accepts income 96000.
+- q042 stays eligibility: "60 vayasu" about a group is accepted as an age. Only the prompt can fix it.
+- The prompt change invalidates the understand cache for every question.
+
+## ADR-038: A rule question about a person gets the rule, then follow-up questions (2026-12-10)
+**Context.** Golden q022 ("My friend is a transgender student … Can she get Pudhumai Penn or Tamil
+Pudhalvan?") and q038 ("Who counts as a farmer's family under PM-KISAN? Can my adult son be a separate
+beneficiary?") expect an answer. The pipeline gave `clarify MISSING_FACTS`, because each describes a
+person. The human decided (Phase 06 §7.5): change the prompt, not the golden set. When the documents state
+the rule asked about, answer with that rule and its citations, then ask for any remaining facts. Clarify
+only when the person asks for a personal verdict and the deciding facts are missing. The leak rule is
+unchanged.
+
+**Decision.**
+1. **`understand.md` v4: `asks_rule`.** It is true when an eligibility question asks what a rule says:
+   who counts as something, or whether a special situation is covered, relaxed or excluded. This holds even
+   when the question is about a particular person. The code keeps it only when `needs_eligibility` is set.
+2. **Pipeline** (`_rule_first`). When the engine returns `MISSING_FACTS` and `asks_rule` is set, the
+   clarify is kept as a fallback, and the question goes on to the τ gate, generation and every guard. A
+   passing answer carries the engine's questions as `followup_questions`. The API contract already allowed
+   `mode: answer` with UNKNOWN verdicts and follow-up questions. If no answer passes (τ, insufficient
+   context, a scheme not in the sources, conflicting sources, guards failing twice, generation down), the
+   person gets exactly the clarify they got before. A fallback from a generation outage is not cached.
+3. **`answer.md` v6, rule 10.** Give the rule asked about; the app asks for the missing facts, so the
+   model does not ask for them itself. Rules 9–10 and the verdict-lock guard still forbid a personal
+   verdict.
+
+**Consequences.**
+- Regression tests for q022 and q038 use their question texts in the fixture world:
+  - rule answered with citations, follow-up questions equal to the old clarify's, verdicts UNKNOWN;
+  - a draft that states a verdict is rejected by the verdict guard, and the clarify is returned;
+  - every non-answer path falls back to the clarify.
+- A personal verdict question (`asks_rule` false) still clarifies without calling generation.
+- Whether the understand model sets `asks_rule` for q022 and q038, and not for the six
+  `eligibility_incomplete` dev items, is checked only by an LLM run. No LLM was called for this change.
+- Both prompt changes invalidate their caches.

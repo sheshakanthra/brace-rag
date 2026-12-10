@@ -26,3 +26,14 @@ chunk:
   hard_max: 700
   overlap: 60
   context_pages: 3             # registry-referenced pages +- this many are ingested (ADR-021)
+  # One chunk per table row, header repeated, tables stitched across page breaks (ADR-036). Chunking only:
+  # extraction is unchanged, so `version` stays and the page cache is reused. Revenue PN 2026-27, social
+  # security pension tables 2.2–2.5 (ta pp. 28–32 = en pp. 27–31); in English, Table-2.3 is plain text.
+  row_tables:
+    - doc_id: tn-pn-2026-27-revenue-ta
+      first_page: 28
+      last_page: 32
+    - doc_id: tn-pn-2026-27-revenue-en
+      first_page: 27
+      last_page: 31
+      flowed_header: '^(Sl\.\s*No\.?)\s+(Scheme)\s+(Eligibility Criteria)$'

@@ -6,7 +6,7 @@ import pytest
 from answer_fakes import CONFIG, LEXICONS, fake_llm, understood
 
 from brace_engine.facts import parse_facts
-from brace_rag.answer.grounding import ground_facts
+from brace_rag.answer.grounding import ground_facts, names_a_person
 from brace_rag.answer.understand import (
     Understanding,
     detect_lang,
@@ -72,6 +72,26 @@ def test_heuristic_intent(question: str, intent: str) -> None:
     u = heuristic(scrub(question), LEXICONS.intents)
     assert u.intent == intent
     assert u.needs_eligibility == (intent == "eligibility")
+
+
+@pytest.mark.parametrize("intent", ["application_process", "scheme_info", "benefit_amount"])
+def test_only_an_eligibility_question_needs_verdicts(intent: str) -> None:
+    u, _ = _understand("How do I claim it?", understood(intent=intent, needs_eligibility=True))
+    assert not u.needs_eligibility
+    u, _ = _understand("Can I get it?", understood(intent="eligibility", needs_eligibility=True))
+    assert u.needs_eligibility
+
+
+@pytest.mark.parametrize(
+    ("intent", "needs", "asks_rule"),
+    [("eligibility", True, True), ("eligibility", False, False), ("scheme_info", True, False)],
+)
+def test_asks_rule_only_on_an_eligibility_question(
+    intent: str, needs: bool, asks_rule: bool
+) -> None:
+    reply = understood(intent=intent, needs_eligibility=needs, asks_rule=True)
+    u, _ = _understand("Can my adult son be a separate beneficiary?", reply)
+    assert u.asks_rule is asks_rule
 
 
 def test_script_and_language() -> None:
@@ -156,6 +176,49 @@ def test_everything_else_is_only_suggested(question: str, fact: str, value: obje
 def test_impossible_facts_are_dropped(proposed: dict[str, object]) -> None:
     got = ground_facts("I am 64 years old and pregnant", proposed, FACTS, LEXICONS.facts)
     assert got.accepted == got.suggested == {}
+
+
+@pytest.mark.parametrize(
+    ("question", "raw", "value"),
+    [
+        ("எங்கள் குடும்பத்தின் ஆண்டு வருமானம் 96,000 ரூபாய்.", "96,000", 96000),
+        ("எங்கள் குடும்பத்தின் ஆண்டு வருமானம் 96,000 ரூபாய்.", "₹96,000", 96000),
+        ("Our family income is Rs 1,20,000 a year", "1,20,000", 120000),
+        ("I am 64 years old", "64", 64),
+    ],
+)
+def test_numbers_written_as_strings_are_read(question: str, raw: str, value: int) -> None:
+    fact = "age_years" if "years old" in question else "annual_family_income_inr"
+    got = ground_facts(question, {fact: raw}, FACTS, LEXICONS.facts)
+    assert got.accepted == {fact: value}
+
+
+@pytest.mark.parametrize("raw", ["about 96k", "96,000 per year", "96.000.000", "sixty"])
+def test_other_strings_are_still_dropped(raw: str) -> None:
+    proposed = {"annual_family_income_inr": raw}
+    got = ground_facts("Our family income is 96000 a year", proposed, FACTS, LEXICONS.facts)
+    assert got.accepted == got.suggested == {}
+
+
+def test_a_string_number_must_still_be_the_stated_one() -> None:
+    got = ground_facts("I am 64 years old", {"age_years": "46"}, FACTS, LEXICONS.facts)
+    assert got.suggested == {"age_years": 46}
+
+
+@pytest.mark.parametrize(
+    ("question", "person"),
+    [
+        ("I'm a homemaker in Tirunelveli. Can I get it?", True),
+        ("என் பையன் இன்ஜினியரிங் படிக்கிறான்", True),
+        ("Appa per la 3 acre nilam iruku. PM Kisan ku apply pannalama?", True),
+        ("Can my friend get it?", True),
+        ("What disability percentage do you need for the disability pension?", False),
+        ("திருமணம் ஆகாத பெண்களுக்கான ஓய்வூதியம் எந்த வயதிலிருந்து கிடைக்கும்?", False),
+        ("60 vayasuku mela irukura meenavarukku ban relief la central share undaa?", False),
+    ],
+)
+def test_names_a_person(question: str, person: bool) -> None:
+    assert names_a_person(question, LEXICONS.facts) is person
 
 
 def test_confirmed_facts_win() -> None:

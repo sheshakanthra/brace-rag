@@ -85,6 +85,10 @@ lexicon in `config/sections.yaml`, check accuracy against a 50-chunk labeled sam
   inside a section.
 - Never split a list item or table row. A table larger than the max is split by rows, repeating the
   header row.
+- **Row tables** (ADR-036, `ingest/rowtables.py`, `config/ingest.yaml` `chunk.row_tables`): on the
+  configured pages, every table row is a chunk of its own with the header repeated. A table broken by a
+  page end is stitched back together, and a table extracted as plain text is split at its serial numbers.
+  Used for scheme tables (one scheme per row), where a multi-row chunk dilutes every row.
 - `embed_text` = contextual header + text. The header looks like
   `[திட்டம்/Scheme: {ta} / {en} | Section: {section} | {doc title} | p.{page}]`. `text` (display) has no
   header.

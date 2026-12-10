@@ -30,7 +30,7 @@ from brace_rag.answer.generate import (
     retry_message,
     user_message,
 )
-from brace_rag.answer.grounding import Grounded, ground_facts
+from brace_rag.answer.grounding import Grounded, ground_facts, names_a_person
 from brace_rag.answer.guards import GuardReport, Guards, cited, normalize_marks
 from brace_rag.answer.numbers import Numbers, numbers_in
 from brace_rag.answer.resolve import SchemeResolver
@@ -104,6 +104,7 @@ class Trace:
     """How an outcome came about. Safe to log: no question, fact, answer or source text."""
 
     intent: str = ""
+    intent_was: str = ""  # the model's intent, when a rule replaced it (see _general_question)
     understood_by: str = ""
     input_lang: str = ""
     variants: int = 0
@@ -116,6 +117,7 @@ class Trace:
     cached: bool = False
     thin: tuple[str, ...] = ()  # named schemes the sources cover only thinly
     reached_tau: bool = False  # got as far as the A4 τ_retrieval check (calibration replays it)
+    degraded: bool = False  # generation was down (also when a rule question fell back to clarify)
 
 
 @dataclass(frozen=True, slots=True)
@@ -200,6 +202,8 @@ class _Run:
     results: tuple[SchemeResult, ...] = ()
     preferred: tuple[Source, ...] = ()
     thin_names: tuple[str, ...] = ()  # in the answer's language
+    # The clarify a rule question falls back on when its answer does not pass (see _rule_first).
+    fallback: Outcome | None = None
 
 
 class AnswerPipeline:
@@ -265,7 +269,8 @@ class AnswerPipeline:
             return replace(hit, trace=replace(hit.trace, cached=True))
         outcome = await self._answer(ask, progress)
         outcome.trace.timings_ms["total"] = self._ms(start)
-        if outcome.reason != "SERVICE_DEGRADED" and outcome.trace.understood_by == "llm":
+        fresh = outcome.reason != "SERVICE_DEGRADED" and not outcome.trace.degraded
+        if fresh and outcome.trace.understood_by == "llm":
             self._cache.put(key, outcome)
         return outcome
 
@@ -317,10 +322,11 @@ class AnswerPipeline:
             "gate", run.trace, lambda: self._gate_before_generation(run, found)
         )
         if gated is not None:
-            return gated
+            return run.fallback or gated
 
         progress("generating")
-        return await self._generate(run, progress)
+        outcome = await self._generate(run, progress)
+        return outcome if outcome.mode == "answer" else (run.fallback or outcome)
 
     async def _understand(self, ask: AskInput) -> _Run:
         trace = Trace()
@@ -330,11 +336,14 @@ class AnswerPipeline:
             trace,
             lambda: understand(question, self._qu, self._qu_prompt, self._lex.intents),
         )
-        trace.intent, trace.understood_by, trace.input_lang = u.intent, u.source, u.lang
         confirmed = {k: json_value(v) for k, v in ask.facts.items()}
         grounded = ground_facts(
             question, u.proposed_facts, self._book.ruleset.facts, self._lex.facts, confirmed
         )
+        if self._general_question(question, u, grounded, confirmed):
+            trace.intent_was = u.intent
+            u = u.model_copy(update={"intent": "scheme_info", "needs_eligibility": False})
+        trace.intent, trace.understood_by, trace.input_lang = u.intent, u.source, u.lang
         targets = ask.scheme_ids or self._targets(question, u)
         trace.targets = targets
         return _Run(
@@ -346,6 +355,23 @@ class AnswerPipeline:
             grounded=grounded,
             facts={**grounded.accepted, **confirmed},
             targets=targets,
+        )
+
+    def _general_question(
+        self,
+        question: Scrubbed,
+        u: Understanding,
+        grounded: Grounded,
+        confirmed: Mapping[str, object],
+    ) -> bool:
+        """An eligibility question that names nobody (no "I", no "my son") and states no fact is a
+        general one ("what disability percentage do you need?"): the engine would have nothing to
+        decide and could only ask for every fact of every scheme. Answer it from the documents."""
+        return (
+            u.needs_eligibility
+            and not grounded.accepted
+            and not confirmed
+            and not names_a_person(question, self._lex.facts)
         )
 
     def _targets(self, question: str, u: Understanding) -> tuple[str, ...]:
@@ -400,7 +426,7 @@ class AnswerPipeline:
             if unknown_scheme:  # a verdict on a scheme we have no rule for
                 return self._stop(run, "LOW_RETRIEVAL_CONFIDENCE")
             undecided = self._undecided(run)
-            if undecided is not None:
+            if undecided is not None and not self._rule_first(run, undecided):
                 return undecided
         run.trace.reached_tau = True
         if not run.sources or (found.confidence or 0.0) < self._cfg.abstention.tau_retrieval:  # A4
@@ -429,6 +455,18 @@ class AnswerPipeline:
             if questions:
                 return self._stop(run, "MISSING_FACTS", questions=questions)
         return self._stop(run, "RULE_UNCLEAR" if "RULE_UNCLEAR" in codes else "RULE_UNVERIFIED")
+
+    @staticmethod
+    def _rule_first(run: _Run, undecided: Outcome) -> bool:
+        """A person asks what a rule says ("my friend is a transgender student, can she get it?",
+        "can my adult son be a separate beneficiary?") and the engine still needs facts: answer
+        with the rule from the documents and ask for the facts after it. The clarify is kept: if
+        the answer does not pass every gate and guard, the person gets exactly that clarify. The
+        answer never states a verdict (answer.md rules 9-10, the verdict-lock guard)."""
+        if not run.u.asks_rule or undecided.reason != "MISSING_FACTS":
+            return False
+        run.fallback = undecided
+        return True
 
     def _conflicts(self, run: _Run) -> Outcome | None:
         """A7; or, when one document is newer, drop what the older one says."""
@@ -512,6 +550,7 @@ class AnswerPipeline:
                     lambda m=message: generate(self._gen, prompt, m, cfg.temperature),
                 )
             except LLMError:  # D1
+                run.trace.degraded = True
                 return self._stop(run, "SERVICE_DEGRADED")
             run.trace.models.append(f"{done.provider}:{done.model}")
             draft = done.value
@@ -550,6 +589,7 @@ class AnswerPipeline:
             answer_md=answer,
             citations=tuple(by_n[n] for n in sorted(cited(answer))),
             results=run.results,
+            questions=() if run.fallback is None else run.fallback.questions,
             facts_used=run.facts,
             proposed_facts=run.grounded.suggested,
             preferred=run.preferred,

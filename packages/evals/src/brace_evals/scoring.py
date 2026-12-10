@@ -142,6 +142,11 @@ def verdict_accuracy(checks: Sequence[VerdictCheck]) -> float | None:
     return _rate(sum(c.ok for c in checks), len(checks))
 
 
+def same_value(a: object, b: object) -> bool:
+    """Two fact values are the same (lists compare as sets, numbers by value)."""
+    return _same(a, b)
+
+
 def _same(a: object, b: object) -> bool:
     def canon(v: object) -> str:
         if isinstance(v, list):

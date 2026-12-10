@@ -30,6 +30,11 @@ _TANGLISH_SCALES: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\b(?:kodi|kodigal)\b", re.I), "crore"),
 )
 _BOOLS = {"yes": True, "no": False}
+_NUMERIC_TYPES = frozenset({"integer", "decimal", "money_inr"})
+# A number a model wrote as a string: "96,000", "1,20,000", "₹72,000", "Rs. 5000", "62.5".
+_NUMBER_STRING = re.compile(
+    r"(?:₹|rs\.?|inr)?\s*(?P<n>\d{1,3}(?:,\d{2,3})+|\d+)(?P<f>\.\d+)?", re.IGNORECASE
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -95,6 +100,18 @@ def _stated_values(question: str, options: Mapping[str, tuple[str, ...]], lex: F
     return out
 
 
+def _as_number(fact: Fact, raw: object) -> object:
+    """Models write 62.0 for 62, or "96,000" for 96000: undo that for numeric facts. Anything else
+    is returned as it came, for :func:`parse_value` to accept or reject. The number must still be
+    the one the user stated (:func:`_numeric_ok`), so this only fixes the model's spelling."""
+    if fact.type in _NUMERIC_TYPES and isinstance(raw, str):
+        m = _NUMBER_STRING.fullmatch(raw.strip())
+        if m is not None:
+            digits = m.group("n").replace(",", "")
+            raw = float(digits + m.group("f")) if m.group("f") else int(digits)
+    return int(raw) if isinstance(raw, float) and raw.is_integer() else raw
+
+
 def _is_grounded(
     fact_id: str, fact: Fact, value: object, question: str, about_self: bool, lex: FactLexicon
 ) -> bool:
@@ -109,6 +126,13 @@ def _is_grounded(
         return False  # nothing stated, or two values at once
     only = stated.pop()
     return value is _BOOLS[only] if fact.type == "boolean" else value == only
+
+
+def names_a_person(question: str, lexicon: FactLexicon) -> bool:
+    """The question is about a particular person: the asker ("I", "enakku") or a relative or
+    friend ("my son", "Appa ..."). False for general questions ("who is it for?")."""
+    words = tokens(normalize_numbers(question))
+    return has_any(words, lexicon.speaker) or has_any(words, lexicon.relatives)
 
 
 def ground_facts(
@@ -128,8 +152,7 @@ def ground_facts(
         fact = registry.facts.get(fact_id)
         if fact is None or raw is None or fact_id in (confirmed or {}):
             continue
-        # Models write 62.0 for 62; nothing else is coerced.
-        value = int(raw) if isinstance(raw, float) and raw.is_integer() else raw
+        value = _as_number(fact, raw)
         try:
             typed = json_value(parse_value(fact, value))
         except FactValueError:

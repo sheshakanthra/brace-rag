@@ -139,7 +139,11 @@ def test_real_registry_aliases_resolve() -> None:
     ("text", "ids"),
     [
         ("Indira Gandhi national disability pension", ["igndps"]),  # not the state scheme inside it
+        ("the central (Indira Gandhi) disability pension", ["igndps"]),
         ("is there a disability pension", ["tn-differently-abled-pension"]),
+        ("How do I claim the fishermen benefit during the fishing ban?", ["fishing-ban-relief"]),
+        ("meenavarukku ban relief la central share undaa?", ["fishing-ban-relief"]),
+        ("Can I get Muthulakshmi Reti maternity assistance?", ["maternity-benefit-mrmbs"]),
         ("pudhumai penn and tamil pudhalvan", ["pudhumai-penn", "tamil-pudhalvan"]),
         ("widow pension", []),  # close to two names, but neither of them
         ("weather today", []),

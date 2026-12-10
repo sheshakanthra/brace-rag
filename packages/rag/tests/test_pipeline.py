@@ -84,6 +84,129 @@ def test_a1_without_a_scheme_keeps_asking_after_one_no() -> None:
     assert len(out.results) == 3
 
 
+def test_an_eligibility_question_that_names_nobody_is_answered_in_general() -> None:
+    w = World([ASKS_VERDICT], [GOOD])
+    out = ask(w, "From what age is the Alpha Pension given?")
+    assert (out.mode, out.reason, out.results) == ("answer", None, ())
+    assert (out.trace.intent, out.trace.intent_was) == ("scheme_info", "eligibility")
+
+
+@pytest.mark.parametrize(
+    ("question", "facts"),
+    [
+        ("Can my son get the Alpha Pension?", {}),  # a relative
+        ("Alpha Pension kidaikuma?", {"age_years": 64}),  # a confirmed fact
+    ],
+)
+def test_a_person_or_a_fact_keeps_it_an_eligibility_question(
+    question: str, facts: dict[str, Any]
+) -> None:
+    out = ask(World([ASKS_VERDICT]), question, facts=facts)
+    assert (out.mode, out.reason) == ("clarify", "MISSING_FACTS")
+    assert out.trace.intent_was == ""
+
+
+def test_a_stated_fact_keeps_it_an_eligibility_question() -> None:
+    facts = {"age_years": 64}
+    reply = understood(intent="eligibility", needs_eligibility=True, proposed_facts=facts)
+    out = ask(World([reply]), "64 vayasu, Alpha Pension kidaikuma?")
+    assert out.reason == "MISSING_FACTS"
+    assert out.facts_used == {"age_years": 64}
+
+
+# ----------------------------------------------------------------------- rule questions (ADR-038)
+# Regressions for golden q022 and q038: a person asks what a rule says. The documents state the
+# rule, so it is answered with citations, and the engine's questions follow; no personal verdict.
+Q022 = (
+    "My friend is a transgender student who finished school in an English-medium private school. "
+    "Can she get Pudhumai Penn or Tamil Pudhalvan?"
+)
+Q038 = "Who counts as a farmer's family under PM-KISAN? Can my adult son be a separate beneficiary?"
+RULE_CASES = [
+    (
+        Q022,
+        "Alpha Pension: for transgender students the conditions are relaxed; private and "
+        "English-medium schooling also count.",
+        "For transgender students the conditions are relaxed; private and English-medium "
+        "schooling also count [1].",
+    ),
+    (
+        Q038,
+        "Alpha Pension: a family means husband, wife and minor children who own land together.",
+        "A family means husband, wife and minor children who own land together [1].",
+    ),
+]
+ASKS_RULE = understood(intent="eligibility", needs_eligibility=True, asks_rule=True)
+
+
+def _clarify_questions(question: str, text: str) -> list[str]:
+    out = ask(World([ASKS_VERDICT], found=[candidate(text)]), question)
+    assert (out.mode, out.reason) == ("clarify", "MISSING_FACTS")
+    return [q.fact_id for q in out.questions]
+
+
+@pytest.mark.parametrize(("question", "text", "rule"), RULE_CASES)
+def test_a_rule_question_is_answered_with_the_rule_and_follow_ups(
+    question: str, text: str, rule: str
+) -> None:
+    w = World([ASKS_RULE], [answered(rule)], found=[candidate(text)])
+    out = ask(w, question)
+    assert (out.mode, out.reason, out.answer_md) == ("answer", None, rule)
+    assert [s.n for s in out.citations] == [1]
+    assert [q.fact_id for q in out.questions] == _clarify_questions(question, text)
+    assert out.questions  # the facts still missing are asked after the rule
+    assert {r.verdict for r in out.results} == {"UNKNOWN"}  # no personal verdict
+
+
+@pytest.mark.parametrize(("question", "text", "rule"), RULE_CASES)
+def test_the_rule_answer_cannot_state_a_verdict(question: str, text: str, rule: str) -> None:
+    leak = answered("She is eligible for the Alpha Pension [1].")
+    w = World([ASKS_RULE], [leak] * 3, found=[candidate(text)])
+    out = ask(w, question)
+    assert (out.mode, out.reason) == ("clarify", "MISSING_FACTS")  # the clarify it falls back on
+    assert out.trace.guards == [("verdict",), ("verdict",)]  # rejected by the verdict lock
+
+
+@pytest.mark.parametrize(
+    ("generate", "found"),
+    [
+        ([answered("", insufficient_context=True)], None),  # the documents do not state the rule
+        ([], []),  # nothing retrieved
+        ([LIE, LIE, LIE], None),  # never passes the guards
+    ],
+)
+def test_a_rule_question_without_a_passing_answer_is_a_clarify(
+    generate: list[Any], found: list[Any] | None
+) -> None:
+    w = World([ASKS_RULE], generate, found=found)
+    out = ask(w, Q038)
+    assert (out.mode, out.reason) == ("clarify", "MISSING_FACTS")
+    assert out.questions
+
+
+def test_a_rule_question_falls_back_when_generation_is_down_and_is_not_cached() -> None:
+    w = World([ASKS_RULE, ASKS_RULE], [DOWN, answered(RULE_CASES[1][2])],
+              found=[candidate(RULE_CASES[1][1])])  # fmt: skip
+    first = ask(w, Q038)
+    assert (first.mode, first.reason) == ("clarify", "MISSING_FACTS")
+    assert ask(w, Q038).mode == "answer"  # tried again, not served from the cache
+
+
+def test_a_personal_verdict_question_still_clarifies() -> None:
+    w = World([ASKS_VERDICT], [GOOD])
+    out = ask(w, "My son studies engineering. Can he get the Alpha Pension?")
+    assert (out.mode, out.reason) == ("clarify", "MISSING_FACTS")
+    assert not w.gen.calls
+
+
+def test_a_decided_rule_question_takes_the_verdict_path() -> None:
+    w = World([ASKS_RULE], [GOOD])
+    out = ask(w, "Can my mother get the Alpha Pension?",
+              facts={"age_years": 64, "marital_status": "widowed"})  # fmt: skip
+    assert [(r.scheme_id, r.verdict) for r in out.results] == [("alpha", "ELIGIBLE")]
+    assert out.questions == ()
+
+
 def test_a2_rule_unclear() -> None:
     w = World([ASKS_VERDICT], found=[candidate("Gamalon Loan text", ["gamma"])])
     out = ask(w, "Do I get the Gamalon Loan?")
@@ -125,7 +248,8 @@ def test_a4_the_model_says_the_sources_do_not_tell() -> None:
 
 
 def test_a4_verdict_on_an_unknown_scheme() -> None:
-    w = World([understood(needs_eligibility=True, scheme_mentions=["Zeta Yojana"])])
+    mentions = ["Zeta Yojana"]
+    w = World([understood(intent="eligibility", needs_eligibility=True, scheme_mentions=mentions)])
     assert ask(w, "Am I eligible for Zeta Yojana?").reason == "LOW_RETRIEVAL_CONFIDENCE"
 
 

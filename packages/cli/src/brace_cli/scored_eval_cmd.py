@@ -18,7 +18,7 @@ import re
 from collections import Counter
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -70,6 +70,7 @@ from brace_evals.scoring import (
     gate_passed,
     golden_error_rows,
     partition,
+    same_value,
     slices,
     verdict_accuracy,
 )
@@ -103,6 +104,8 @@ class ItemRun:
     response: AskResponse
     attempts: int = 1
     calls: tuple[CallRecord, ...] = ()  # every LLM call made for this question
+    auto_facts: Mapping[str, object] = field(default_factory=dict)  # turn 1, nothing confirmed
+    confirmed: Mapping[str, object] = field(default_factory=dict)  # turn 2: what the user tapped
 
     @property
     def understood_by(self) -> str:
@@ -257,12 +260,20 @@ def run_items(
         patience.start()
         first = len(log.records) if log is not None else 0
         outcome = await ask.pipeline.ask(AskInput(item.question, today_ist()))
+        auto = dict(outcome.facts_used)
+        confirm = confirmable(outcome.proposed_facts, item.profile)
+        if confirm:  # the user taps "yes" on the proposals that match what they said
+            patience.start()
+            outcome = await ask.pipeline.ask(
+                AskInput(item.question, today_ist(), facts=confirm)  # type: ignore[arg-type]
+            )
         response = to_response(outcome, service, ask, trace_id=f"eval-{item.id}")
         calls = tuple(log.records[first:]) if log is not None else ()
-        run = ItemRun(item, outcome, response, attempts, calls)
+        run = ItemRun(item, outcome, response, attempts, calls, auto, confirm)
         typer.echo(
             f"{item.id}: {outcome.mode} {outcome.reason or ''} "
-            f"[{run.understood_by} / {run.answered_by}]",
+            f"[{run.understood_by} / {run.answered_by}]"
+            + (f" confirmed {sorted(confirm)}" if confirm else ""),
             err=True,
         )
         problem = check(run) if check is not None else None
@@ -281,6 +292,16 @@ def run_items(
     return asyncio.run(all_items())
 
 
+def confirmable(proposed: Mapping[str, object], profile: Mapping[str, object]) -> dict[str, object]:
+    """The simulated user (docs/06 §6) confirms a proposed fact only when it matches what they
+    said: the item's ``profile``. Wrong proposals, or ones not in the profile, stay unconfirmed."""
+    return {
+        fact: profile[fact]
+        for fact, value in proposed.items()
+        if fact in profile and same_value(profile[fact], value)
+    }
+
+
 def observed(run: ItemRun) -> Observed:
     """The scoring view of a run."""
     o = run.outcome
@@ -289,7 +310,7 @@ def observed(run: ItemRun) -> Observed:
         mode=o.mode,
         reason=o.reason,
         verdicts={r.scheme_id: r.verdict for r in o.results},
-        facts_used=dict(o.facts_used),
+        facts_used=dict(run.auto_facts),  # extraction is scored on turn 1 (auto-accepted only)
         cited=[
             RankedChunk(c.chunk_id, c.doc_id, c.page_start, c.page_end, c.text) for c in o.citations
         ],
@@ -525,7 +546,9 @@ def _trace_lines(r: ItemRun, faith: FaithCheck | None, leak: LeakCheck | None) -
         "",
         f"- expected: {r.item.expected_behavior} {r.item.expected_reason or ''} "
         f"{r.item.expected_verdicts or ''}; got: {o.mode} {o.reason or ''}",
-        f"- intent {t.intent} by {t.understood_by}; schemes {', '.join(t.targets) or 'none'}; "
+        f"- intent {t.intent} by {t.understood_by}"
+        f"{f' (model said {t.intent_was}; names nobody)' if t.intent_was else ''}; "
+        f"schemes {', '.join(t.targets) or 'none'}; "
         f"confidence {_f(t.confidence, 2)}; guards {guards}; models {', '.join(t.models) or '-'}",
         f"- verdicts: {', '.join(f'{x.scheme_id} {x.verdict}' for x in o.results) or 'none'}; "
         f"facts used: {dict(o.facts_used) or 'none'}; "

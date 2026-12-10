@@ -43,6 +43,19 @@ class LayoutConfig(_Strict):
     heading_max_chars: int = Field(default=120, ge=1)
 
 
+class RowTableRule(_Strict):
+    """Pages whose tables are chunked one row per chunk, header repeated (ADR-036).
+
+    For scheme tables (one scheme per row) that a long multi-row chunk dilutes, and that break
+    across pages so later rows lose their header. ``flowed_header`` is a regex for the header line
+    of a table extracted as plain text: the numbered paragraphs after it become its rows."""
+
+    doc_id: str
+    first_page: int = Field(ge=1)
+    last_page: int = Field(ge=1)
+    flowed_header: str | None = None
+
+
 class ChunkConfig(_Strict):
     """Token-aware chunking (docs/05 §5)."""
 
@@ -52,6 +65,7 @@ class ChunkConfig(_Strict):
     hard_max: int = Field(default=700, ge=1)
     overlap: int = Field(default=60, ge=0)
     context_pages: int = Field(default=3, ge=0)
+    row_tables: list[RowTableRule] = Field(default_factory=lambda: list[RowTableRule]())
 
 
 class IngestConfig(_Strict):

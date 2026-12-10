@@ -553,3 +553,11 @@ def test_eval_tanglish_compares_with_and_without_the_variants(
     assert "| tanglish | 1 |" in out
     assert "fallbacks: 0" in out
     assert len(fakes["understand"].calls) == 2
+
+
+def test_the_simulated_user_confirms_only_what_they_said() -> None:
+    proposed = {"gender": "female", "age_years": 60, "student_level": "school"}
+    profile = {"gender": "female", "age_years": 61, "annual_family_income_inr": 400000}
+    assert scored_eval_cmd.confirmable(proposed, profile) == {"gender": "female"}
+    assert scored_eval_cmd.confirmable({"a": [2, 1]}, {"a": [1, 2]}) == {"a": [1, 2]}
+    assert scored_eval_cmd.confirmable(proposed, {}) == {}

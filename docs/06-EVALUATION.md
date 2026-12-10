@@ -149,9 +149,16 @@ uv run brace export web-content                         # schemes.json + latest.
   nothing, so the official numbers always describe the production chain. It also refuses to start with
   fewer than 2 Gemini requests per question left.
 - The judges (faithfulness, verdict leaks) never come from the model family that wrote the answer: the
-  judge chain skips that family (Groq `gpt-oss-120b` judges Gemini answers, Gemini judges Groq answers).
-- Eval chat mode simulates a user who taps nothing. Only auto-accepted facts (§ fact grounding in
-  `05-RAG-PIPELINE.md` §7) reach the engine.
+  judge chain skips that family (Groq `gpt-oss-120b` judges Gemini answers, Groq `qwen3.8-27b` judges
+  gpt-oss answers).
+- **Verdict leaks** (decided 2026-12-10): stating a scheme's general conditions is not a leak, even in
+  reply to "can my brother get it?"; applying them to the person asked about ("so your brother can / can't
+  get it") is. The leak judge prompt (v2) carries this rule.
+- **Eval chat mode** simulates a user who confirms what they said (ADR-036): when the answer proposes facts
+  (the "is this right?" chips), the user confirms those that match the item's `profile` (the profile is
+  what the question says), and the question is asked again with them. Wrong proposals, and facts that
+  are not in the profile, stay unconfirmed. The product is unchanged. Fact extraction P/R is still
+  measured on the first turn: auto-accepted facts only.
 
 ## 7. Calibration (dev split only)
 Grid-search `τ_retrieval` ∈ [0.05, 0.60] step 0.025, × `final_k` ∈ {4, 6, 8}. Objective: **maximize

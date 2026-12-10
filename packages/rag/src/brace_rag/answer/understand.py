@@ -47,6 +47,7 @@ class UnderstandReply(BaseModel):
     query_en: str = Field(min_length=1, max_length=MAX_QUERY_CHARS)
     query_ta: str = Field(min_length=1, max_length=MAX_QUERY_CHARS)
     needs_eligibility: bool
+    asks_rule: bool = False
     confidence: float = Field(ge=0, le=1)
 
     @field_validator("query_en")
@@ -77,6 +78,9 @@ class Understanding(BaseModel):
     query_en: str | None = None
     query_ta: str | None = None
     needs_eligibility: bool
+    # An eligibility question that asks what a rule says ("who counts as family?", the rule for
+    # transgender students): answered with that rule when the engine cannot decide yet.
+    asks_rule: bool = False
     confidence: float
     source: Literal["llm", "heuristic"]
 
@@ -150,6 +154,7 @@ def understand(
         reply = llm.complete_json(prompt, wrap_question(question), UnderstandReply).value
     except LLMError:
         return heuristic(question, lexicon)
+    eligibility = reply.needs_eligibility and reply.intent == "eligibility"
     return Understanding(
         lang=reply.lang,
         script=detect_script(question),
@@ -158,7 +163,10 @@ def understand(
         proposed_facts=reply.proposed_facts,
         query_en=unicodedata.normalize("NFC", reply.query_en),
         query_ta=unicodedata.normalize("NFC", reply.query_ta),
-        needs_eligibility=reply.needs_eligibility,
+        # Only an eligibility question gets verdicts: "How do I claim it?" with needs_eligibility
+        # set would otherwise run the engine and ask for facts instead of saying how to apply.
+        needs_eligibility=eligibility,
+        asks_rule=eligibility and reply.asks_rule,
         confidence=reply.confidence,
         source="llm",
     )

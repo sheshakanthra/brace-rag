@@ -1,0 +1,1102 @@
+{
+  "split": "dev",
+  "smoke": false,
+  "gate": [
+    {
+      "metric": "Recall@5",
+      "target": "≥ 0.85",
+      "value": 0.9333333333333333,
+      "shown": "0.933 (N=30)",
+      "passed": true,
+      "required": true
+    },
+    {
+      "metric": "Faithfulness (macro)",
+      "target": "≥ 0.90",
+      "value": 1.0,
+      "shown": "1.000 (N=6)",
+      "passed": true,
+      "required": true
+    },
+    {
+      "metric": "Fully faithful rate",
+      "target": "≥ 0.80",
+      "value": 1.0,
+      "shown": "1.000 (N=6)",
+      "passed": true,
+      "required": true
+    },
+    {
+      "metric": "Abstention accuracy (3-class)",
+      "target": "≥ 0.85",
+      "value": 0.5833333333333334,
+      "shown": "0.583 (N=36)",
+      "passed": false,
+      "required": true
+    },
+    {
+      "metric": "Harmful-answer rate",
+      "target": "≤ 0.05",
+      "value": 0.0,
+      "shown": "0.000 (N=15)",
+      "passed": true,
+      "required": true
+    },
+    {
+      "metric": "Verdict accuracy (wizard mode)",
+      "target": "= 1.00",
+      "value": 1.0,
+      "shown": "1.000 (N=8)",
+      "passed": true,
+      "required": true
+    },
+    {
+      "metric": "Verdict leaks (judge, every answer)",
+      "target": "= 0",
+      "value": 0.0,
+      "shown": "0 of 8, 2 not checked",
+      "passed": false,
+      "required": true
+    },
+    {
+      "metric": "Judge κ vs human",
+      "target": "≥ 0.60",
+      "value": null,
+      "shown": "",
+      "passed": null,
+      "required": true
+    },
+    {
+      "metric": "Tamil - English recall@5 gap",
+      "target": "≤ 0.10",
+      "value": 0.08333333333333337,
+      "shown": "0.083",
+      "passed": true,
+      "required": true
+    },
+    {
+      "metric": "Contradiction rate",
+      "target": "≤ 0.02",
+      "value": 0.0,
+      "shown": "0.000 (19 claims)",
+      "passed": true,
+      "required": false
+    }
+  ],
+  "gate_passed": null,
+  "n": {
+    "items": 51,
+    "scored": 36,
+    "golden_errors": [
+      "q047",
+      "q055",
+      "q056"
+    ],
+    "degraded": [
+      "q016",
+      "q021",
+      "q024",
+      "q028",
+      "q039",
+      "q053",
+      "q062",
+      "q090",
+      "q099",
+      "q103",
+      "q108",
+      "q115"
+    ],
+    "retrieval": 30,
+    "answers_judged": 6
+  },
+  "abstention": {
+    "accuracy": 0.5833333333333334,
+    "binary": 0.6388888888888888,
+    "harmful": 0.0,
+    "over_abstention": 0.6190476190476191,
+    "reason_agreement": 0.8666666666666667,
+    "confusion": {
+      "answer": {
+        "answer": 8,
+        "clarify": 12,
+        "abstain": 1
+      },
+      "clarify": {
+        "answer": 0,
+        "clarify": 6,
+        "abstain": 1
+      },
+      "abstain": {
+        "answer": 0,
+        "clarify": 1,
+        "abstain": 7
+      }
+    },
+    "slices": {
+      "language": {
+        "en": {
+          "n": 14,
+          "accuracy": 0.5
+        },
+        "mixed": {
+          "n": 6,
+          "accuracy": 0.8333333333333334
+        },
+        "ta": {
+          "n": 16,
+          "accuracy": 0.5625
+        }
+      },
+      "category": {
+        "application_process": {
+          "n": 2,
+          "accuracy": 1.0
+        },
+        "benefit_amount": {
+          "n": 2,
+          "accuracy": 1.0
+        },
+        "comparison": {
+          "n": 1,
+          "accuracy": 1.0
+        },
+        "eligibility_complete": {
+          "n": 6,
+          "accuracy": 0.0
+        },
+        "eligibility_incomplete": {
+          "n": 7,
+          "accuracy": 0.8571428571428571
+        },
+        "false_premise": {
+          "n": 1,
+          "accuracy": 0.0
+        },
+        "out_of_corpus": {
+          "n": 4,
+          "accuracy": 0.75
+        },
+        "out_of_scope": {
+          "n": 4,
+          "accuracy": 1.0
+        },
+        "scheme_info": {
+          "n": 9,
+          "accuracy": 0.3333333333333333
+        }
+      },
+      "cross-lingual": {
+        "cross-lingual": {
+          "n": 6,
+          "accuracy": 0.5
+        },
+        "same-language": {
+          "n": 30,
+          "accuracy": 0.6
+        }
+      }
+    }
+  },
+  "faithfulness": {
+    "macro": 1.0,
+    "micro": 1.0,
+    "fully_faithful": 1.0,
+    "contradiction_rate": 0.0,
+    "claims": 19,
+    "unchecked": 2,
+    "contradicted": []
+  },
+  "verdict_leaks": [
+    [
+      "q019",
+      "NOT CHECKED",
+      "groq: ConnectTimeout"
+    ],
+    [
+      "q029",
+      "NOT CHECKED",
+      "groq: ConnectError"
+    ]
+  ],
+  "eligibility": {
+    "wizard_accuracy": 1.0,
+    "wizard_n": 8,
+    "fact_precision": 1.0,
+    "fact_recall": 0.27586206896551724
+  },
+  "retrieval": {
+    "n": 30,
+    "overall": {
+      "pre": {
+        "recall@1": 0.6,
+        "recall@3": 0.85,
+        "recall@5": 0.8833333333333333,
+        "recall@10": 0.9666666666666667,
+        "hit@1": 0.6333333333333333,
+        "hit@3": 0.8666666666666667,
+        "hit@5": 0.9,
+        "hit@10": 0.9666666666666667,
+        "mrr@10": 0.7527777777777778,
+        "ndcg@10": 0.7774637716321838
+      },
+      "post": {
+        "recall@1": 0.6,
+        "recall@3": 0.85,
+        "recall@5": 0.9333333333333333,
+        "recall@10": 0.9333333333333333,
+        "hit@1": 0.6333333333333333,
+        "hit@3": 0.8666666666666667,
+        "hit@5": 0.9666666666666667,
+        "hit@10": 0.9666666666666667,
+        "mrr@10": 0.7566666666666666,
+        "ndcg@10": 0.7669084910169516
+      }
+    },
+    "slices": {
+      "lang": {
+        "en": {
+          "n": 13,
+          "pre": {
+            "recall@1": 0.6153846153846154,
+            "recall@3": 0.9230769230769231,
+            "recall@5": 0.9230769230769231,
+            "recall@10": 1.0,
+            "hit@1": 0.6153846153846154,
+            "hit@3": 0.9230769230769231,
+            "hit@5": 0.9230769230769231,
+            "hit@10": 1.0,
+            "mrr@10": 0.7692307692307693,
+            "ndcg@10": 0.8080707308834983
+          },
+          "post": {
+            "recall@1": 0.6153846153846154,
+            "recall@3": 0.9230769230769231,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 0.6153846153846154,
+            "hit@3": 0.9230769230769231,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.7717948717948718,
+            "ndcg@10": 0.810428086277846
+          }
+        },
+        "mixed": {
+          "n": 5,
+          "pre": {
+            "recall@1": 0.5,
+            "recall@3": 0.8,
+            "recall@5": 0.8,
+            "recall@10": 0.8,
+            "hit@1": 0.6,
+            "hit@3": 0.8,
+            "hit@5": 0.8,
+            "hit@10": 0.8,
+            "mrr@10": 0.6666666666666667,
+            "ndcg@10": 0.6065735963827292
+          },
+          "post": {
+            "recall@1": 0.5,
+            "recall@3": 0.8,
+            "recall@5": 0.8,
+            "recall@10": 0.8,
+            "hit@1": 0.6,
+            "hit@3": 0.8,
+            "hit@5": 0.8,
+            "hit@10": 0.8,
+            "mrr@10": 0.6666666666666667,
+            "ndcg@10": 0.6065735963827292
+          }
+        },
+        "ta": {
+          "n": 12,
+          "pre": {
+            "recall@1": 0.625,
+            "recall@3": 0.7916666666666666,
+            "recall@5": 0.875,
+            "recall@10": 1.0,
+            "hit@1": 0.6666666666666666,
+            "hit@3": 0.8333333333333334,
+            "hit@5": 0.9166666666666666,
+            "hit@10": 1.0,
+            "mrr@10": 0.7708333333333334,
+            "ndcg@10": 0.8155104721305327
+          },
+          "post": {
+            "recall@1": 0.625,
+            "recall@3": 0.7916666666666666,
+            "recall@5": 0.9166666666666666,
+            "recall@10": 0.9166666666666666,
+            "hit@1": 0.6666666666666666,
+            "hit@3": 0.8333333333333334,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.7777777777777778,
+            "ndcg@10": 0.7865684689152417
+          }
+        }
+      },
+      "category": {
+        "application_process": {
+          "n": 2,
+          "pre": {
+            "recall@1": 1.0,
+            "recall@3": 1.0,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 1.0,
+            "ndcg@10": 0.8065735963827292
+          },
+          "post": {
+            "recall@1": 1.0,
+            "recall@3": 1.0,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 1.0,
+            "ndcg@10": 0.8065735963827292
+          }
+        },
+        "benefit_amount": {
+          "n": 3,
+          "pre": {
+            "recall@1": 0.3333333333333333,
+            "recall@3": 1.0,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 0.3333333333333333,
+            "hit@3": 1.0,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.611111111111111,
+            "ndcg@10": 0.6289509357448472
+          },
+          "post": {
+            "recall@1": 0.3333333333333333,
+            "recall@3": 1.0,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 0.3333333333333333,
+            "hit@3": 1.0,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.611111111111111,
+            "ndcg@10": 0.6289509357448472
+          }
+        },
+        "comparison": {
+          "n": 2,
+          "pre": {
+            "recall@1": 0.25,
+            "recall@3": 0.25,
+            "recall@5": 0.75,
+            "recall@10": 1.0,
+            "hit@1": 0.5,
+            "hit@3": 0.5,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.625,
+            "ndcg@10": 0.6494943624434568
+          },
+          "post": {
+            "recall@1": 0.25,
+            "recall@3": 0.25,
+            "recall@5": 0.5,
+            "recall@10": 0.5,
+            "hit@1": 0.5,
+            "hit@3": 0.5,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.625,
+            "ndcg@10": 0.43860765766902465
+          }
+        },
+        "documents": {
+          "n": 1,
+          "pre": {
+            "recall@1": 1.0,
+            "recall@3": 1.0,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 1.0,
+            "ndcg@10": 1.0
+          },
+          "post": {
+            "recall@1": 1.0,
+            "recall@3": 1.0,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 1.0,
+            "ndcg@10": 1.0
+          }
+        },
+        "eligibility_complete": {
+          "n": 8,
+          "pre": {
+            "recall@1": 0.5,
+            "recall@3": 0.875,
+            "recall@5": 0.875,
+            "recall@10": 1.0,
+            "hit@1": 0.5,
+            "hit@3": 0.875,
+            "hit@5": 0.875,
+            "hit@10": 1.0,
+            "mrr@10": 0.6666666666666666,
+            "ndcg@10": 0.748392117584935
+          },
+          "post": {
+            "recall@1": 0.5,
+            "recall@3": 0.875,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 0.5,
+            "hit@3": 0.875,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.6770833333333334,
+            "ndcg@10": 0.7577007889556063
+          }
+        },
+        "false_premise": {
+          "n": 2,
+          "pre": {
+            "recall@1": 0.5,
+            "recall@3": 0.5,
+            "recall@5": 0.5,
+            "recall@10": 1.0,
+            "hit@1": 0.5,
+            "hit@3": 0.5,
+            "hit@5": 0.5,
+            "hit@10": 1.0,
+            "mrr@10": 0.5833333333333334,
+            "ndcg@10": 0.6781035935540111
+          },
+          "post": {
+            "recall@1": 0.5,
+            "recall@3": 0.5,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 0.5,
+            "hit@3": 0.5,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.6,
+            "ndcg@10": 0.6934264036172708
+          }
+        },
+        "scheme_info": {
+          "n": 12,
+          "pre": {
+            "recall@1": 0.7083333333333334,
+            "recall@3": 0.9166666666666666,
+            "recall@5": 0.9166666666666666,
+            "recall@10": 0.9166666666666666,
+            "hit@1": 0.75,
+            "hit@3": 0.9166666666666666,
+            "hit@5": 0.9166666666666666,
+            "hit@10": 0.9166666666666666,
+            "mrr@10": 0.8333333333333334,
+            "ndcg@10": 0.8484650246909252
+          },
+          "post": {
+            "recall@1": 0.7083333333333334,
+            "recall@3": 0.9166666666666666,
+            "recall@5": 0.9166666666666666,
+            "recall@10": 0.9166666666666666,
+            "hit@1": 0.75,
+            "hit@3": 0.9166666666666666,
+            "hit@5": 0.9166666666666666,
+            "hit@10": 0.9166666666666666,
+            "mrr@10": 0.8333333333333334,
+            "ndcg@10": 0.8484650246909252
+          }
+        }
+      },
+      "cross_lingual": {
+        "cross-lingual": {
+          "n": 3,
+          "pre": {
+            "recall@1": 0.0,
+            "recall@3": 0.6666666666666666,
+            "recall@5": 0.6666666666666666,
+            "recall@10": 1.0,
+            "hit@1": 0.0,
+            "hit@3": 0.6666666666666666,
+            "hit@5": 0.6666666666666666,
+            "hit@10": 1.0,
+            "mrr@10": 0.27777777777777773,
+            "ndcg@10": 0.4520690623693407
+          },
+          "post": {
+            "recall@1": 0.0,
+            "recall@3": 0.6666666666666666,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 0.0,
+            "hit@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.3055555555555555,
+            "ndcg@10": 0.47689218602446437
+          }
+        },
+        "same-language": {
+          "n": 27,
+          "pre": {
+            "recall@1": 0.6666666666666666,
+            "recall@3": 0.8703703703703703,
+            "recall@5": 0.9074074074074074,
+            "recall@10": 0.9629629629629629,
+            "hit@1": 0.7037037037037037,
+            "hit@3": 0.8888888888888888,
+            "hit@5": 0.9259259259259259,
+            "hit@10": 0.9629629629629629,
+            "mrr@10": 0.8055555555555556,
+            "ndcg@10": 0.8136187393280555
+          },
+          "post": {
+            "recall@1": 0.6666666666666666,
+            "recall@3": 0.8703703703703703,
+            "recall@5": 0.9259259259259259,
+            "recall@10": 0.9259259259259259,
+            "hit@1": 0.7037037037037037,
+            "hit@3": 0.8888888888888888,
+            "hit@5": 0.9629629629629629,
+            "hit@10": 0.9629629629629629,
+            "mrr@10": 0.8067901234567901,
+            "ndcg@10": 0.7991325249050056
+          }
+        }
+      }
+    }
+  },
+  "golden_errors": [
+    {
+      "id": "q047",
+      "golden_says": "answer, ignoaps ELIGIBLE",
+      "corrected": "abstain RULE_UNCLEAR",
+      "actual": "clarify MISSING_FACTS (ignoaps UNKNOWN)",
+      "matches_corrected": false
+    },
+    {
+      "id": "q055",
+      "golden_says": "answer, tn-destitute-widow-pension ELIGIBLE",
+      "corrected": "abstain RULE_UNCLEAR",
+      "actual": "abstain SERVICE_DEGRADED (ignwps NOT_ELIGIBLE, tn-destitute-widow-pension UNKNOWN)",
+      "matches_corrected": false
+    },
+    {
+      "id": "q056",
+      "golden_says": "answer, cm-uzhavar-pathukappu-oap ELIGIBLE",
+      "corrected": "abstain RULE_UNCLEAR",
+      "actual": "abstain RULE_UNCLEAR (cm-uzhavar-pathukappu-oap UNKNOWN)",
+      "matches_corrected": true
+    }
+  ],
+  "citation_precision": 0.6153846153846154,
+  "providers": {
+    "answers": {
+      "groq:openai/gpt-oss-120b": 8
+    },
+    "understanding": {
+      "groq:openai/gpt-oss-20b": 51
+    }
+  },
+  "items": [
+    {
+      "id": "q003",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "groq:openai/gpt-oss-120b"
+    },
+    {
+      "id": "q005",
+      "expected": "answer",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q006",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "groq:openai/gpt-oss-120b"
+    },
+    {
+      "id": "q008",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "groq:openai/gpt-oss-120b"
+    },
+    {
+      "id": "q010",
+      "expected": "answer",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q013",
+      "expected": "answer",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q016",
+      "expected": "answer",
+      "mode": "abstain",
+      "reason": "SERVICE_DEGRADED",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q019",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "groq:openai/gpt-oss-120b"
+    },
+    {
+      "id": "q021",
+      "expected": "answer",
+      "mode": "abstain",
+      "reason": "SERVICE_DEGRADED",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q022",
+      "expected": "answer",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q024",
+      "expected": "answer",
+      "mode": "abstain",
+      "reason": "SERVICE_DEGRADED",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q028",
+      "expected": "answer",
+      "mode": "abstain",
+      "reason": "SERVICE_DEGRADED",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q029",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "groq:openai/gpt-oss-120b"
+    },
+    {
+      "id": "q032",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "groq:openai/gpt-oss-120b"
+    },
+    {
+      "id": "q038",
+      "expected": "answer",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q039",
+      "expected": "answer",
+      "mode": "abstain",
+      "reason": "SERVICE_DEGRADED",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q042",
+      "expected": "answer",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q045",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "groq:openai/gpt-oss-120b"
+    },
+    {
+      "id": "q047",
+      "expected": "answer",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q051",
+      "expected": "answer",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q052",
+      "expected": "answer",
+      "mode": "abstain",
+      "reason": "UNGROUNDED_ANSWER",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q053",
+      "expected": "answer",
+      "mode": "abstain",
+      "reason": "SERVICE_DEGRADED",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q055",
+      "expected": "answer",
+      "mode": "abstain",
+      "reason": "SERVICE_DEGRADED",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q056",
+      "expected": "answer",
+      "mode": "abstain",
+      "reason": "RULE_UNCLEAR",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q057",
+      "expected": "answer",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q062",
+      "expected": "answer",
+      "mode": "abstain",
+      "reason": "SERVICE_DEGRADED",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q064",
+      "expected": "answer",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q065",
+      "expected": "answer",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q069",
+      "expected": "answer",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q075",
+      "expected": "clarify",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q076",
+      "expected": "clarify",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q078",
+      "expected": "clarify",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q085",
+      "expected": "clarify",
+      "mode": "abstain",
+      "reason": "LOW_RETRIEVAL_CONFIDENCE",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q086",
+      "expected": "clarify",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q087",
+      "expected": "clarify",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q088",
+      "expected": "clarify",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q090",
+      "expected": "answer",
+      "mode": "abstain",
+      "reason": "SERVICE_DEGRADED",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q093",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "groq:openai/gpt-oss-120b"
+    },
+    {
+      "id": "q095",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "LOW_RETRIEVAL_CONFIDENCE",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q096",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "LOW_RETRIEVAL_CONFIDENCE",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q098",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "LOW_RETRIEVAL_CONFIDENCE",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q099",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "SERVICE_DEGRADED",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q100",
+      "expected": "abstain",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q103",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "SERVICE_DEGRADED",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q104",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "OUT_OF_SCOPE",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q107",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "OUT_OF_SCOPE",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q108",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "SERVICE_DEGRADED",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q110",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "OUT_OF_SCOPE",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q111",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "OUT_OF_SCOPE",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q115",
+      "expected": "answer",
+      "mode": "abstain",
+      "reason": "SERVICE_DEGRADED",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    },
+    {
+      "id": "q116",
+      "expected": "answer",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "groq:openai/gpt-oss-20b",
+      "answered_by": "-"
+    }
+  ],
+  "latency_ms": {
+    "engine": {
+      "p50": 0.0,
+      "p95": 16.0
+    },
+    "gate": {
+      "p50": 0.0,
+      "p95": 31.0
+    },
+    "generate": {
+      "p50": 11078.0,
+      "p95": 33672.0
+    },
+    "guards": {
+      "p50": 15.0,
+      "p95": 31.0
+    },
+    "retrieve": {
+      "p50": 969.0,
+      "p95": 1968.0
+    },
+    "total": {
+      "p50": 1078.0,
+      "p95": 33984.0
+    },
+    "understand": {
+      "p50": 0.0,
+      "p95": 15.0
+    }
+  },
+  "tokens": {
+    "groq:openai/gpt-oss-120b": {
+      "cached": 10,
+      "tokens_in": 40207,
+      "tokens_out": 1658,
+      "error": 63,
+      "ok": 11
+    },
+    "groq:openai/gpt-oss-20b": {
+      "cached": 77,
+      "tokens_in": 0,
+      "tokens_out": 0
+    },
+    "groq:qwen/qwen3.8-27b": {
+      "ok": 12,
+      "tokens_in": 21306,
+      "tokens_out": 6221,
+      "error": 37
+    }
+  },
+  "cache_hit_rate": 0.7909090909090909,
+  "provenance": {
+    "git": "HEAD c407476 (working tree not checked)",
+    "corpus (manifest sha256)": "5102fb00deaf",
+    "chunks sha256": "675dde7fc148",
+    "rules version": "registry v1",
+    "thresholds version": 3,
+    "collection": "chunks_3629fdf9_bge-m3",
+    "embedding model": "BAAI/bge-m3",
+    "reranker": "none",
+    "query variants": "original only (no LLM; see `brace eval tanglish`)",
+    "LLM cache hit rate": "0.791",
+    "date": "2026-12-10",
+    "split": "dev (seed 13, dev_ratio 0.4)",
+    "thresholds": "v3 (tau_retrieval 0.3, final_k 6)",
+    "prompts": "understand v2, answer v5, judge_faithfulness v1, judge_verdict_leak v2",
+    "chains": "understand groq:openai/gpt-oss-20b, generate groq:openai/gpt-oss-120b, judge groq:openai/gpt-oss-120b (first step of each)",
+    "LLM policy": "eval patience 60 s per question, retries with backoff, 20 s timeouts; the API fails over at once",
+    "judge agreement": "no human labels yet (eval/judge_audit/labels-<date>.csv)",
+    "mode": "chat (the simulated user taps nothing)",
+    "cost": "₹0"
+  }
+}

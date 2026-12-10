@@ -101,11 +101,27 @@ def test_the_nfbs_table_row_is_thin() -> None:
     assert "nfbs" in thin_in_corpus(coverage, 100)
 
 
+PROSE = " ".join(f"word{i}" for i in range(60))
+
+
 def test_a_chunk_about_the_scheme_alone_is_not_thin() -> None:
-    own = payload("National Family Benefit Scheme", ["nfbs"])
+    own = payload(f"National Family Benefit Scheme {PROSE}", ["nfbs"])
     coverage = corpus_coverage([payload(NSAP_CHUNK, NSAP), own], RESOLVER)
     assert coverage["nfbs"].own_chunks == 1
     assert "nfbs" not in thin_in_corpus(coverage, 100)
+
+
+def test_a_chunk_tagged_by_its_pages_counts_as_its_own() -> None:
+    coverage = corpus_coverage([payload(PROSE, ["nfbs"])], RESOLVER)
+    assert coverage["nfbs"].own_chunks == 1
+
+
+def test_a_table_row_or_a_list_of_names_is_not_a_chunk_of_its_own() -> None:
+    row = "| Sl. No | Scheme |\n|---|---|\n| 4 | National Family Benefit Scheme, Age: 18 to 59 |"
+    listing = "1) Old age pension kittam\n\n4) National Family Benefit Scheme\n\n27\n\nEligibility"
+    coverage = corpus_coverage([payload(row, ["nfbs"]), payload(listing, ["nfbs"])], RESOLVER)
+    assert coverage["nfbs"].own_chunks == 0
+    assert "nfbs" in thin_in_corpus(coverage, 100)
 
 
 def test_zero_turns_it_off() -> None:

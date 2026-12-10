@@ -17,12 +17,14 @@ import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date
+from itertools import pairwise
 from typing import Literal
 
 from brace_rag.ingest.config import ChunkConfig
 from brace_rag.ingest.models import Chunk, ExtractionMethod
 from brace_rag.ingest.normalize import extract_numbers
 from brace_rag.ingest.repair import table_markdown
+from brace_rag.ingest.rowtables import apply_row_tables
 from brace_rag.ingest.structure import SectionLexicon, Unit, classify_section
 from brace_rag.ingest.tokens import TokenCounter
 
@@ -155,11 +157,21 @@ def pack(units: Sequence[Unit], count: TokenCounter, cfg: ChunkConfig) -> list[l
         current = carry
         tokens = sum(count(u.text) for u in carry)
 
+    group = ""
     for unit in units:
         prev = current[-1] if current else None
-        if prev is not None and unit.page > prev.page + 1:
+        if unit.group != group:  # a row group starts or ends: it is a chunk of its own
+            close(with_overlap=False)
+            if group:
+                current, tokens = [], 0
+            group = unit.group
+        elif prev is not None and unit.page > prev.page + 1 and not unit.group:
             close(with_overlap=False)
             current, tokens = [], 0
+        if unit.group:
+            current.append(unit)
+            tokens += count(unit.text)
+            continue
         if unit.kind == "heading":
             if tokens >= cfg.target_min:
                 close(with_overlap=False)
@@ -231,6 +243,14 @@ def contextual_header(
     return f"[திட்டம்/Scheme: {scheme} | Section: {section} | {title} | {page}]"
 
 
+def _join(group: Sequence[Unit]) -> str:
+    """Units joined by blank lines; lines of one row group stay one table."""
+    out = group[0].text
+    for prev, u in pairwise(group):
+        out += ("\n" if u.group and u.group == prev.group else "\n\n") + u.text
+    return out
+
+
 def build_chunks(
     units: Sequence[Unit],
     meta: DocMeta,
@@ -242,8 +262,9 @@ def build_chunks(
     """Pack units and turn every group into a :class:`Chunk`."""
     chunks: list[Chunk] = []
     seen: set[str] = set()
+    units = apply_row_tables(units, meta.doc_id, cfg.row_tables)
     for group in pack(units, count, cfg):
-        text = "\n\n".join(u.text for u in group)
+        text = _join(group)
         first = next(u for u in group if u.kind != "heading")
         pages = (min(u.page for u in group), max(u.page for u in group))
         heading = first.heading_path[-1] if first.heading_path else ""

@@ -16,6 +16,13 @@ version: 2
 
 speaker: [i, im, my, me, we, our, us, நான், என், எனது, எனக்கு, என்னுடைய, எங்கள், எங்களுக்கு, நாங்கள், naan, nan, en,
        enakku, enaku, ennoda, engal, enga, namma]
+# A relative the question is about ("Appa per la 3 acre nilam iruku" names no speaker word). Used only to
+# tell a question about a particular person from a general one (pipeline: an eligibility question that
+# names nobody and states no fact is answered as scheme_info). Never used to accept a fact.
+relatives: [son, daughter, husband, wife, father, mother, brother, sister, friend, grandson, granddaughter, மகன்,
+            மகள், கணவர், கணவன், மனைவி, அப்பா, அம்மா, தம்பி, அண்ணன், அக்கா, தங்கை, பையன், பொண்ணு, நண்பர், நண்பன்,
+            தாத்தா, பாட்டி, magan, magal, paiyan, ponnu, appa, amma, kanavar, purushan, manaivi, thambi, akka,
+            thangachi, thatha, paati]
 negation: [not, "no", never, isnt, arent, dont, wasnt, aint, without, இல்லை, இல்ல, இல்லாத, அல்ல, அல்லாத, illa, illai,
            illaya, illada, kidayathu, kidaiyathu]
 topic: [pension, scheme, schemes, thittam, yojana, assistance, benefit, scholarship, card, welfare, ஓய்வூதிய,

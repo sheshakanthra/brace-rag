@@ -100,6 +100,7 @@ class Unit:
     rows: tuple[tuple[str, ...], ...] = field(default=())
     quality: float = 1.0
     method: ExtractionMethod = "text"
+    group: str = ""  # units sharing a group id form one chunk of their own (row tables)
 
 
 def _unit(

@@ -141,6 +141,78 @@ third (Tamil gap) is marginal at small N. The choice comes **after** the officia
 test once more), or go on to Phase 07 and fix in Phase 08. I recommend Phase 08 for every cause above,
 because none is a safety failure: harmful answers 0, contradictions 0, wizard verdicts 1.000.
 
+## 6b. Dev fixes after your decisions (2026-12-10, ADR-036)
+| Fix | Change | Evidence so far |
+|---|---|---|
+| Leak rule | `judge_verdict_leak.md` v2: general conditions are not a leak; applying them to the person is | q019/q028 not re-judged yet (the Groq run was stopped, see below) |
+| 1. Simulated user confirms | `confirmable()` in the eval harness: proposals that match `profile` are confirmed, then the question is asked again; extraction still scored on turn 1 | unit test; in the stopped run, q064/q065 confirmed their facts but still clarified (other facts still missing) |
+| 2. Intent | `understand.md` v2 | Groq `gpt-oss-20b` still calls some general questions eligibility ("What disability percentage is required for …"); Gemini, the production understander, can't be checked before the official run |
+| 3. q006 | `answer.md` v5 rule 8 (the guard was right: both rejected drafts said "is for the earner") | q006 **answered** on Groq in the first pass |
+| 4. q116 | `answer.md` v5 rule 5 | not reached: Groq `gpt-oss-20b` classed it as eligibility → clarify |
+| 5. Tamil tables | row tables, stitching, plain-text table split; thin-scheme rule follows; index `chunks_3629fdf9_bge-m3` | dev recall@5 **0.933** without errata (was 0.850); ta **0.917** (was 0.792), en 1.000; Ta−En gap **0.083** ✅ |
+
+**The Groq dev re-run did not finish, twice.** Claude Code stopped both runs for low system memory: the
+second after 22 of 51 items. In that run q006 answered, but q019 and q028 (answered before, on Gemini with
+`answer.md` v4) abstained with `LOW_RETRIEVAL_CONFIDENCE`. 19 of the 78 Groq `gpt-oss-120b` replies cached
+today set `insufficient_context`. Without a finished run I can't tell whether `answer.md` v5 or Groq
+causes it. The first run, too, was stopped during the re-ask pass. In the first pass, about 25 of 51 items were `SERVICE_DEGRADED`: Groq rate limits on
+`gpt-oss-120b`, with 60 s patience. The run wrote no report. The ~26 items that completed are cached, so a
+re-run only pays for the rest.
+
+**Cross-lingual items needed (15 / 20).** Only questions in Tamil script or English count, and only when
+the gold evidence is in the other language. Tanglish never counts. The 15 are 13 ta→en and 2 en→ta, and
+cover 10 schemes and 4 categories. Suggested 5:
+1. en → ta, scheme_info, **nfbs** (Revenue PN ta p. 32)
+2. en → ta, eligibility_incomplete, **tn-unmarried-women-pension** (Revenue PN ta p. 29)
+3. en → ta, benefit_amount, **fishing-ban-relief** or **magalir-urimai-thittam** (fisheries ta / the PN
+   that covers it)
+4. ta → en, documents, **cmchis** (HFW PN en): no cross-lingual documents item yet
+5. ta → en, scheme_info, **pm-kisan** (operational guidelines, English only)
+
+Schemes with no cross-lingual item: bc-mbc-scholarships, cmchis, da-unemployment-relief,
+fishing-ban-relief, free-sewing-machine, igndps, magalir-urimai-thittam, nfbs, pm-kisan, pmay-g,
+tn-deserted-wives-pension, tn-unmarried-women-pension. Categories missing: scheme_info, documents,
+comparison, false_premise.
+
+## 6c. Groq dev re-run, finished (2026-12-10, ADR-037)
+Your run (`eval/reports/2026-12-10-c407476-dev/`):
+- Dev recall@5 **0.933**, Ta−En gap **0.083**.
+- Faithfulness **1.0**.
+- Abstention 3-class accuracy **0.583** (N = 36).
+- 12 items degraded by Groq rate limits.
+
+**The clarify items** (19 in the matrix, plus q047, which errata scores separately). I analysed them
+offline: I read the cached understand replies and replayed them through the code, with no LLM calls.
+
+| Cause | Items | Fix | Replayed on cached replies |
+|---|---|---|---|
+| Info question routed to eligibility, names nobody (fix #2 not holding on `gpt-oss-20b`) | q005, q010, q013, q100 (and q042) | code: a question that names nobody and states no fact is answered as `scheme_info`; `understand.md` v3 | q005, q010, q013, q100 → general ✅. q042 stays eligibility: "60 vayasu" about a group is accepted as an age → prompt only |
+| Info question that describes a person | q022 ("my friend is…"), q038 ("my adult son") | your decision (§7.5) → ADR-038: `asks_rule` (`understand.md` v4); the rule is answered with citations, then follow-up questions; it falls back to the clarify if no answer passes | regression tests; the model's `asks_rule` needs an LLM run |
+| Wrong or missing scheme | q005 and q051 (Indira Gandhi disability → state scheme), q042 and q116 ("fishing ban"), q085 ("Muthulakshmi"; abstained `LOW_RETRIEVAL_CONFIDENCE`) | 4 query-side aliases in `registry.yaml` | all resolve to the gold scheme ✅ |
+| Fact the golden profile has, but QU's reply lost | q069: income **was** extracted, as the string `"96,000"`; strict parsing dropped it | code: numbers written as strings are read; the value must still be the stated one | income 96000 accepted ✅ |
+| Fact the golden profile has, but QU missed | q057 (`is_landless…: false`), q064 (gender, residency), q065 (gender), q047 (BPL; the errata item) | `understand.md` v3; facts it proposes become chips, which the simulated user confirms | needs an LLM run |
+| Correct clarify | q075, q076, q078, q086, q087, q088 | none | none |
+
+**q116: still failing, and fix #4 was never tested.**
+- What happened: QU said `application_process` but set `needs_eligibility: true`. "fishing ban" resolved
+  to no scheme, so the engine ran on all 22 schemes and asked for facts.
+- What is fixed: `needs_eligibility` now needs the eligibility intent, and the scheme now resolves.
+- What is still open: `answer.md` v5 rule 5 (correct ₹50,000 → ₹8,000) needs the Gemini dev run.
+
+**Check** (after ADR-037; for ADR-038 see below):
+- `make check`: 1130 passed, 1 skipped, plus web lint, types, i18n and Vitest.
+- `brace rules validate`: 0 errors.
+
+**ADR-038, your §7.5 decision:**
+- A person who asks what a rule says gets that rule, with its citations, and then the engine's follow-up
+  questions.
+- A clarify is used only for a personal verdict question with the deciding facts missing.
+- If no answer passes, the person gets exactly the old clarify. The leak rule is unchanged.
+- `answer.md` is v6. Its rule 10 says the app, not the model, asks for the missing facts.
+- Regression tests in `test_pipeline.py` use the q022 and q038 texts. No LLM was called.
+- `make check` after ADR-038: ruff and pyright clean; 1143 passed, 1 skipped; plus web lint, types,
+  i18n and Vitest.
+
 ## 7. 🧑 Human actions needed
 1. **Official test run (after ≈ 13:30 IST, 10 Dec).** Then say `go` and I'll run it, or run it yourself:
    ```
@@ -162,10 +234,15 @@ because none is a safety failure: harmful answers 0, contradictions 0, wizard ve
    as a leak (§6).
 4. **Golden errata:** fix the 7 items in `golden.yaml` when convenient (corrections in `errata.yaml`),
    then delete their entries there. 5 more cross-lingual items would reach the ≥ 20 target.
+5. ~~q022 and q038~~: **decided** (change the prompt, not the golden set), done in ADR-038.
 
 ## 8. Changes needing human review
 - **Under `rules/`:** 15 rule files show as modified. These are **your** verification edits; I did not touch
-  `rules/`.
+  them. **Mine (ADR-037):** `rules/registry.yaml` has 4 query-side aliases under `aliases.tanglish`
+  (igndps, fishing-ban-relief ×2, maternity-benefit-mrmbs) and a header note. No rule or `verified` flag
+  changed.
+- `config/fact_lexicon.yaml`: new `relatives` list (ADR-037). `understand.md` is v4 (`asks_rule`,
+  ADR-038), and `answer.md` is v6 (ADR-038).
 - **Under `eval/golden/`:**
   - `golden.yaml` is modified by **your** verification; I did not edit it.
   - New `errata.yaml`, containing your audit list.

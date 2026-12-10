@@ -62,6 +62,13 @@ def mention_tokens(text: str, resolver: SchemeResolver) -> dict[str, int]:
     return {scheme_id: len(idx) for scheme_id, idx in covered.items()}
 
 
+def table_only(text: str) -> bool:
+    """Only table lines: a row of a list is not a chunk *about* the scheme, even when it is the
+    only scheme in it (row tables, ADR-036, give every row a chunk of its own)."""
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    return bool(lines) and all(line.startswith("|") for line in lines)
+
+
 def corpus_coverage(
     chunks: Iterable[Mapping[str, Any]], resolver: SchemeResolver
 ) -> dict[str, SchemeCoverage]:
@@ -70,9 +77,18 @@ def corpus_coverage(
     own: dict[str, int] = {}
     for chunk in chunks:
         ids: Sequence[str] = chunk.get("scheme_ids") or ()
-        if len(ids) == 1:
+        text = str(chunk.get("text", ""))
+        mentions = mention_tokens(text, resolver)
+        # About this scheme alone: tagged with it only, not just a table row, and, if it names the
+        # scheme, saying a full window about it (a list of names whose other entries the chunker
+        # missed is not about any of them).
+        if (
+            len(ids) == 1
+            and not table_only(text)
+            and mentions.get(ids[0], WINDOW_TOKENS) >= WINDOW_TOKENS
+        ):
             own[ids[0]] = own.get(ids[0], 0) + 1
-        for scheme_id, n in mention_tokens(str(chunk.get("text", "")), resolver).items():
+        for scheme_id, n in mentions.items():
             tokens[scheme_id] = tokens.get(scheme_id, 0) + n
     return {s: SchemeCoverage(tokens.get(s, 0), own.get(s, 0)) for s in sorted({*tokens, *own})}
 
