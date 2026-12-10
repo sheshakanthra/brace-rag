@@ -154,23 +154,19 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    U(["Citizen or helper<br/>Tamil · English · Tanglish"]) -->|HTTPS| C["Caddy<br/>TLS · static files · /api proxy"]
-    C -->|static| W["Next.js static site<br/>/ta and /en"]
-    C -->|/api/*| API
-
-    subgraph API["FastAPI · brace_api"]
-        direction LR
-        QU["Query understanding<br/>language · intent · facts"]
-        ENG["Eligibility engine<br/>3-valued · deterministic"]
-        RET["Retriever<br/>bge-m3 dense + sparse · RRF"]
-        GEN["Generator<br/>grounded answer + citations"]
-        GRD["Guards<br/>citation · numbers · verdict lock"]
-    end
-
+    U(["Citizen or helper<br/>Tamil, English, Tanglish"]) -->|HTTPS| C["Caddy<br/>TLS, static files, API proxy"]
+    C -->|static pages| W["Next.js static site<br/>Tamil and English"]
+    C -->|API calls| A["FastAPI: brace_api"]
+    A --> QU["Query understanding<br/>language, intent, facts"]
+    A --> ENG["Eligibility engine<br/>3-valued, deterministic"]
+    A --> RET["Retriever<br/>bge-m3 dense + sparse, RRF"]
+    A --> GEN["Generator<br/>grounded answer + citations"]
+    GEN --> GRD["Guards<br/>citations, numbers, verdict lock"]
     ENG --> RL[["rules/*.yaml<br/>human-verified"]]
     RET --> Q[("Qdrant OSS<br/>hybrid index")]
-    QU & GEN --> LLM["LLM chain<br/>Gemini → Groq → Ollama<br/>PII scrubbed · cached"]
-    API --> S[("SQLite<br/>LLM cache · budgets · feedback")]
+    QU --> LLM["LLM chain<br/>Gemini, then Groq, then Ollama"]
+    GEN --> LLM
+    A --> S[("SQLite<br/>cache, budgets, feedback")]
 ```
 
 | Component | Responsibility |
@@ -197,7 +193,7 @@ sequenceDiagram
     participant G as Guards
 
     B->>API: POST /v1/ask/stream (question, lang, confirmed facts)
-    API-->>B: progress · understanding
+    API-->>B: progress, understanding
     API->>QU: PII-scrubbed question
     QU-->>API: language, intent, schemes, proposed facts, query_ta, query_en
     par if the question is about eligibility
@@ -207,13 +203,13 @@ sequenceDiagram
         API->>RET: Tamil + English query variants
         RET-->>API: top-k chunks + confidence
     end
-    API-->>B: progress · checking sources
+    API-->>B: progress, checking sources
     alt pre-generation abstention (missing facts, low confidence, out of scope, conflict, decision request)
         API-->>B: mode = clarify / abstain, with reason and next step
     else generate
         API->>GEN: question + numbered sources + engine verdicts (JSON)
         GEN-->>API: answer, citations
-        API->>G: citation · numeric · verdict-lock · language checks
+        API->>G: citation, numeric, verdict-lock, language checks
         alt all guards pass
             API-->>B: mode = answer
         else fail after one retry
@@ -255,12 +251,12 @@ Each scheme’s rule is a tree of `all` / `any` / `not` nodes over typed facts. 
 
 ```mermaid
 flowchart TB
-    R{{"Rule tree<br/>all · any · not"}} --> T["Every needed condition True"] --> E["✅ ELIGIBLE"]
+    R{{"Rule tree<br/>all, any, not"}} --> T["Every needed condition True"] --> E["✅ ELIGIBLE"]
     R --> F["A deciding condition False"] --> N["❌ NOT_ELIGIBLE"]
     R --> U["Undecided"] --> M{"Why?"}
-    M -->|"a fact is missing"| A1["❓ UNKNOWN · MISSING_FACTS<br/>ask the next best question"]
-    M -->|"the document itself is unclear"| A2["❓ UNKNOWN · RULE_UNCLEAR<br/>show the text, point to the office"]
-    M -->|"rule not yet human-verified"| A3["❓ UNKNOWN · RULE_UNVERIFIED"]
+    M -->|"a fact is missing"| A1["❓ UNKNOWN, MISSING_FACTS<br/>ask the next best question"]
+    M -->|"the document itself is unclear"| A2["❓ UNKNOWN, RULE_UNCLEAR<br/>show the text, point to the office"]
+    M -->|"rule not yet human-verified"| A3["❓ UNKNOWN, RULE_UNVERIFIED"]
 ```
 
 The real rule for the Differently Abled Pension Scheme (`rules/schemes/tn-differently-abled-pension.yaml`, quotes shortened):
@@ -313,26 +309,26 @@ Every condition carries a quote that is checked against the processed page text,
 
 Everything below runs on a development machine; production only serves the results.
 
+**Corpus to index**
+
 ```mermaid
 flowchart LR
-    subgraph Corpus["Corpus → index"]
-        direction LR
-        M["data/manifest.yaml<br/>official URLs · sha256"] --> F["Fetch<br/>polite, cached"]
-        F --> X["Extract<br/>PyMuPDF · Tesseract OCR<br/>Tamil repair"]
-        X --> K["Structure + chunk<br/>sections · tables · stable ids"]
-        K --> EM["Embed<br/>bge-m3 dense + sparse"]
-        EM --> IX[("Qdrant collection<br/>blue/green alias")]
-    end
-    subgraph Trust["Rules and evaluation"]
-        direction LR
-        RD["Rule drafts<br/>quotes validated on page"] --> RV["Human review CLI<br/>accept · edit · unclear"]
-        RV --> RS[["rules/*.yaml<br/>status: verified"]]
-        GS[["Golden set<br/>human-verified"]] --> EV["Eval harness"]
-        RS --> EV
-        IX --> EV
-        EV --> RP["Reports + Trust page"]
-    end
-    K --> RD
+    M["Manifest<br/>official URLs, sha256"] --> F["Fetch<br/>polite, cached"]
+    F --> X["Extract<br/>PyMuPDF, OCR,<br/>Tamil repair"]
+    X --> K["Chunk<br/>sections, table rows"]
+    K --> EM["Embed<br/>bge-m3"]
+    EM --> IX[("Qdrant<br/>blue/green alias")]
+```
+
+**Rules and evaluation**
+
+```mermaid
+flowchart LR
+    RD["Rule drafts<br/>quotes checked on page"] --> RV["Human review<br/>accept, edit, unclear"]
+    RV --> RS[["Verified rules"]]
+    RS --> EV["Eval harness"]
+    GS[["Golden set<br/>human-verified"]] --> EV
+    EV --> RP["Reports +<br/>Trust page"]
 ```
 
 - **Tamil text repair:** legacy-font PDFs are detected and repaired; scanned pages fall back to OCR, and numbers are reconciled against the PDF text layer so OCR digit errors can’t reach an answer.
@@ -629,15 +625,14 @@ Built in line with the principles of India’s Digital Personal Data Protection 
 
 ```mermaid
 flowchart LR
-    I(["Internet"]) -->|"HTTPS (Let's Encrypt)"| CD
-    subgraph VM["Oracle Cloud Always Free · Ampere A1 · 2 OCPU · 12 GB"]
-        direction LR
+    I(["Internet"]) -->|HTTPS| CD
+    subgraph VM["Oracle Cloud Always Free, Ampere A1, 2 OCPU, 12 GB"]
         CD["Caddy"] --> WEB["Static site"]
-        CD -->|/api| APIC["API container<br/>bge-m3 · engine"]
+        CD -->|API calls| APIC["API container<br/>bge-m3, engine"]
         APIC --> QD[("Qdrant")]
         APIC --> SQ[("SQLite")]
     end
-    APIC -.->|"free tier"| EXT["Gemini · Groq"]
+    APIC -.->|"free tier"| EXT["Gemini, Groq"]
     DNS["DuckDNS"] -.-> I
 ```
 
