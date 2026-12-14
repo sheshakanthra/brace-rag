@@ -1,22 +1,22 @@
 {
   "split": "test",
-  "n": 0,
+  "n": 53,
   "metrics": {
-    "recall@5": null,
-    "hit@5": null
+    "recall@5": 0.8773584905660378,
+    "hit@5": 0.8867924528301887
   },
   "provenance": {
     "golden file": "eval/golden/golden.yaml",
-    "git": "HEAD a9fc400 (working tree not checked)",
+    "git": "HEAD f6dae3b (working tree not checked)",
     "corpus (manifest sha256)": "5102fb00deaf",
-    "chunks sha256": "b7c81b0910be",
+    "chunks sha256": "675dde7fc148",
     "rules version": "registry v1",
-    "thresholds version": 1,
-    "collection": "chunks_bb9d0054_bge-m3",
+    "thresholds version": 3,
+    "collection": "chunks_3629fdf9_bge-m3",
     "embedding model": "BAAI/bge-m3",
-    "reranker": "BAAI/bge-reranker-v2-m3",
-    "query variants": "original only (LLM query_en/query_ta arrive in Phase 05)",
+    "reranker": "none",
+    "query variants": "original only (no LLM; see `brace eval tanglish`)",
     "LLM cache hit rate": "n/a (no LLM calls in retrieval eval)",
-    "date": "2026-12-03"
+    "date": "2026-12-14"
   }
 }

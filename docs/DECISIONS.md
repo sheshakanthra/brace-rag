@@ -690,3 +690,68 @@ unchanged.
 - Whether the understand model sets `asks_rule` for q022 and q038, and not for the six
   `eligibility_incomplete` dev items, is checked only by an LLM run. No LLM was called for this change.
 - Both prompt changes invalidate their caches.
+
+## ADR-039: The official Phase 06 run waits up to 180 s per question for Gemini (2026-12-14)
+**Context.** The first official test-split attempt (14 Dec, 13:31 IST, fresh Gemini day) stopped itself
+at q027 with `--stop-if-dry gemini` (exit 3, nothing scored or written). Gemini had answered 40 requests
+(attempts included) when it returned HTTP 429. One probe request per model a few minutes later got HTTP
+200 from both `gemini-3.5-flash-lite` and `gemini-3.6-flash`. So the 429 was a per-minute or overload
+limit, not the daily quota. The eval's patient policy (ADR-031) backs off 2, 4, 8, 16 s; the next 32 s wait
+would end after the 60 s patience, so it gave up after about 30 s of waiting, shorter than a minute window.
+
+**Decision.** Re-run the official test split once more with `LLM_EVAL_PATIENCE_S=180` set for that
+command only (environment, not `.env`). Nothing else changes: same prompts, chains, thresholds, index and
+`--stop-if-dry gemini`. The aborted attempt produced no numbers, so this is not a re-run to improve
+results. Replies cached during the aborted attempt are the same Gemini replies and are reused.
+
+**Consequences.**
+- The official report's latency percentiles include any time spent waiting out a 429. The Phase 06
+  report says so next to the latency figures.
+- If Gemini still runs dry, the run stops again and the official numbers wait for the next day.
+- `.env.example` keeps 60 s as the default for dev runs.
+
+## ADR-040: Hand-written components on shadcn token names, no shadcn/Radix runtime (2026-12-14)
+**Context.** `docs/07-UI-UX.md` and `docs/03-TECH-STACK.md` name shadcn/ui (Radix primitives) for the
+component layer. The home page has a first-load JS budget of 180 KB gzip. A first build already came in
+at 188.9 KB with nothing but next-intl's client provider in the root layout, before any Radix package.
+The components BRACE needs are few and simple: a dialog, radio groups, a disclosure, buttons, chips.
+
+**Decision.** Write the components by hand on native elements: `<dialog>` for the SourceDrawer,
+`<fieldset>` radio groups, `<details>`, and plain buttons. Name the CSS variables as shadcn does
+(`--background`, `--foreground`, `--primary`, `--muted`, `--border`, `--ring`, `--radius`), so a shadcn
+component added later picks up the theme without changes. Also scope `NextIntlClientProvider` to the
+pages that have client islands (check, ask, schemes, checklist). Static pages get their labels as props.
+
+**Consequences.**
+- First-load JS for `/ta` and `/en` is 176.6 KB gzip (`pnpm run size`), under budget.
+- Native `<dialog>` gives focus trapping, Esc to close and `::backdrop` without JS. The axe checks in
+  `e2e/a11y.spec.ts` cover it.
+- We own the keyboard behaviour of these few components, and the Playwright flows test it.
+- `design-system/OVERRIDES.md` records this next to the other departures from the generated MASTER.
+
+## ADR-041: Static-export serving fixes found by Lighthouse (2026-12-14)
+**Context.** Lighthouse mobile on the local static export showed three problems.
+1. Next 16's client prefetches `<route>/__next.$d$locale.check.__PAGE__.txt`, but `output: 'export'`
+   writes that file as `<route>/__next.$d$locale/check/__PAGE__.txt`. Every link in view got a 404, and
+   Best Practices dropped to 96 ("errors in console").
+2. Every ₹ in the text pulled two extra Noto Sans files, latin-ext (164 KB) and Devanagari (97 KB),
+   because Noto Sans came first in the font stack and both of its subsets declare U+20B9. A scan of every
+   exported page found ₹ (116 times) to be the only character that triggers them.
+3. There was no favicon, so `/favicon.ico` returned 404.
+
+**Decision.**
+- `pnpm build` runs `scripts/segment-aliases.mjs` after `next build`. It copies each nested segment file
+  to its dotted name: 62 aliases. Any static server works without rewrite rules, so Phase 09's Caddyfile
+  needs none.
+- The font stack puts Noto Sans Tamil first. Its preloaded Tamil subset already has ₹; Latin text still
+  falls through to Noto Sans Latin.
+- `src/app/icon.svg` is a plain tick on the primary colour, with no emblem.
+- `scripts/serve-out.mjs` gzips text responses, as Caddy's `encode` will, so local measurements see
+  realistic transfer sizes.
+- Fonts stay `display: swap` as `07` §9 says. `optional` was tried, showed no measurable gain on this
+  host, and was reverted.
+
+**Consequences.** Best Practices is 100 on the static pages. The Ask page's markdown renderer is also
+lazy-loaded (first-load JS 245.8 → 211.0 KB gzip). Local Lighthouse Performance scores swing widely
+with the host's CPU benchmark index (339–2152 on the same build). The authoritative mobile numbers come
+from PageSpeed Insights on the live URL in Phase 09.

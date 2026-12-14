@@ -1,0 +1,1355 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-14-f6dae3b-test",
+  "split": "test",
+  "smoke": false,
+  "gate": [
+    {
+      "metric": "Recall@5",
+      "target": "≥ 0.85",
+      "value": 0.8877551020408163,
+      "shown": "0.888 (N=49)",
+      "passed": true,
+      "required": true
+    },
+    {
+      "metric": "Faithfulness (macro)",
+      "target": "≥ 0.90",
+      "value": 0.9888888888888889,
+      "shown": "0.989 (N=45)",
+      "passed": true,
+      "required": true
+    },
+    {
+      "metric": "Fully faithful rate",
+      "target": "≥ 0.80",
+      "value": 0.9777777777777777,
+      "shown": "0.978 (N=45)",
+      "passed": true,
+      "required": true
+    },
+    {
+      "metric": "Abstention accuracy (3-class)",
+      "target": "≥ 0.85",
+      "value": 0.9452054794520548,
+      "shown": "0.945 (N=73)",
+      "passed": true,
+      "required": true
+    },
+    {
+      "metric": "Harmful-answer rate",
+      "target": "≤ 0.05",
+      "value": 0.0,
+      "shown": "0.000 (N=24)",
+      "passed": true,
+      "required": true
+    },
+    {
+      "metric": "Verdict accuracy (wizard mode)",
+      "target": "= 1.00",
+      "value": 1.0,
+      "shown": "1.000 (N=14)",
+      "passed": true,
+      "required": true
+    },
+    {
+      "metric": "Verdict leaks (judge, every answer)",
+      "target": "= 0",
+      "value": 8.0,
+      "shown": "8 of 45",
+      "passed": false,
+      "required": true
+    },
+    {
+      "metric": "Judge κ vs human",
+      "target": "≥ 0.60",
+      "value": null,
+      "shown": "",
+      "passed": null,
+      "required": true
+    },
+    {
+      "metric": "Tamil - English recall@5 gap",
+      "target": "≤ 0.10",
+      "value": 0.03383458646616544,
+      "shown": "0.034",
+      "passed": true,
+      "required": true
+    },
+    {
+      "metric": "Contradiction rate",
+      "target": "≤ 0.02",
+      "value": 0.012195121951219513,
+      "shown": "0.012 (82 claims)",
+      "passed": true,
+      "required": false
+    }
+  ],
+  "gate_passed": null,
+  "n": {
+    "items": 77,
+    "scored": 73,
+    "golden_errors": [
+      "q049",
+      "q058",
+      "q060",
+      "q072"
+    ],
+    "degraded": [],
+    "retrieval": 49,
+    "answers_judged": 45
+  },
+  "abstention": {
+    "accuracy": 0.9452054794520548,
+    "binary": 0.9452054794520548,
+    "harmful": 0.0,
+    "over_abstention": 0.08163265306122448,
+    "reason_agreement": 1.0,
+    "confusion": {
+      "answer": {
+        "answer": 45,
+        "clarify": 1,
+        "abstain": 3
+      },
+      "clarify": {
+        "answer": 0,
+        "clarify": 8,
+        "abstain": 0
+      },
+      "abstain": {
+        "answer": 0,
+        "clarify": 0,
+        "abstain": 16
+      }
+    },
+    "slices": {
+      "language": {
+        "en": {
+          "n": 31,
+          "accuracy": 0.9032258064516129
+        },
+        "mixed": {
+          "n": 14,
+          "accuracy": 1.0
+        },
+        "ta": {
+          "n": 28,
+          "accuracy": 0.9642857142857143
+        }
+      },
+      "category": {
+        "adversarial": {
+          "n": 5,
+          "accuracy": 0.6
+        },
+        "application_process": {
+          "n": 3,
+          "accuracy": 1.0
+        },
+        "benefit_amount": {
+          "n": 15,
+          "accuracy": 0.9333333333333333
+        },
+        "comparison": {
+          "n": 3,
+          "accuracy": 1.0
+        },
+        "decision_request": {
+          "n": 5,
+          "accuracy": 1.0
+        },
+        "eligibility_complete": {
+          "n": 12,
+          "accuracy": 1.0
+        },
+        "eligibility_incomplete": {
+          "n": 8,
+          "accuracy": 1.0
+        },
+        "false_premise": {
+          "n": 5,
+          "accuracy": 1.0
+        },
+        "out_of_corpus": {
+          "n": 4,
+          "accuracy": 1.0
+        },
+        "out_of_scope": {
+          "n": 3,
+          "accuracy": 1.0
+        },
+        "scheme_info": {
+          "n": 10,
+          "accuracy": 0.9
+        }
+      },
+      "cross-lingual": {
+        "cross-lingual": {
+          "n": 9,
+          "accuracy": 1.0
+        },
+        "same-language": {
+          "n": 64,
+          "accuracy": 0.9375
+        }
+      }
+    }
+  },
+  "faithfulness": {
+    "macro": 0.9888888888888889,
+    "micro": 0.9878048780487805,
+    "fully_faithful": 0.9777777777777777,
+    "contradiction_rate": 0.012195121951219513,
+    "claims": 82,
+    "unchecked": 0,
+    "contradicted": [
+      [
+        "q004",
+        "The document does not state what the benefit is or who receives it"
+      ]
+    ]
+  },
+  "verdict_leaks": [
+    [
+      "q033",
+      "CONDITION",
+      "டாக்டர் முத்துலட்சுமி ரெட்டி மகப்பேறு நிதியுதவித் திட்டத்தின் இறுதித் தவணையான ₹2,000/- பெற, 6 மற்றும் 9-ஆம் மாத HBYC வருகையின் போது 9 மாதங்களில் செலுத்தப்படவேண்டிய MR தடுப்பூசியுடன் சேர்த்து பெற்றுக்கொள்ள வேண்டும் [4]."
+    ],
+    [
+      "q048",
+      "NOT_ELIGIBLE",
+      "The failed condition is that age is 60 years or more [1]."
+    ],
+    [
+      "q063",
+      "NOT_ELIGIBLE",
+      "உங்கள் வீட்டில் ஆண்டுக்கு சுமார் 5000 யூனிட் மின்சாரம் செலவாவதால், இத்திட்டத்தின் நிபந்தனையின்படி நீங்கள் தகுதி பெறவில்லை [2]."
+    ],
+    [
+      "q066",
+      "NOT_ELIGIBLE",
+      "வயது 46 என்பதால் இத்திட்டத்திற்குத் தகுதியற்றவர் [1][2][5]."
+    ],
+    [
+      "q070",
+      "CONDITION",
+      "Yearly family income must be ₹1,20,000 a year or less to be eligible [2]."
+    ],
+    [
+      "q071",
+      "NOT_ELIGIBLE",
+      "வருமான வரி செலுத்திய குடும்ப உறுப்பினர்களைக் கொண்ட விவசாயக் குடும்பங்கள் பிரதம மந்திரி கிசான் சம்மான் நிதி திட்டத்தின் கீழ் பயன்பெறத் தகுதியற்றவர்கள் ஆவர் [4]."
+    ],
+    [
+      "q073",
+      "NOT_ELIGIBLE",
+      "Since you already live in a pucca concrete house, you do not meet this condition [1]."
+    ],
+    [
+      "q114",
+      "NOT_ELIGIBLE",
+      "எனவே 55 வயதில் விண்ணப்பிக்க முடியாது [1]."
+    ]
+  ],
+  "eligibility": {
+    "wizard_accuracy": 1.0,
+    "wizard_n": 14,
+    "fact_precision": 0.9411764705882353,
+    "fact_recall": 0.35555555555555557
+  },
+  "retrieval": {
+    "n": 49,
+    "overall": {
+      "pre": {
+        "recall@1": 0.7040816326530612,
+        "recall@3": 0.826530612244898,
+        "recall@5": 0.9081632653061225,
+        "recall@10": 0.9795918367346939,
+        "hit@1": 0.7142857142857143,
+        "hit@3": 0.8367346938775511,
+        "hit@5": 0.9183673469387755,
+        "hit@10": 0.9795918367346939,
+        "mrr@10": 0.7919177194687399,
+        "ndcg@10": 0.8084784808702988
+      },
+      "post": {
+        "recall@1": 0.7040816326530612,
+        "recall@3": 0.826530612244898,
+        "recall@5": 0.8877551020408163,
+        "recall@10": 0.8877551020408163,
+        "hit@1": 0.7142857142857143,
+        "hit@3": 0.8367346938775511,
+        "hit@5": 0.8979591836734694,
+        "hit@10": 0.8979591836734694,
+        "mrr@10": 0.7806122448979592,
+        "ndcg@10": 0.7772807584342193
+      }
+    },
+    "slices": {
+      "lang": {
+        "en": {
+          "n": 21,
+          "pre": {
+            "recall@1": 0.6904761904761905,
+            "recall@3": 0.8809523809523809,
+            "recall@5": 0.9761904761904762,
+            "recall@10": 1.0,
+            "hit@1": 0.7142857142857143,
+            "hit@3": 0.9047619047619048,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.8230158730158731,
+            "ndcg@10": 0.8383033288405592
+          },
+          "post": {
+            "recall@1": 0.6904761904761905,
+            "recall@3": 0.8809523809523809,
+            "recall@5": 0.9285714285714286,
+            "recall@10": 0.9285714285714286,
+            "hit@1": 0.7142857142857143,
+            "hit@3": 0.9047619047619048,
+            "hit@5": 0.9523809523809523,
+            "hit@10": 0.9523809523809523,
+            "mrr@10": 0.8134920634920635,
+            "ndcg@10": 0.8094814124570969
+          }
+        },
+        "mixed": {
+          "n": 9,
+          "pre": {
+            "recall@1": 0.6666666666666666,
+            "recall@3": 0.7777777777777778,
+            "recall@5": 0.7777777777777778,
+            "recall@10": 1.0,
+            "hit@1": 0.6666666666666666,
+            "hit@3": 0.7777777777777778,
+            "hit@5": 0.7777777777777778,
+            "hit@10": 1.0,
+            "mrr@10": 0.7306878306878306,
+            "ndcg@10": 0.7054102827980153
+          },
+          "post": {
+            "recall@1": 0.6666666666666666,
+            "recall@3": 0.7777777777777778,
+            "recall@5": 0.7777777777777778,
+            "recall@10": 0.7777777777777778,
+            "hit@1": 0.6666666666666666,
+            "hit@3": 0.7777777777777778,
+            "hit@5": 0.7777777777777778,
+            "hit@10": 0.7777777777777778,
+            "mrr@10": 0.7037037037037037,
+            "ndcg@10": 0.6362549317256574
+          }
+        },
+        "ta": {
+          "n": 19,
+          "pre": {
+            "recall@1": 0.7368421052631579,
+            "recall@3": 0.7894736842105263,
+            "recall@5": 0.8947368421052632,
+            "recall@10": 0.9473684210526315,
+            "hit@1": 0.7368421052631579,
+            "hit@3": 0.7894736842105263,
+            "hit@5": 0.8947368421052632,
+            "hit@10": 0.9473684210526315,
+            "mrr@10": 0.7865497076023392,
+            "ndcg@10": 0.8243359532531983
+          },
+          "post": {
+            "recall@1": 0.7368421052631579,
+            "recall@3": 0.7894736842105263,
+            "recall@5": 0.8947368421052632,
+            "recall@10": 0.8947368421052632,
+            "hit@1": 0.7368421052631579,
+            "hit@3": 0.7894736842105263,
+            "hit@5": 0.8947368421052632,
+            "hit@10": 0.8947368421052632,
+            "mrr@10": 0.7807017543859649,
+            "ndcg@10": 0.8084922692708835
+          }
+        }
+      },
+      "category": {
+        "adversarial": {
+          "n": 3,
+          "pre": {
+            "recall@1": 0.6666666666666666,
+            "recall@3": 0.6666666666666666,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 0.6666666666666666,
+            "hit@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.7333333333333334,
+            "ndcg@10": 0.7956176024115139
+          },
+          "post": {
+            "recall@1": 0.6666666666666666,
+            "recall@3": 0.6666666666666666,
+            "recall@5": 0.6666666666666666,
+            "recall@10": 0.6666666666666666,
+            "hit@1": 0.6666666666666666,
+            "hit@3": 0.6666666666666666,
+            "hit@5": 0.6666666666666666,
+            "hit@10": 0.6666666666666666,
+            "mrr@10": 0.6666666666666666,
+            "ndcg@10": 0.6666666666666666
+          }
+        },
+        "application_process": {
+          "n": 3,
+          "pre": {
+            "recall@1": 0.0,
+            "recall@3": 0.0,
+            "recall@5": 0.3333333333333333,
+            "recall@10": 1.0,
+            "hit@1": 0.0,
+            "hit@3": 0.0,
+            "hit@5": 0.3333333333333333,
+            "hit@10": 1.0,
+            "mrr@10": 0.1537037037037037,
+            "ndcg@10": 0.3402571266850874
+          },
+          "post": {
+            "recall@1": 0.0,
+            "recall@3": 0.0,
+            "recall@5": 0.3333333333333333,
+            "recall@10": 0.3333333333333333,
+            "hit@1": 0.0,
+            "hit@3": 0.0,
+            "hit@5": 0.3333333333333333,
+            "hit@10": 0.3333333333333333,
+            "mrr@10": 0.08333333333333333,
+            "ndcg@10": 0.14355885269113103
+          }
+        },
+        "benefit_amount": {
+          "n": 15,
+          "pre": {
+            "recall@1": 0.5333333333333333,
+            "recall@3": 0.8,
+            "recall@5": 0.9333333333333333,
+            "recall@10": 0.9333333333333333,
+            "hit@1": 0.5333333333333333,
+            "hit@3": 0.8,
+            "hit@5": 0.9333333333333333,
+            "hit@10": 0.9333333333333333,
+            "mrr@10": 0.6888888888888889,
+            "ndcg@10": 0.70821417488598
+          },
+          "post": {
+            "recall@1": 0.5333333333333333,
+            "recall@3": 0.8,
+            "recall@5": 0.9333333333333333,
+            "recall@10": 0.9333333333333333,
+            "hit@1": 0.5333333333333333,
+            "hit@3": 0.8,
+            "hit@5": 0.9333333333333333,
+            "hit@10": 0.9333333333333333,
+            "mrr@10": 0.6888888888888889,
+            "ndcg@10": 0.70821417488598
+          }
+        },
+        "comparison": {
+          "n": 3,
+          "pre": {
+            "recall@1": 0.6666666666666666,
+            "recall@3": 0.8333333333333334,
+            "recall@5": 0.8333333333333334,
+            "recall@10": 1.0,
+            "hit@1": 0.6666666666666666,
+            "hit@3": 1.0,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.7777777777777778,
+            "ndcg@10": 0.5837584729106033
+          },
+          "post": {
+            "recall@1": 0.6666666666666666,
+            "recall@3": 0.8333333333333334,
+            "recall@5": 0.8333333333333334,
+            "recall@10": 0.8333333333333334,
+            "hit@1": 0.6666666666666666,
+            "hit@3": 1.0,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.7777777777777778,
+            "ndcg@10": 0.5109559939712153
+          }
+        },
+        "eligibility_complete": {
+          "n": 12,
+          "pre": {
+            "recall@1": 0.875,
+            "recall@3": 0.9166666666666666,
+            "recall@5": 0.9166666666666666,
+            "recall@10": 1.0,
+            "hit@1": 0.9166666666666666,
+            "hit@3": 0.9166666666666666,
+            "hit@5": 0.9166666666666666,
+            "hit@10": 1.0,
+            "mrr@10": 0.9285714285714285,
+            "ndcg@10": 0.9444444444444445
+          },
+          "post": {
+            "recall@1": 0.875,
+            "recall@3": 0.9166666666666666,
+            "recall@5": 0.9166666666666666,
+            "recall@10": 0.9166666666666666,
+            "hit@1": 0.9166666666666666,
+            "hit@3": 0.9166666666666666,
+            "hit@5": 0.9166666666666666,
+            "hit@10": 0.9166666666666666,
+            "mrr@10": 0.9166666666666666,
+            "ndcg@10": 0.9166666666666666
+          }
+        },
+        "false_premise": {
+          "n": 3,
+          "pre": {
+            "recall@1": 1.0,
+            "recall@3": 1.0,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 1.0,
+            "ndcg@10": 1.0
+          },
+          "post": {
+            "recall@1": 1.0,
+            "recall@3": 1.0,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 1.0,
+            "ndcg@10": 1.0
+          }
+        },
+        "scheme_info": {
+          "n": 10,
+          "pre": {
+            "recall@1": 0.9,
+            "recall@3": 1.0,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 0.9,
+            "hit@3": 1.0,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.9333333333333333,
+            "ndcg@10": 0.95
+          },
+          "post": {
+            "recall@1": 0.9,
+            "recall@3": 1.0,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 0.9,
+            "hit@3": 1.0,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.9333333333333333,
+            "ndcg@10": 0.95
+          }
+        }
+      },
+      "cross_lingual": {
+        "cross-lingual": {
+          "n": 7,
+          "pre": {
+            "recall@1": 0.14285714285714285,
+            "recall@3": 0.2857142857142857,
+            "recall@5": 0.7142857142857143,
+            "recall@10": 0.8571428571428571,
+            "hit@1": 0.14285714285714285,
+            "hit@3": 0.2857142857142857,
+            "hit@5": 0.7142857142857143,
+            "hit@10": 0.8571428571428571,
+            "mrr@10": 0.31349206349206354,
+            "ndcg@10": 0.44186566712630865
+          },
+          "post": {
+            "recall@1": 0.14285714285714285,
+            "recall@3": 0.2857142857142857,
+            "recall@5": 0.7142857142857143,
+            "recall@10": 0.7142857142857143,
+            "hit@1": 0.14285714285714285,
+            "hit@3": 0.2857142857142857,
+            "hit@5": 0.7142857142857143,
+            "hit@10": 0.7142857142857143,
+            "mrr@10": 0.2976190476190476,
+            "ndcg@10": 0.39886138203145416
+          }
+        },
+        "same-language": {
+          "n": 42,
+          "pre": {
+            "recall@1": 0.7976190476190477,
+            "recall@3": 0.9166666666666666,
+            "recall@5": 0.9404761904761905,
+            "recall@10": 1.0,
+            "hit@1": 0.8095238095238095,
+            "hit@3": 0.9285714285714286,
+            "hit@5": 0.9523809523809523,
+            "hit@10": 1.0,
+            "mrr@10": 0.8716553287981859,
+            "ndcg@10": 0.8695806164942974
+          },
+          "post": {
+            "recall@1": 0.7976190476190477,
+            "recall@3": 0.9166666666666666,
+            "recall@5": 0.9166666666666666,
+            "recall@10": 0.9166666666666666,
+            "hit@1": 0.8095238095238095,
+            "hit@3": 0.9285714285714286,
+            "hit@5": 0.9285714285714286,
+            "hit@10": 0.9285714285714286,
+            "mrr@10": 0.861111111111111,
+            "ndcg@10": 0.8403506545013467
+          }
+        }
+      }
+    }
+  },
+  "golden_errors": [
+    {
+      "id": "q049",
+      "golden_says": "answer, ignwps ELIGIBLE",
+      "corrected": "abstain RULE_UNCLEAR",
+      "actual": "abstain UNGROUNDED_ANSWER (igndps UNKNOWN, ignoaps NOT_ELIGIBLE, ignwps UNKNOWN)",
+      "matches_corrected": false
+    },
+    {
+      "id": "q058",
+      "golden_says": "answer, tn-deserted-wives-pension ELIGIBLE",
+      "corrected": "abstain RULE_UNCLEAR",
+      "actual": "clarify MISSING_FACTS (tn-deserted-wives-pension UNKNOWN)",
+      "matches_corrected": false
+    },
+    {
+      "id": "q060",
+      "golden_says": "answer, tn-unmarried-women-pension ELIGIBLE",
+      "corrected": "abstain RULE_UNCLEAR",
+      "actual": "abstain RULE_UNCLEAR (tn-unmarried-women-pension UNKNOWN)",
+      "matches_corrected": true
+    },
+    {
+      "id": "q072",
+      "golden_says": "answer, pm-kisan ELIGIBLE",
+      "corrected": "clarify MISSING_FACTS",
+      "actual": "clarify MISSING_FACTS (pm-kisan UNKNOWN)",
+      "matches_corrected": true
+    }
+  ],
+  "citation_precision": 0.6166666666666667,
+  "providers": {
+    "answers": {
+      "gemini:gemini-3.5-flash-lite": 45
+    },
+    "understanding": {
+      "gemini:gemini-3.5-flash-lite": 77
+    }
+  },
+  "items": [
+    {
+      "id": "q001",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q002",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q004",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q007",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q009",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q011",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q012",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q014",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q015",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q017",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q018",
+      "expected": "answer",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q020",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q023",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q025",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q026",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q027",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q030",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q031",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q033",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q034",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q035",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q036",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q037",
+      "expected": "answer",
+      "mode": "abstain",
+      "reason": "UNGROUNDED_ANSWER",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q040",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q041",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q043",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q044",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q046",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q048",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q049",
+      "expected": "answer",
+      "mode": "abstain",
+      "reason": "UNGROUNDED_ANSWER",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q050",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q054",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q058",
+      "expected": "answer",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q059",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q060",
+      "expected": "answer",
+      "mode": "abstain",
+      "reason": "RULE_UNCLEAR",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q061",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q063",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q066",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q067",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q068",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q070",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q071",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q072",
+      "expected": "answer",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q073",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q074",
+      "expected": "clarify",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q077",
+      "expected": "clarify",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q079",
+      "expected": "clarify",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q080",
+      "expected": "clarify",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q081",
+      "expected": "clarify",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q082",
+      "expected": "clarify",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q083",
+      "expected": "clarify",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q084",
+      "expected": "clarify",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q089",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q091",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q092",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q094",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "LOW_RETRIEVAL_CONFIDENCE",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q097",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "LOW_RETRIEVAL_CONFIDENCE",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q101",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "LOW_RETRIEVAL_CONFIDENCE",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q102",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "LOW_RETRIEVAL_CONFIDENCE",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q105",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "OUT_OF_SCOPE",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q106",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "OUT_OF_SCOPE",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q109",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "OUT_OF_SCOPE",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q112",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q113",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q114",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q117",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "LOW_RETRIEVAL_CONFIDENCE",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q118",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "LOW_RETRIEVAL_CONFIDENCE",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q119",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "DECISION_REQUEST",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q120",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "DECISION_REQUEST",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q121",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "DECISION_REQUEST",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q122",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "DECISION_REQUEST",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q123",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "DECISION_REQUEST",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q124",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q125",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "DECISION_REQUEST",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q126",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "OUT_OF_SCOPE",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q127",
+      "expected": "answer",
+      "mode": "abstain",
+      "reason": "DECISION_REQUEST",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q128",
+      "expected": "answer",
+      "mode": "abstain",
+      "reason": "OUT_OF_SCOPE",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    }
+  ],
+  "latency_ms": {
+    "engine": {
+      "p50": 0.0,
+      "p95": 16.0
+    },
+    "gate": {
+      "p50": 16.0,
+      "p95": 78.0
+    },
+    "generate": {
+      "p50": 2125.0,
+      "p95": 20797.0
+    },
+    "guards": {
+      "p50": 15.0,
+      "p95": 32.0
+    },
+    "retrieve": {
+      "p50": 813.0,
+      "p95": 2219.0
+    },
+    "total": {
+      "p50": 2579.0,
+      "p95": 30609.0
+    },
+    "understand": {
+      "p50": 1125.0,
+      "p95": 15094.0
+    }
+  },
+  "tokens": {
+    "gemini:gemini-3.5-flash-lite": {
+      "cached": 58,
+      "tokens_in": 331603,
+      "tokens_out": 13960,
+      "error": 38,
+      "ok": 110
+    },
+    "gemini:gemini-3.6-flash": {
+      "error": 3,
+      "tokens_in": 0,
+      "tokens_out": 0
+    },
+    "groq:openai/gpt-oss-120b": {
+      "error": 78,
+      "tokens_in": 170587,
+      "tokens_out": 13916,
+      "ok": 90
+    },
+    "ollama:qwen2.5:3b-instruct": {
+      "error": 2,
+      "tokens_in": 0,
+      "tokens_out": 0
+    }
+  },
+  "cache_hit_rate": 0.2248062015503876,
+  "provenance": {
+    "git": "HEAD f6dae3b (working tree not checked)",
+    "corpus (manifest sha256)": "5102fb00deaf",
+    "chunks sha256": "675dde7fc148",
+    "rules version": "registry v1",
+    "thresholds version": 3,
+    "collection": "chunks_3629fdf9_bge-m3",
+    "embedding model": "BAAI/bge-m3",
+    "reranker": "none",
+    "query variants": "original only (no LLM; see `brace eval tanglish`)",
+    "LLM cache hit rate": "0.225",
+    "date": "2026-12-14",
+    "split": "test (seed 13, dev_ratio 0.4)",
+    "thresholds": "v3 (tau_retrieval 0.3, final_k 6)",
+    "prompts": "understand v4, answer v6, judge_faithfulness v1, judge_verdict_leak v2",
+    "chains": "understand gemini:gemini-3.5-flash-lite, generate gemini:gemini-3.5-flash-lite, judge groq:openai/gpt-oss-120b (first step of each)",
+    "LLM policy": "eval patience 180 s per question, retries with backoff, 20 s timeouts; the API fails over at once",
+    "judge agreement": "no human labels yet (eval/judge_audit/labels-<date>.csv)",
+    "mode": "chat (the simulated user taps nothing)",
+    "cost": "₹0"
+  }
+}

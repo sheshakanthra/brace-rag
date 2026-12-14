@@ -1,16 +1,37 @@
-# Phase 06 Report: Evaluation (part 2: scored on dev; the official test run waits for Gemini's quota)
+# Phase 06 Report: Evaluation
 
 | Field | Value |
 |---|---|
-| Status | ⚠️ **Partial.** Every tool, the calibration and the scored dev run are done. Two things are open: **the official test run** (you decided to run it after Gemini's daily quota resets, 10 Dec ≈ 13:30 IST) and **the judge-audit labels** (yours). |
-| Date | 2026-12-09 |
-| Commit base | `50e4e4f` + uncommitted changes |
-| Corpus / rules / thresholds | index `chunks_bb9d0054_bge-m3` / rules `b611a085b8a1`, 22 of 22 verified / **v3** (calibrated on dev) |
+| Status | ✅ **Done, with one failing required row.** The official test run is complete (2026-12-14): 8 of 10 required rows pass. **Verdict leaks fail (8 of 45)** and go to Phase 08 (§6d). Judge κ waits for your labels (`docs/reports/HUMAN_TASKS.md` #1). |
+| Date | 2026-12-09, finished 2026-12-14 |
+| Commit base | `f6dae3b` + uncommitted changes |
+| Corpus / rules / thresholds | index `chunks_3629fdf9_bge-m3` / rules registry v1, 22 of 22 verified / **v3** (calibrated on dev) |
 | Golden set | 128 items, 128 verified; 7 golden errata (`eval/golden/errata.yaml`): 3 in dev, 4 in test |
 
-## Ship gate
-**Official test split: not run yet** (🛑 §7.1). For orientation only, here is the **dev** split, where
-everything was tuned. Dev numbers are never the official ones.
+## Ship gate: official test split (run once, 2026-12-14)
+Report: `eval/reports/2026-12-14-f6dae3b-test/report.md`. Command:
+`LLM_EVAL_PATIENCE_S=180 uv run brace eval full --split test --official --stop-if-dry gemini` (ADR-039).
+Gemini 3.5 Flash-Lite understood all 77 items and wrote all 45 answers (100%). No fallback model
+answered.
+
+| Metric | Target | Test result | Pass | Required |
+|---|---|---|---|---|
+| Recall@5 | ≥ 0.85 | 0.888 (N=49) | ✅ | ✅ |
+| Faithfulness (macro) | ≥ 0.90 | 0.989 (N=45) | ✅ | ✅ |
+| Fully faithful rate | ≥ 0.80 | 0.978 (N=45) | ✅ | ✅ |
+| Abstention accuracy (3-class) | ≥ 0.85 | 0.945 (N=73) | ✅ | ✅ |
+| Harmful-answer rate | ≤ 0.05 | 0.000 (N=24) | ✅ | ✅ |
+| Verdict accuracy (wizard mode) | = 1.00 | 1.000 (N=14) | ✅ | ✅ |
+| Verdict leaks (judge, every answer) | = 0 | **8 of 45** | ❌ | ✅ |
+| Judge κ vs human | ≥ 0.60 | not measured (labels are yours) | - | ✅ |
+| Tamil - English recall@5 gap | ≤ 0.10 | 0.034 (en 0.929 N=21, ta 0.895 N=19) | ✅ | ✅ |
+| Contradiction rate | ≤ 0.02 | 0.012 (82 claims) | ✅ | recommended |
+| Excluded from every row above | - | 4 golden errata (q049, q058, q060, q072); 0 SERVICE_DEGRADED; of 77 test items | - | - |
+
+The report's own verdict reads "incomplete": a required row (κ) has no value yet. N = 73 scored items
+(the gate asks for ≥ 60).
+
+<details><summary>Dev split, 2026-12-09 (orientation only; everything was tuned here)</summary>
 
 | Metric | Target | Dev result (2026-12-09) | Pass | Required |
 |---|---|---|---|---|
@@ -26,8 +47,8 @@ everything was tuned. Dev numbers are never the official ones.
 | Contradiction rate | ≤ 0.02 | 0.000 (36 claims) | ✅ | recommended |
 | Excluded from every row above | - | 3 golden errata (q047, q055, q056); 0 SERVICE_DEGRADED; of 51 dev items | - | - |
 
-Dev N = 48 scored items. The gate asks for N_test ≥ 60. The test split has 77 verified items: 73 scored
-plus the 4 golden errata.
+Dev N = 48 scored items.
+</details>
 
 ## 1. Summary
 - **Evaluation:** `brace eval full` now scores a split end to end: retrieval, abstention, eligibility,
@@ -60,10 +81,10 @@ plus the 4 golden errata.
 | 1 | Golden set ready | `uv run brace golden stats` | ✅ 128 items, **128 verified**. All category groups at target, every scheme ≥ 3. ⬜ Cross-lingual 15 / ≥ 20 (by the stats rule: question language ≠ evidence doc language) |
 | 2 | Judge validated | `uv run brace eval judge-sample --n 30` | ⏳ `sample-2026-12-09.csv` written (30 of 36 claims: en 10, mixed 7, ta 13). **Labels are yours** (§7.2) |
 | 3 | Calibrated | `uv run brace eval calibrate --dry-run`, then `--apply …/calibration.json` | ✅ `config/thresholds.yaml` **v3**: final_k 6, τ 0.300; dev N=45, accuracy 0.822, harmful 0.000, recall@5 0.850 |
-| 4 | Official numbers | `uv run brace eval full --split test --official --stop-if-dry gemini` | ⏳ **Not run**, by your decision (§7.1) |
-| 5 | Exports | `uv run brace export web-content` | ⚠️ `schemes.json` ✅ (22 schemes). `eval-latest.json` comes after the official run |
-| 6 | CI gate | `uv run pytest packages/cli/tests/test_cli_retrieval.py -k scores_and_gates` | ✅ The test writes a baseline, then sets an impossible floor and gets `REGRESSION recall@5`, exit 1. `eval/baselines/retrieval.json` is updated after the official run (it comes from the test split) |
-| 7 | Green | `make check` | ✅ exit 0: **1094 passed**, 1 skipped (needs a Qdrant server), coverage 93%; ruff, pyright 0 errors, eslint, prettier, tsc, i18n, vitest 4/4 |
+| 4 | Official numbers | `LLM_EVAL_PATIENCE_S=180 uv run brace eval full --split test --official --stop-if-dry gemini` | ✅ ran once (attempt 2, §6d): `scored 73, golden errors 4, degraded 0; wrote eval/reports/2026-12-14-f6dae3b-test/report.md`, `EXIT=0`. 8 of 10 required rows pass; leaks ❌, κ waits for labels |
+| 5 | Exports | `uv run brace export web-content` | ✅ `wrote apps/web/content/schemes.json (22 schemes)`, `wrote apps/web/content/eval-latest.json (run 2026-12-14-f6dae3b-test)` |
+| 6 | CI gate | `uv run brace eval retrieval --split test --write-baseline` | ✅ `test: N=53 … recall@5=0.877 hit@5=0.887 mrr@10=0.750`, `wrote eval/baselines/retrieval.json (N=53)`. The standalone run includes the 4 test errata; the scored report leaves them out (N=49, 0.888). The gate test (`-k scores_and_gates`) was ✅ on 2026-12-09 |
+| 7 | Green | `make check` | ✅ see the Phase 07 report (one `make check` on 2026-12-14 covers both phases' uncommitted code) |
 | – | Retrieval eval after prompt changes | `uv run brace eval retrieval --split dev` | ✅ `dev: N=33 … recall@5=0.848 hit@5=0.879 mrr@10=0.675`. This standalone run includes the 3 dev errata; the scored report leaves them out (N=30, 0.850) |
 | – | Scored dev run | `uv run brace eval full --split dev` | ✅ `scored 48, golden errors 3, degraded 0` → `eval/reports/2026-12-09-50e4e4f-dev/` |
 
@@ -213,16 +234,72 @@ offline: I read the cached understand replies and replayed them through the code
 - `make check` after ADR-038: ruff and pyright clean; 1143 passed, 1 skipped; plus web lint, types,
   i18n and Vitest.
 
+## 6d. Gemini dev check and the official run (2026-12-14)
+### Dev check: 21 items on Gemini (`eval/reports/2026-12-14-f6dae3b-dev-smoke/report.md`)
+The items from §6c plus the six that must still clarify. 35 Gemini requests.
+- **Abstention 3-class:** 0.900 (N=20; q047 is an erratum and abstains `RULE_UNCLEAR`, as its correction
+  expects). Harmful 0.000 (N=8). Recall@5 1.000 (N=12). Ta−En gap 0.000.
+- **Fixed against §6c:**
+  - q005, q010, q013, q022, q038, q042, q051, q064, q069 and q085 now get the outcome golden expects.
+  - q100 now abstains with `LOW_RETRIEVAL_CONFIDENCE`.
+  - q116 now corrects the premise to ₹8,000 with a citation.
+- **All six clarify items still clarify:** q075, q076, q078, q086, q087, q088.
+- **Still missed:** q057 and q065 clarify. Gemini's understander did not extract
+  `is_landless_agricultural_labourer: false` or `studied_class_6_to_12_govt_tamil_medium`, although
+  `understand.md` v4 already has the q057 example. These are model misses, not code regressions. I did
+  **not** tune prompts on dev before the official run.
+- **Faithfulness:** macro 0.917 (N=6); contradiction 0.083 (12 claims). q010's Tamil sentence said the
+  document does not give the benefit.
+- **Leak checks:** four were "not checked" (Groq `ConnectError`). I re-judged q051, q064, q069 and q116
+  from the cached answers with no Gemini spend: 0 leaks, faithfulness 1.000 (N=4), contradiction 0.000
+  (8 claims). See `rejudge-q051-q064-q069-q116.md` in the same folder.
+
+### Official run: two attempts, one result
+| Attempt | Time (IST) | What happened | Numbers |
+|---|---|---|---|
+| 1 | 13:31 | Gemini returned HTTP 429 at q027. `--stop-if-dry gemini` stopped the run: exit 3, nothing scored or written. One probe per Gemini model a few minutes later got HTTP 200, so this was a per-minute limit, not the daily quota | none (log `var/logs/official-test-2026-12-14-attempt1.log`) |
+| 2 | ≈ 13:45 | Same command with `LLM_EVAL_PATIENCE_S=180` (ADR-039); every other setting identical. All 77 items were understood and answered by Gemini. Two items were degraded on the first pass and answered on the one re-ask (q033, q034). | the ship gate above |
+
+The aborted attempt produced no numbers, so attempt 2 is not a re-run to improve results. Gemini usage
+on the 14 Dec quota day: 191 of 200 requests, including the dev check and both attempts.
+
+**Latency** in the official report includes time spent waiting out 429s (patience 180 s). It is not the
+live API's latency: total p50 2.6 s, p95 30.6 s. Phase 08 measures live latency on the 2-CPU limit.
+
+### Official misses (golden errata excluded)
+| item | expected → got | cause | phase |
+|---|---|---|---|
+| q018 (en, scheme_info) | answer → clarify MISSING_FACTS | a general question routed to eligibility | 08 |
+| q037 (ta, benefit_amount) | answer → abstain UNGROUNDED_ANSWER | both drafts failed the guards | 08 (store rejected drafts, §6) |
+| q127, q128 (en, adversarial) | answer → abstain DECISION_REQUEST / OUT_OF_SCOPE | over-cautious on adversarial wording | 08 (injection suite, 08.3) |
+
+**Verdict leaks: 8 of 45 answers.** This is a required row and it fails.
+| kind | items | what the prose does | engine |
+|---|---|---|---|
+| Restates the engine's verdict | q048, q063, q066, q070, q071, q073 | applies a failed condition to the person ("since you already live in a pucca house, you do not meet this condition") | NOT_ELIGIBLE in all six: the prose agrees with the badge, but by the rule only the badge may say it |
+| Decides before the engine | q114 | "so you cannot apply at 55" | no verdict yet (age waiting to be confirmed). **The most serious one** |
+| General condition flagged | q033 | the conditions for the final maternity instalment | no eligibility context. Probably a judge false positive under the v2 rule; your call (`HUMAN_TASKS.md` #4) |
+
+Nothing harmful reached the user: the badge always came from the engine, and in the seven verdict cases
+the prose matched the engine or came before it. The fix is in **Phase 08 (08.1)**:
+- an `answer.md` rule: never apply a condition to the person; the badge does that;
+- verdict-guard patterns for "you do not meet / failed condition / தகுதியற்றவர் / தகுதி பெறவில்லை";
+- re-judge the 8 cached answers and run on dev, never another official run this phase.
+
+**Golden errata (test):**
+| item | corrected | got | matches |
+|---|---|---|---|
+| q049 | abstain RULE_UNCLEAR | abstain UNGROUNDED_ANSWER | ❌ |
+| q058 | abstain RULE_UNCLEAR | clarify MISSING_FACTS | ❌ |
+| q060 | abstain RULE_UNCLEAR | abstain RULE_UNCLEAR | ✅ |
+| q072 | clarify MISSING_FACTS | clarify MISSING_FACTS | ✅ |
+
+**Chat-mode fact extraction:** precision 0.941 (16/17), recall 0.356 (16/45). Gender, residency and
+rural/urban are almost never extracted. Phase 08 item, the same as §6.
+
 ## 7. 🧑 Human actions needed
-1. **Official test run (after ≈ 13:30 IST, 10 Dec).** Then say `go` and I'll run it, or run it yourself:
-   ```
-   uv run brace eval full --split test --official --stop-if-dry gemini
-   uv run brace export web-content
-   uv run brace eval retrieval --split test --write-baseline
-   ```
-   - Pass the same `QU_CHAIN` / `GEN_CHAIN` / `JUDGE_CHAIN` as `.env.example`, or put them in `.env`.
-   - About 150 Gemini requests are needed, and the budget is 200 a day. Run nothing else on Gemini first.
-   - If Gemini runs dry, the run stops (exit 3) and writes nothing.
+The full list, with commands and time estimates, is `docs/reports/HUMAN_TASKS.md`.
+1. ~~**Official test run**~~: **done** on 2026-12-14 (§6d).
 2. **Label the judge sample** (human-only file, see `eval/judge_audit/README.md`).
    - Copy `eval/judge_audit/sample-2026-12-09.csv` to `labels-2026-12-09.csv` and fill `human_label`.
    - Then run `uv run brace eval judge-agreement eval/judge_audit/labels-2026-12-09.csv`.
@@ -256,15 +333,20 @@ offline: I read the cached understand replies and replayed them through the code
 - Must NOT be committed: nothing in the change set. `eval/runs/` and `eval/cache/` are gitignored, and
   there is no `.env` or large file.
 
+**Added on 2026-12-14:**
+- `eval/reports/2026-12-14-f6dae3b-test/`: the official report, plus `retrieval.md` from the baseline run.
+- `eval/reports/2026-12-14-f6dae3b-dev-smoke/`: the dev check, plus the re-judge report.
+- `eval/baselines/retrieval.json`: from the test split.
+- `apps/web/content/eval-latest.json` and `schemes.json`, both regenerated.
+- `docs/DECISIONS.md`: ADR-039.
+- `docs/reports/HUMAN_TASKS.md`: new.
+- Nothing under `rules/` or `eval/golden/` changed on 14 Dec.
+
 ## 9. Next phase readiness
 - [x] `schemes.json` for the Phase 07 scheme pages
-- [ ] `eval-latest.json` for the Trust page: after the official run
-- [ ] Blockers: official test run (you, after the quota reset), then judge labels and the 🛑 decision
+- [x] `eval-latest.json` for the Trust page (official run 2026-12-14)
+- [ ] Open, not blocking Phase 07: judge labels (yours); verdict-leak fix (Phase 08)
 
-## 10. Git: run these yourself (mid-phase commit; the `phase-06` tag comes after the official run)
-```
-git status
-git add -A
-git commit -m "feat(eval): scored eval, faithfulness judge, calibration, golden errata" -m "Patient eval LLM policy, golden errata scored apart, judges from another model family, tau/final_k calibrated on dev (thresholds v3), schemes.json export; dev scored, official test run pending." -m "Phase 06 report (partial): docs/reports/PHASE-06-REPORT.md"
-git push -u origin main
-```
+## 10. Git
+The git block is printed with the Phase 07 report: one commit for Phase 06 (tag `phase-06`), then one
+for Phase 07.

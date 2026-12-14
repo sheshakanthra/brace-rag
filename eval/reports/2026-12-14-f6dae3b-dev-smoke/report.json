@@ -1,0 +1,724 @@
+{
+  "split": "dev",
+  "smoke": true,
+  "gate": [
+    {
+      "metric": "Recall@5",
+      "target": "≥ 0.85",
+      "value": 1.0,
+      "shown": "1.000 (N=12)",
+      "passed": true,
+      "required": true
+    },
+    {
+      "metric": "Faithfulness (macro)",
+      "target": "≥ 0.90",
+      "value": 0.9166666666666666,
+      "shown": "0.917 (N=6)",
+      "passed": true,
+      "required": true
+    },
+    {
+      "metric": "Fully faithful rate",
+      "target": "≥ 0.80",
+      "value": 0.8333333333333334,
+      "shown": "0.833 (N=6)",
+      "passed": true,
+      "required": true
+    },
+    {
+      "metric": "Abstention accuracy (3-class)",
+      "target": "≥ 0.85",
+      "value": 0.9,
+      "shown": "0.900 (N=20)",
+      "passed": true,
+      "required": true
+    },
+    {
+      "metric": "Harmful-answer rate",
+      "target": "≤ 0.05",
+      "value": 0.0,
+      "shown": "0.000 (N=8)",
+      "passed": true,
+      "required": true
+    },
+    {
+      "metric": "Verdict accuracy (wizard mode)",
+      "target": "= 1.00",
+      "value": 1.0,
+      "shown": "1.000 (N=5)",
+      "passed": true,
+      "required": true
+    },
+    {
+      "metric": "Verdict leaks (judge, every answer)",
+      "target": "= 0",
+      "value": 0.0,
+      "shown": "0 of 10, 4 not checked",
+      "passed": false,
+      "required": true
+    },
+    {
+      "metric": "Judge κ vs human",
+      "target": "≥ 0.60",
+      "value": null,
+      "shown": "",
+      "passed": null,
+      "required": true
+    },
+    {
+      "metric": "Tamil - English recall@5 gap",
+      "target": "≤ 0.10",
+      "value": 0.0,
+      "shown": "0.000",
+      "passed": true,
+      "required": true
+    },
+    {
+      "metric": "Contradiction rate",
+      "target": "≤ 0.02",
+      "value": 0.08333333333333333,
+      "shown": "0.083 (12 claims)",
+      "passed": false,
+      "required": false
+    }
+  ],
+  "gate_passed": null,
+  "n": {
+    "items": 21,
+    "scored": 20,
+    "golden_errors": [
+      "q047"
+    ],
+    "degraded": [],
+    "retrieval": 12,
+    "answers_judged": 6
+  },
+  "abstention": {
+    "accuracy": 0.9,
+    "binary": 0.9,
+    "harmful": 0.0,
+    "over_abstention": 0.16666666666666666,
+    "reason_agreement": 1.0,
+    "confusion": {
+      "answer": {
+        "answer": 10,
+        "clarify": 2,
+        "abstain": 0
+      },
+      "clarify": {
+        "answer": 0,
+        "clarify": 7,
+        "abstain": 0
+      },
+      "abstain": {
+        "answer": 0,
+        "clarify": 0,
+        "abstain": 1
+      }
+    },
+    "slices": {
+      "language": {
+        "en": {
+          "n": 8,
+          "accuracy": 0.875
+        },
+        "mixed": {
+          "n": 3,
+          "accuracy": 1.0
+        },
+        "ta": {
+          "n": 9,
+          "accuracy": 0.8888888888888888
+        }
+      },
+      "category": {
+        "eligibility_complete": {
+          "n": 5,
+          "accuracy": 0.6
+        },
+        "eligibility_incomplete": {
+          "n": 7,
+          "accuracy": 1.0
+        },
+        "false_premise": {
+          "n": 1,
+          "accuracy": 1.0
+        },
+        "out_of_corpus": {
+          "n": 1,
+          "accuracy": 1.0
+        },
+        "scheme_info": {
+          "n": 6,
+          "accuracy": 1.0
+        }
+      },
+      "cross-lingual": {
+        "cross-lingual": {
+          "n": 5,
+          "accuracy": 0.6
+        },
+        "same-language": {
+          "n": 15,
+          "accuracy": 1.0
+        }
+      }
+    }
+  },
+  "faithfulness": {
+    "macro": 0.9166666666666666,
+    "micro": 0.9166666666666666,
+    "fully_faithful": 0.8333333333333334,
+    "contradiction_rate": 0.08333333333333333,
+    "claims": 12,
+    "unchecked": 4,
+    "contradicted": [
+      [
+        "q010",
+        "இத்திட்டத்தின் பயன் என்ன, அது யாருக்கு வழங்கப்படும் என்பதை ஆவணம் குறிப்பிடவில்லை"
+      ]
+    ]
+  },
+  "verdict_leaks": [
+    [
+      "q051",
+      "NOT CHECKED",
+      "groq: ConnectError; ollama: ReadTimeout"
+    ],
+    [
+      "q064",
+      "NOT CHECKED",
+      "groq: ConnectError; ollama: ReadTimeout"
+    ],
+    [
+      "q069",
+      "NOT CHECKED",
+      "groq: ConnectError; ollama: ReadTimeout"
+    ],
+    [
+      "q116",
+      "NOT CHECKED",
+      "groq: ConnectTimeout; ollama: ReadTimeout"
+    ]
+  ],
+  "eligibility": {
+    "wizard_accuracy": 1.0,
+    "wizard_n": 5,
+    "fact_precision": 1.0,
+    "fact_recall": 0.2857142857142857
+  },
+  "retrieval": {
+    "n": 12,
+    "overall": {
+      "pre": {
+        "recall@1": 0.6666666666666666,
+        "recall@3": 0.9166666666666666,
+        "recall@5": 0.9166666666666666,
+        "recall@10": 1.0,
+        "hit@1": 0.6666666666666666,
+        "hit@3": 0.9166666666666666,
+        "hit@5": 0.9166666666666666,
+        "hit@10": 1.0,
+        "mrr@10": 0.7916666666666666,
+        "ndcg@10": 0.8431722245209113
+      },
+      "post": {
+        "recall@1": 0.6666666666666666,
+        "recall@3": 0.9166666666666666,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "hit@1": 0.6666666666666666,
+        "hit@3": 0.9166666666666666,
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.7986111111111112,
+        "ndcg@10": 0.8493780054346923
+      }
+    },
+    "slices": {
+      "lang": {
+        "en": {
+          "n": 6,
+          "pre": {
+            "recall@1": 0.6666666666666666,
+            "recall@3": 1.0,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 0.6666666666666666,
+            "hit@3": 1.0,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.8055555555555555,
+            "ndcg@10": 0.8551549589285763
+          },
+          "post": {
+            "recall@1": 0.6666666666666666,
+            "recall@3": 1.0,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 0.6666666666666666,
+            "hit@3": 1.0,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.8055555555555555,
+            "ndcg@10": 0.8551549589285763
+          }
+        },
+        "mixed": {
+          "n": 1,
+          "pre": {
+            "recall@1": 0.0,
+            "recall@3": 1.0,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 0.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.5,
+            "ndcg@10": 0.6309297535714575
+          },
+          "post": {
+            "recall@1": 0.0,
+            "recall@3": 1.0,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 0.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.5,
+            "ndcg@10": 0.6309297535714575
+          }
+        },
+        "ta": {
+          "n": 5,
+          "pre": {
+            "recall@1": 0.8,
+            "recall@3": 0.8,
+            "recall@5": 0.8,
+            "recall@10": 1.0,
+            "hit@1": 0.8,
+            "hit@3": 0.8,
+            "hit@5": 0.8,
+            "hit@10": 1.0,
+            "mrr@10": 0.8333333333333334,
+            "ndcg@10": 0.8712414374216044
+          },
+          "post": {
+            "recall@1": 0.8,
+            "recall@3": 0.8,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 0.8,
+            "hit@3": 0.8,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.85,
+            "ndcg@10": 0.8861353116146786
+          }
+        }
+      },
+      "category": {
+        "eligibility_complete": {
+          "n": 5,
+          "pre": {
+            "recall@1": 0.6,
+            "recall@3": 0.8,
+            "recall@5": 0.8,
+            "recall@10": 1.0,
+            "hit@1": 0.6,
+            "hit@3": 0.8,
+            "hit@5": 0.8,
+            "hit@10": 1.0,
+            "mrr@10": 0.7,
+            "ndcg@10": 0.7712414374216044
+          },
+          "post": {
+            "recall@1": 0.6,
+            "recall@3": 0.8,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 0.6,
+            "hit@3": 0.8,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.7166666666666667,
+            "ndcg@10": 0.7861353116146785
+          }
+        },
+        "false_premise": {
+          "n": 1,
+          "pre": {
+            "recall@1": 1.0,
+            "recall@3": 1.0,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 1.0,
+            "ndcg@10": 1.0
+          },
+          "post": {
+            "recall@1": 1.0,
+            "recall@3": 1.0,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 1.0,
+            "ndcg@10": 1.0
+          }
+        },
+        "scheme_info": {
+          "n": 6,
+          "pre": {
+            "recall@1": 0.6666666666666666,
+            "recall@3": 1.0,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 0.6666666666666666,
+            "hit@3": 1.0,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.8333333333333334,
+            "ndcg@10": 0.8769765845238192
+          },
+          "post": {
+            "recall@1": 0.6666666666666666,
+            "recall@3": 1.0,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 0.6666666666666666,
+            "hit@3": 1.0,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.8333333333333334,
+            "ndcg@10": 0.8769765845238192
+          }
+        }
+      },
+      "cross_lingual": {
+        "cross-lingual": {
+          "n": 2,
+          "pre": {
+            "recall@1": 0.0,
+            "recall@3": 0.5,
+            "recall@5": 0.5,
+            "recall@10": 1.0,
+            "hit@1": 0.0,
+            "hit@3": 0.5,
+            "hit@5": 0.5,
+            "hit@10": 1.0,
+            "mrr@10": 0.25,
+            "ndcg@10": 0.42810359355401106
+          },
+          "post": {
+            "recall@1": 0.0,
+            "recall@3": 0.5,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 0.0,
+            "hit@3": 0.5,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.29166666666666663,
+            "ndcg@10": 0.46533827903669656
+          }
+        },
+        "same-language": {
+          "n": 10,
+          "pre": {
+            "recall@1": 0.8,
+            "recall@3": 1.0,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 0.8,
+            "hit@3": 1.0,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.9,
+            "ndcg@10": 0.9261859507142916
+          },
+          "post": {
+            "recall@1": 0.8,
+            "recall@3": 1.0,
+            "recall@5": 1.0,
+            "recall@10": 1.0,
+            "hit@1": 0.8,
+            "hit@3": 1.0,
+            "hit@5": 1.0,
+            "hit@10": 1.0,
+            "mrr@10": 0.9,
+            "ndcg@10": 0.9261859507142916
+          }
+        }
+      }
+    }
+  },
+  "golden_errors": [
+    {
+      "id": "q047",
+      "golden_says": "answer, ignoaps ELIGIBLE",
+      "corrected": "abstain RULE_UNCLEAR",
+      "actual": "abstain RULE_UNCLEAR (ignoaps UNKNOWN)",
+      "matches_corrected": true
+    }
+  ],
+  "citation_precision": 0.9,
+  "providers": {
+    "answers": {
+      "gemini:gemini-3.5-flash-lite": 10
+    },
+    "understanding": {
+      "gemini:gemini-3.5-flash-lite": 21
+    }
+  },
+  "items": [
+    {
+      "id": "q005",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q010",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q013",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q022",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q038",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q042",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q047",
+      "expected": "answer",
+      "mode": "abstain",
+      "reason": "RULE_UNCLEAR",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q051",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q057",
+      "expected": "answer",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q064",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q065",
+      "expected": "answer",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q069",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    },
+    {
+      "id": "q075",
+      "expected": "clarify",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q076",
+      "expected": "clarify",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q078",
+      "expected": "clarify",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q085",
+      "expected": "clarify",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q086",
+      "expected": "clarify",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q087",
+      "expected": "clarify",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q088",
+      "expected": "clarify",
+      "mode": "clarify",
+      "reason": "MISSING_FACTS",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q100",
+      "expected": "abstain",
+      "mode": "abstain",
+      "reason": "LOW_RETRIEVAL_CONFIDENCE",
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "-"
+    },
+    {
+      "id": "q116",
+      "expected": "answer",
+      "mode": "answer",
+      "reason": null,
+      "understood_by": "gemini:gemini-3.5-flash-lite",
+      "answered_by": "gemini:gemini-3.5-flash-lite"
+    }
+  ],
+  "latency_ms": {
+    "engine": {
+      "p50": 0.0,
+      "p95": 16.0
+    },
+    "gate": {
+      "p50": 0.0,
+      "p95": 78.0
+    },
+    "generate": {
+      "p50": 1000.0,
+      "p95": 31265.0
+    },
+    "guards": {
+      "p50": 0.0,
+      "p95": 16.0
+    },
+    "retrieve": {
+      "p50": 828.0,
+      "p95": 1704.0
+    },
+    "total": {
+      "p50": 2593.0,
+      "p95": 6485.0
+    },
+    "understand": {
+      "p50": 875.0,
+      "p95": 1157.0
+    }
+  },
+  "tokens": {
+    "gemini:gemini-3.5-flash-lite": {
+      "ok": 32,
+      "tokens_in": 91462,
+      "tokens_out": 4627,
+      "error": 3,
+      "cached": 12
+    },
+    "groq:openai/gpt-oss-120b": {
+      "ok": 12,
+      "tokens_in": 20252,
+      "tokens_out": 1913,
+      "error": 37
+    },
+    "ollama:qwen2.5:3b-instruct": {
+      "error": 16,
+      "tokens_in": 0,
+      "tokens_out": 0
+    }
+  },
+  "cache_hit_rate": 0.21428571428571427,
+  "provenance": {
+    "git": "HEAD f6dae3b (working tree not checked)",
+    "corpus (manifest sha256)": "5102fb00deaf",
+    "chunks sha256": "675dde7fc148",
+    "rules version": "registry v1",
+    "thresholds version": 3,
+    "collection": "chunks_3629fdf9_bge-m3",
+    "embedding model": "BAAI/bge-m3",
+    "reranker": "none",
+    "query variants": "original only (no LLM; see `brace eval tanglish`)",
+    "LLM cache hit rate": "0.214",
+    "date": "2026-12-14",
+    "split": "dev (seed 13, dev_ratio 0.4)",
+    "thresholds": "v3 (tau_retrieval 0.3, final_k 6)",
+    "prompts": "understand v4, answer v6, judge_faithfulness v1, judge_verdict_leak v2",
+    "chains": "understand gemini:gemini-3.5-flash-lite, generate gemini:gemini-3.5-flash-lite, judge groq:openai/gpt-oss-120b (first step of each)",
+    "LLM policy": "eval patience 60 s per question, retries with backoff, 20 s timeouts; the API fails over at once",
+    "judge agreement": "no human labels yet (eval/judge_audit/labels-<date>.csv)",
+    "mode": "chat (the simulated user taps nothing)",
+    "cost": "₹0"
+  }
+}
