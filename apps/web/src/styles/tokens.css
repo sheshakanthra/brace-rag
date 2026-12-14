@@ -1,0 +1,41 @@
+/*
+ * BRACE design tokens (design-system/OVERRIDES.md). Names follow shadcn/ui so its components pick
+ * them up. Every colour pair used for text is measured in OVERRIDES.md (WCAG AA or better).
+ */
+:root {
+  /* surfaces */
+  --background: #fbf8f3;
+  --surface: #ffffff;
+  --muted: #f3eee6;
+  --foreground: #1b2530;
+  --muted-foreground: #4a5662;
+  --border: #d9d2c5;
+  --input: #8c8375;
+
+  /* brand */
+  --primary: #0e5a61;
+  --primary-hover: #0a464c;
+  --primary-foreground: #ffffff;
+  --primary-soft: #e3f1f1;
+  --accent: #9a4a1f;
+  --ring: #1f4e9c;
+  --destructive: #b42318;
+
+  /* verdicts: always paired with an icon and text */
+  --eligible-fg: #14532d;
+  --eligible-bg: #dcfce7;
+  --eligible-border: #86efac;
+  --maybe-fg: #1e3a8a;
+  --maybe-bg: #e0e7ff;
+  --maybe-border: #a5b4fc;
+  --not-fg: #374151;
+  --not-bg: #eef0f3;
+  --not-border: #c3c8d0;
+
+  /* shape and rhythm */
+  --radius: 0.75rem;
+  --radius-sm: 0.5rem;
+  --target: 2.75rem; /* 44 px touch target */
+  --focus-width: 3px;
+  --duration: 180ms;
+}

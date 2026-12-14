@@ -10,6 +10,23 @@ const config = [
     },
   },
   {
+    // No hard-coded user-facing text (CLAUDE.md rule 7): JSX text must come from next-intl messages.
+    // Punctuation and symbols that are the same in Tamil and English are allowed.
+    files: ["src/**/*.tsx"],
+    ignores: ["src/**/*.test.tsx"],
+    rules: {
+      "react/jsx-no-literals": [
+        "error",
+        {
+          noStrings: true,
+          ignoreProps: true,
+          allowedStrings: ["·", "[", "]", "(", ")", ":", "–", "☐", "₹", "/"],
+          noAttributeStrings: false,
+        },
+      ],
+    },
+  },
+  {
     ignores: [
       ".next/**",
       "out/**",

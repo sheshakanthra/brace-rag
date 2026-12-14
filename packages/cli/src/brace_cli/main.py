@@ -62,7 +62,7 @@ STUB_GROUPS: dict[str, tuple[str, tuple[Stub, ...]]] = {
     ),
     "export": (
         "Export build artifacts for other apps.",
-        (Stub("openapi", "07", "Write apps/api/openapi.json."),),
+        (),
     ),
 }
 
@@ -106,7 +106,7 @@ COMMANDS: dict[str, tuple[tuple[str, Callable[..., None]], ...]] = {
         ("alias", index_cmd.alias_cmd),
         ("status", index_cmd.status),
     ),
-    "export": (("web-content", export_cmd.web_content),),
+    "export": (("web-content", export_cmd.web_content), ("openapi", export_cmd.openapi)),
     "rules": (
         ("validate", rules_cmd.validate),
         ("draft", rules_cmd.draft),

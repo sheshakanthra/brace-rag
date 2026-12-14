@@ -101,6 +101,32 @@ def schemes_content(paths: RepoPaths) -> dict[str, Any]:
     }
 
 
+def openapi_schema(paths: RepoPaths) -> dict[str, Any]:
+    """The API's OpenAPI document, built without ``.env``, Qdrant or models (nothing is loaded)."""
+    from brace_api.main import create_app
+    from brace_api.settings import Settings
+
+    settings = Settings(
+        _env_file=None,  # pyright: ignore[reportCallIssue] - pydantic-settings init kwarg
+        app_env="prod",
+        rules_dir=str(paths.root / "rules"),
+        manifest_path=str(paths.root / "data" / "manifest.yaml"),
+        thresholds_path=str(paths.thresholds),
+        qdrant_url=None,
+        qdrant_path=None,
+    )
+    return create_app(settings).openapi()
+
+
+def openapi(root: RootOption = None) -> None:
+    """Write apps/api/openapi.json (the web app generates its API types from it)."""
+    paths = RepoPaths.resolve(root)
+    out = paths.root / "apps" / "api" / "openapi.json"
+    schema = openapi_schema(paths)
+    _write_json(out, schema)
+    typer.echo(f"wrote {paths.rel(out)} ({len(schema.get('paths', {}))} paths)")
+
+
 def web_content(root: RootOption = None) -> None:
     """Write apps/web/content/schemes.json and, after an official test run, eval-latest.json."""
     paths = RepoPaths.resolve(root)

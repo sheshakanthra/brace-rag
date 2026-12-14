@@ -1,0 +1,2178 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "BRACE API",
+    "version": "0.0.0"
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Healthz",
+        "description": "Liveness: always 200 while the process serves requests.",
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/readyz": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Readyz",
+        "description": "Readiness: the rules are loaded and, when Qdrant is configured, it answers and the index\nand models are loaded.",
+        "operationId": "readyz_readyz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not ready (problem+json)"
+          }
+        }
+      }
+    },
+    "/v1/meta": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "Meta",
+        "description": "Return corpus/rules/index/thresholds versions and runtime features.",
+        "operationId": "meta_v1_meta_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/facts": {
+      "get": {
+        "tags": [
+          "eligibility"
+        ],
+        "summary": "Facts",
+        "description": "Fact definitions with localized questions.",
+        "operationId": "facts_v1_facts_get",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ta",
+                "en"
+              ],
+              "type": "string",
+              "default": "ta",
+              "title": "Lang"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactsResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Rules are not loaded (problem+json)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/eligibility/evaluate": {
+      "post": {
+        "tags": [
+          "eligibility"
+        ],
+        "summary": "Evaluate",
+        "description": "Engine verdicts for every scheme (or ``scheme_ids``) and the next best questions.",
+        "operationId": "evaluate_v1_eligibility_evaluate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid facts (problem+json)"
+          },
+          "503": {
+            "description": "Rules are not loaded (problem+json)"
+          }
+        }
+      }
+    },
+    "/v1/schemes": {
+      "get": {
+        "tags": [
+          "schemes"
+        ],
+        "summary": "List Schemes",
+        "description": "The scheme directory, filtered by name, level or beneficiary tag.",
+        "operationId": "list_schemes_v1_schemes_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Text in a name or alias",
+              "title": "Q"
+            },
+            "description": "Text in a name or alias"
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "central",
+                    "state",
+                    "central_state"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Level"
+            }
+          },
+          {
+            "name": "tag",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "elderly",
+                    "women",
+                    "widows",
+                    "deserted_women",
+                    "unmarried_women",
+                    "students",
+                    "girl_students",
+                    "boy_students",
+                    "transgender_persons",
+                    "farmers",
+                    "agricultural_labourers",
+                    "persons_with_disabilities",
+                    "workers",
+                    "fishers",
+                    "families",
+                    "pregnant_women",
+                    "bpl_households",
+                    "rural_households",
+                    "backward_classes",
+                    "refugees"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemeListResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Rules are not loaded (problem+json)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/schemes/{scheme_id}": {
+      "get": {
+        "tags": [
+          "schemes"
+        ],
+        "summary": "Get Scheme",
+        "description": "One scheme: rendered rule and cited display fields when its rule is verified.",
+        "operationId": "get_scheme_v1_schemes__scheme_id__get",
+        "parameters": [
+          {
+            "name": "scheme_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Scheme Id"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ta",
+                "en"
+              ],
+              "type": "string",
+              "default": "ta",
+              "title": "Lang"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemeDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown scheme (problem+json)"
+          },
+          "503": {
+            "description": "Rules are not loaded (problem+json)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/ask": {
+      "post": {
+        "tags": [
+          "ask"
+        ],
+        "summary": "Ask",
+        "description": "A grounded answer, the facts still needed, or an abstention with a reason.",
+        "operationId": "ask_v1_ask_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AskResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body over 16 KB (problem+json)"
+          },
+          "422": {
+            "description": "Invalid facts (problem+json)"
+          },
+          "429": {
+            "description": "Rate limit (problem+json, Retry-After)"
+          },
+          "503": {
+            "description": "Starting up or overloaded (problem+json, Retry-After)"
+          }
+        }
+      }
+    },
+    "/v1/ask/stream": {
+      "post": {
+        "tags": [
+          "ask"
+        ],
+        "summary": "Ask Stream",
+        "description": "The same as ``/v1/ask``, with progress events on the way.",
+        "operationId": "ask_stream_v1_ask_stream_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "SSE: `progress` events, then `result` or `error`"
+          },
+          "413": {
+            "description": "Body over 16 KB (problem+json)"
+          },
+          "422": {
+            "description": "Invalid facts (problem+json)"
+          },
+          "429": {
+            "description": "Rate limit (problem+json, Retry-After)"
+          },
+          "503": {
+            "description": "Starting up or overloaded (problem+json, Retry-After)"
+          },
+          "404": {
+            "description": "Streaming is off; use /v1/ask (problem+json)"
+          }
+        }
+      }
+    },
+    "/v1/sources/{chunk_id}": {
+      "get": {
+        "tags": [
+          "ask"
+        ],
+        "summary": "Source",
+        "description": "One chunk of an official document.",
+        "operationId": "source_v1_sources__chunk_id__get",
+        "parameters": [
+          {
+            "name": "chunk_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Chunk Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown chunk (problem+json)"
+          },
+          "429": {
+            "description": "Rate limit (problem+json, Retry-After)"
+          },
+          "503": {
+            "description": "Starting up or overloaded (problem+json, Retry-After)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/feedback": {
+      "post": {
+        "tags": [
+          "ask"
+        ],
+        "summary": "Feedback",
+        "description": "Was an answer helpful? The comment is PII-scrubbed before it is stored.",
+        "operationId": "feedback_v1_feedback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Invalid body (problem+json)"
+          },
+          "429": {
+            "description": "Rate limit (problem+json, Retry-After)"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AskRequest": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "lang": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ta",
+                  "en"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lang",
+            "description": "Answer language; default: the language of the question"
+          },
+          "facts": {
+            "additionalProperties": true,
+            "type": "object",
+            "maxProperties": 100,
+            "title": "Facts",
+            "description": "Facts the user confirmed. They go to the rules engine, never to an LLM"
+          },
+          "scheme_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 10
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheme Ids"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id",
+            "description": "Accepted, not stored"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "AskRequest",
+        "description": "``POST /v1/ask``."
+      },
+      "AskResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "answer",
+              "clarify",
+              "abstain"
+            ],
+            "title": "Mode"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "MISSING_FACTS",
+                  "RULE_UNCLEAR",
+                  "RULE_UNVERIFIED",
+                  "LOW_RETRIEVAL_CONFIDENCE",
+                  "UNGROUNDED_ANSWER",
+                  "OUT_OF_SCOPE",
+                  "CONFLICTING_SOURCES",
+                  "DECISION_REQUEST",
+                  "SERVICE_DEGRADED"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ta",
+              "en"
+            ],
+            "title": "Lang"
+          },
+          "answer_md": {
+            "type": "string",
+            "title": "Answer Md"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            },
+            "type": "array",
+            "title": "Citations"
+          },
+          "eligibility": {
+            "items": {
+              "$ref": "#/components/schemas/SchemeResultOut"
+            },
+            "type": "array",
+            "title": "Eligibility"
+          },
+          "facts_used": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Facts Used"
+          },
+          "proposed_facts": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Proposed Facts",
+            "description": "Facts the question seems to state: ask the user to confirm, then send as facts"
+          },
+          "followup_questions": {
+            "items": {
+              "$ref": "#/components/schemas/NextQuestion"
+            },
+            "type": "array",
+            "title": "Followup Questions"
+          },
+          "sources_only": {
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            },
+            "type": "array",
+            "title": "Sources Only"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          },
+          "covered_schemes": {
+            "items": {
+              "$ref": "#/components/schemas/CoveredScheme"
+            },
+            "type": "array",
+            "title": "Covered Schemes"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          },
+          "trace_id": {
+            "type": "string",
+            "title": "Trace Id"
+          },
+          "versions": {
+            "$ref": "#/components/schemas/AskVersions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "reason_code",
+          "lang",
+          "answer_md",
+          "citations",
+          "eligibility",
+          "facts_used",
+          "proposed_facts",
+          "followup_questions",
+          "sources_only",
+          "notes",
+          "covered_schemes",
+          "disclaimer",
+          "trace_id",
+          "versions"
+        ],
+        "title": "AskResponse",
+        "description": "``POST /v1/ask``. ``answer_md`` is a checked answer when ``mode`` is ``answer``, otherwise a\nfixed message. Verdicts are in ``eligibility`` (from the rules engine) and nowhere else; ``[n]``\nin its texts points into that result's own ``cites``."
+      },
+      "AskVersions": {
+        "properties": {
+          "corpus": {
+            "type": "string",
+            "title": "Corpus"
+          },
+          "rules": {
+            "type": "string",
+            "title": "Rules"
+          },
+          "prompts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Prompts"
+          },
+          "thresholds": {
+            "type": "integer",
+            "title": "Thresholds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "corpus",
+          "rules",
+          "prompts",
+          "thresholds"
+        ],
+        "title": "AskVersions",
+        "description": "What the answer was made from."
+      },
+      "Benefit": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "cite_n": {
+            "type": "integer",
+            "title": "Cite N"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "cite_n"
+        ],
+        "title": "Benefit",
+        "description": "What the scheme gives."
+      },
+      "Citation": {
+        "properties": {
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "chunk_id": {
+            "type": "string",
+            "title": "Chunk Id"
+          },
+          "doc_id": {
+            "type": "string",
+            "title": "Doc Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "published_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published On"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "section": {
+            "type": "string",
+            "title": "Section"
+          },
+          "snippet": {
+            "type": "string",
+            "title": "Snippet"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url",
+            "description": "The official PDF at the cited page"
+          }
+        },
+        "type": "object",
+        "required": [
+          "n",
+          "chunk_id",
+          "doc_id",
+          "title",
+          "published_on",
+          "page",
+          "section",
+          "snippet",
+          "url"
+        ],
+        "title": "Citation",
+        "description": "Source ``[n]`` of an answer."
+      },
+      "CiteOut": {
+        "properties": {
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "doc_id": {
+            "type": "string",
+            "title": "Doc Id"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url",
+            "description": "The official PDF at the cited page"
+          }
+        },
+        "type": "object",
+        "required": [
+          "n",
+          "doc_id",
+          "page",
+          "quote",
+          "url"
+        ],
+        "title": "CiteOut",
+        "description": "A numbered citation: ``[n]`` in the text points here."
+      },
+      "CoveredScheme": {
+        "properties": {
+          "scheme_id": {
+            "type": "string",
+            "title": "Scheme Id"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedName"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scheme_id",
+          "name"
+        ],
+        "title": "CoveredScheme",
+        "description": "A scheme the corpus covers."
+      },
+      "EvalSummary": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "n_test": {
+            "type": "integer",
+            "title": "N Test"
+          },
+          "recall_at_5": {
+            "type": "number",
+            "title": "Recall At 5"
+          },
+          "faithfulness": {
+            "type": "number",
+            "title": "Faithfulness"
+          },
+          "abstention_accuracy": {
+            "type": "number",
+            "title": "Abstention Accuracy"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "n_test",
+          "recall_at_5",
+          "faithfulness",
+          "abstention_accuracy"
+        ],
+        "title": "EvalSummary",
+        "description": "Latest official eval numbers (Phase 06)."
+      },
+      "EvaluateRequest": {
+        "properties": {
+          "facts": {
+            "additionalProperties": true,
+            "type": "object",
+            "maxProperties": 100,
+            "title": "Facts"
+          },
+          "scheme_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheme Ids"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of",
+            "description": "Defaults to today in India"
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ta",
+              "en"
+            ],
+            "title": "Lang",
+            "default": "ta"
+          },
+          "asked": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Asked"
+          },
+          "declined": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Declined"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "EvaluateRequest",
+        "description": "``POST /v1/eligibility/evaluate``: what the person told us so far."
+      },
+      "EvaluateResponse": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/SchemeResultOut"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/EvaluationSummary"
+          },
+          "next_questions": {
+            "items": {
+              "$ref": "#/components/schemas/NextQuestion"
+            },
+            "type": "array",
+            "title": "Next Questions"
+          },
+          "facts_used": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Facts Used"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "rules_version": {
+            "type": "string",
+            "title": "Rules Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "results",
+          "summary",
+          "next_questions",
+          "facts_used",
+          "as_of",
+          "rules_version"
+        ],
+        "title": "EvaluateResponse",
+        "description": "``POST /v1/eligibility/evaluate``."
+      },
+      "EvaluationSummary": {
+        "properties": {
+          "eligible": {
+            "type": "integer",
+            "title": "Eligible"
+          },
+          "maybe": {
+            "type": "integer",
+            "title": "Maybe"
+          },
+          "not_eligible": {
+            "type": "integer",
+            "title": "Not Eligible"
+          }
+        },
+        "type": "object",
+        "required": [
+          "eligible",
+          "maybe",
+          "not_eligible"
+        ],
+        "title": "EvaluationSummary",
+        "description": "How many schemes got each verdict (``maybe`` = UNKNOWN)."
+      },
+      "FactOption": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "label"
+        ],
+        "title": "FactOption",
+        "description": "One choice of an enum fact."
+      },
+      "FactOut": {
+        "properties": {
+          "fact_id": {
+            "type": "string",
+            "title": "Fact Id"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "boolean",
+              "integer",
+              "decimal",
+              "money_inr",
+              "date",
+              "enum",
+              "enum_set"
+            ],
+            "title": "Type"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "why": {
+            "type": "string",
+            "title": "Why"
+          },
+          "sensitivity": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Sensitivity"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "period": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "annual",
+                  "monthly",
+                  "point_in_time"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period"
+          },
+          "values": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FactOption"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Values"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fact_id",
+          "type",
+          "label",
+          "question",
+          "why",
+          "sensitivity"
+        ],
+        "title": "FactOut",
+        "description": "One fact the wizard can ask about."
+      },
+      "FactsResponse": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/FactOut"
+            },
+            "type": "array",
+            "title": "Facts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "facts"
+        ],
+        "title": "FactsResponse",
+        "description": "``GET /v1/facts``."
+      },
+      "FailedCondition": {
+        "properties": {
+          "fact_id": {
+            "type": "string",
+            "title": "Fact Id"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "cite_n": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cite N"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fact_id",
+          "text",
+          "cite_n"
+        ],
+        "title": "FailedCondition",
+        "description": "A condition the person does not meet."
+      },
+      "Features": {
+        "properties": {
+          "streaming": {
+            "type": "boolean",
+            "title": "Streaming"
+          },
+          "voice": {
+            "type": "boolean",
+            "title": "Voice",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "streaming"
+        ],
+        "title": "Features",
+        "description": "Runtime feature flags read by the web app (no rebuild needed)."
+      },
+      "FeedbackRequest": {
+        "properties": {
+          "trace_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{8,64}$",
+            "title": "Trace Id"
+          },
+          "helpful": {
+            "type": "boolean",
+            "title": "Helpful"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "wrong",
+                  "unclear",
+                  "missing",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "trace_id",
+          "helpful"
+        ],
+        "title": "FeedbackRequest",
+        "description": "``POST /v1/feedback``."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status",
+            "default": "ok"
+          }
+        },
+        "type": "object",
+        "title": "HealthResponse",
+        "description": "Liveness: the process is up."
+      },
+      "LocalizedName": {
+        "properties": {
+          "en": {
+            "type": "string",
+            "title": "En"
+          },
+          "ta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "en"
+        ],
+        "title": "LocalizedName",
+        "description": "A name in both languages (``ta`` is null until read from the Tamil edition)."
+      },
+      "MetaResponse": {
+        "properties": {
+          "corpus_version": {
+            "type": "string",
+            "title": "Corpus Version"
+          },
+          "corpus_updated_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corpus Updated On"
+          },
+          "rules_version": {
+            "type": "string",
+            "title": "Rules Version"
+          },
+          "index": {
+            "type": "string",
+            "title": "Index"
+          },
+          "models": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Models"
+          },
+          "llm": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Llm"
+          },
+          "prompt_versions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Prompt Versions"
+          },
+          "thresholds_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "const": "dev"
+              }
+            ],
+            "title": "Thresholds Version"
+          },
+          "features": {
+            "$ref": "#/components/schemas/Features"
+          },
+          "eval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvalSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "corpus_version",
+          "rules_version",
+          "index",
+          "models",
+          "thresholds_version",
+          "features"
+        ],
+        "title": "MetaResponse",
+        "description": "``GET /v1/meta``: versions, features, latest eval summary (docs/08-API-CONTRACT.md)."
+      },
+      "NextQuestion": {
+        "properties": {
+          "fact_id": {
+            "type": "string",
+            "title": "Fact Id"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "why": {
+            "type": "string",
+            "title": "Why"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fact_id",
+          "question",
+          "why"
+        ],
+        "title": "NextQuestion",
+        "description": "A fact worth asking for next."
+      },
+      "ReadyResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ready",
+            "title": "Status",
+            "default": "ready"
+          },
+          "checks": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "ok",
+                "fail",
+                "skipped"
+              ]
+            },
+            "type": "object",
+            "title": "Checks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "checks"
+        ],
+        "title": "ReadyResponse",
+        "description": "Readiness: dependencies are reachable (later phases add models and index)."
+      },
+      "RuleNode": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "all",
+              "any",
+              "not",
+              "cond",
+              "unclear"
+            ],
+            "title": "Kind"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "cite_n": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cite N"
+          },
+          "children": {
+            "items": {
+              "$ref": "#/components/schemas/RuleNode"
+            },
+            "type": "array",
+            "title": "Children"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "text"
+        ],
+        "title": "RuleNode",
+        "description": "A readable rule node: a group (all / any / not) or a leaf (cond / unclear)."
+      },
+      "RuleOut": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "verified_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified On"
+          },
+          "eligibility": {
+            "$ref": "#/components/schemas/RuleNode"
+          },
+          "exclusions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuleNode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "verified_on",
+          "eligibility",
+          "exclusions"
+        ],
+        "title": "RuleOut",
+        "description": "A verified rule as readable text."
+      },
+      "SchemeDetail": {
+        "properties": {
+          "scheme_id": {
+            "type": "string",
+            "title": "Scheme Id"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedName"
+          },
+          "department": {
+            "$ref": "#/components/schemas/LocalizedName"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "central",
+              "state",
+              "central_state"
+            ],
+            "title": "Level"
+          },
+          "categories": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "pension",
+                "social_security",
+                "income_support",
+                "education",
+                "scholarship",
+                "health",
+                "maternity",
+                "agriculture",
+                "fisheries",
+                "housing",
+                "disability",
+                "employment",
+                "livelihood"
+              ]
+            },
+            "type": "array",
+            "title": "Categories"
+          },
+          "tags": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "elderly",
+                "women",
+                "widows",
+                "deserted_women",
+                "unmarried_women",
+                "students",
+                "girl_students",
+                "boy_students",
+                "transgender_persons",
+                "farmers",
+                "agricultural_labourers",
+                "persons_with_disabilities",
+                "workers",
+                "fishers",
+                "families",
+                "pregnant_women",
+                "bpl_households",
+                "rural_households",
+                "backward_classes",
+                "refugees"
+              ]
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "scheme_status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "suspended",
+              "closed",
+              "unknown"
+            ],
+            "title": "Scheme Status"
+          },
+          "rule_verified": {
+            "type": "boolean",
+            "title": "Rule Verified",
+            "description": "False: the engine always answers RULE_UNVERIFIED"
+          },
+          "rule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuleOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "display": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SchemeDisplay"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice"
+          },
+          "cites": {
+            "items": {
+              "$ref": "#/components/schemas/CiteOut"
+            },
+            "type": "array",
+            "title": "Cites"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/SchemeDocument"
+            },
+            "type": "array",
+            "title": "Documents"
+          },
+          "rules_version": {
+            "type": "string",
+            "title": "Rules Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scheme_id",
+          "name",
+          "department",
+          "level",
+          "categories",
+          "tags",
+          "scheme_status",
+          "rule_verified",
+          "rule",
+          "display",
+          "notice",
+          "cites",
+          "documents",
+          "rules_version"
+        ],
+        "title": "SchemeDetail",
+        "description": "``GET /v1/schemes/{scheme_id}``. ``rule`` and ``display`` stay null until a human verifies\nthe rule; ``notice`` then says so."
+      },
+      "SchemeDisplay": {
+        "properties": {
+          "benefit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TextWithCite"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/TextWithCite"
+            },
+            "type": "array",
+            "title": "Documents"
+          },
+          "how_to_apply": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TextWithCite"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "benefit",
+          "documents",
+          "how_to_apply"
+        ],
+        "title": "SchemeDisplay",
+        "description": "Cited scheme-page content."
+      },
+      "SchemeDocument": {
+        "properties": {
+          "doc_id": {
+            "type": "string",
+            "title": "Doc Id"
+          },
+          "title": {
+            "$ref": "#/components/schemas/LocalizedName"
+          },
+          "lang": {
+            "type": "string",
+            "title": "Lang"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "doc_id",
+          "title",
+          "lang",
+          "url"
+        ],
+        "title": "SchemeDocument",
+        "description": "An official source document."
+      },
+      "SchemeListItem": {
+        "properties": {
+          "scheme_id": {
+            "type": "string",
+            "title": "Scheme Id"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedName"
+          },
+          "department": {
+            "$ref": "#/components/schemas/LocalizedName"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "central",
+              "state",
+              "central_state"
+            ],
+            "title": "Level"
+          },
+          "categories": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "pension",
+                "social_security",
+                "income_support",
+                "education",
+                "scholarship",
+                "health",
+                "maternity",
+                "agriculture",
+                "fisheries",
+                "housing",
+                "disability",
+                "employment",
+                "livelihood"
+              ]
+            },
+            "type": "array",
+            "title": "Categories"
+          },
+          "tags": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "elderly",
+                "women",
+                "widows",
+                "deserted_women",
+                "unmarried_women",
+                "students",
+                "girl_students",
+                "boy_students",
+                "transgender_persons",
+                "farmers",
+                "agricultural_labourers",
+                "persons_with_disabilities",
+                "workers",
+                "fishers",
+                "families",
+                "pregnant_women",
+                "bpl_households",
+                "rural_households",
+                "backward_classes",
+                "refugees"
+              ]
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "scheme_status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "suspended",
+              "closed",
+              "unknown"
+            ],
+            "title": "Scheme Status"
+          },
+          "rule_verified": {
+            "type": "boolean",
+            "title": "Rule Verified",
+            "description": "False: the engine always answers RULE_UNVERIFIED"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scheme_id",
+          "name",
+          "department",
+          "level",
+          "categories",
+          "tags",
+          "scheme_status",
+          "rule_verified"
+        ],
+        "title": "SchemeListItem",
+        "description": "One row of the scheme directory."
+      },
+      "SchemeListResponse": {
+        "properties": {
+          "schemes": {
+            "items": {
+              "$ref": "#/components/schemas/SchemeListItem"
+            },
+            "type": "array",
+            "title": "Schemes"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "rules_version": {
+            "type": "string",
+            "title": "Rules Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "schemes",
+          "total",
+          "rules_version"
+        ],
+        "title": "SchemeListResponse",
+        "description": "``GET /v1/schemes``."
+      },
+      "SchemeResultOut": {
+        "properties": {
+          "scheme_id": {
+            "type": "string",
+            "title": "Scheme Id"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedName"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "ELIGIBLE",
+              "NOT_ELIGIBLE",
+              "UNKNOWN"
+            ],
+            "title": "Verdict"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "RULE_UNVERIFIED",
+                  "FAILED_CONDITIONS",
+                  "MISSING_FACTS",
+                  "RULE_UNCLEAR"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "missing_facts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Facts"
+          },
+          "failed_conditions": {
+            "items": {
+              "$ref": "#/components/schemas/FailedCondition"
+            },
+            "type": "array",
+            "title": "Failed Conditions"
+          },
+          "cites": {
+            "items": {
+              "$ref": "#/components/schemas/CiteOut"
+            },
+            "type": "array",
+            "title": "Cites"
+          },
+          "benefit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Benefit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "scheme_id",
+          "name",
+          "verdict",
+          "reason_code",
+          "reasons",
+          "missing_facts",
+          "failed_conditions",
+          "cites",
+          "benefit"
+        ],
+        "title": "SchemeResultOut",
+        "description": "The engine's answer for one scheme."
+      },
+      "SourceOut": {
+        "properties": {
+          "chunk_id": {
+            "type": "string",
+            "title": "Chunk Id"
+          },
+          "doc_id": {
+            "type": "string",
+            "title": "Doc Id"
+          },
+          "title": {
+            "$ref": "#/components/schemas/LocalizedName"
+          },
+          "published_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published On"
+          },
+          "page_start": {
+            "type": "integer",
+            "title": "Page Start"
+          },
+          "page_end": {
+            "type": "integer",
+            "title": "Page End"
+          },
+          "section": {
+            "type": "string",
+            "title": "Section"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "page_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chunk_id",
+          "doc_id",
+          "title",
+          "published_on",
+          "page_start",
+          "page_end",
+          "section",
+          "text",
+          "source_url",
+          "page_url"
+        ],
+        "title": "SourceOut",
+        "description": "``GET /v1/sources/{chunk_id}``."
+      },
+      "TextWithCite": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "cite_n": {
+            "type": "integer",
+            "title": "Cite N"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "cite_n"
+        ],
+        "title": "TextWithCite",
+        "description": "One cited sentence."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

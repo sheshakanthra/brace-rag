@@ -1,17 +1,47 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
 
-/* Placeholder styling only. Real tokens come from the UI UX Pro Max design system in Phase 07. */
-@theme {
-  --font-sans: var(--font-noto-sans), var(--font-noto-tamil), system-ui, sans-serif;
+/* Tailwind v4 theme from the design tokens (design-system/OVERRIDES.md). */
+@theme inline {
+  /* Tamil first: its preloaded subset also has ₹, so ₹ never pulls Noto Sans latin-ext + devanagari (~260 KB). */
+  --font-sans: var(--font-noto-tamil), var(--font-noto-sans), system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--accent);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-eligible: var(--eligible-fg);
+  --color-eligible-bg: var(--eligible-bg);
+  --color-eligible-border: var(--eligible-border);
+  --color-maybe: var(--maybe-fg);
+  --color-maybe-bg: var(--maybe-bg);
+  --color-maybe-border: var(--maybe-border);
+  --color-not: var(--not-fg);
+  --color-not-bg: var(--not-bg);
+  --color-not-border: var(--not-border);
+  --radius-card: var(--radius);
+  --radius-control: var(--radius-sm);
 }
 
 html {
   font-size: 100%;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   font-family: var(--font-sans);
   line-height: 1.6;
+  background: var(--background);
+  color: var(--foreground);
 }
 
 /* Tamil readability floor (docs/07-UI-UX.md §3): >= 17px, line-height >= 1.6, no letter-spacing. */
@@ -19,11 +49,64 @@ body {
   font-size: max(1em, 17px);
   line-height: 1.7;
   letter-spacing: normal;
+  text-transform: none;
+}
+
+:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 2px;
+}
+
+button,
+[role="button"],
+a,
+summary,
+select,
+input[type="radio"],
+input[type="checkbox"] {
+  touch-action: manipulation;
+}
+
+button:not(:disabled),
+summary,
+select {
+  cursor: pointer;
+}
+
+dialog::backdrop {
+  background: rgb(15 23 32 / 0.5);
 }
 
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
     transition: none !important;
+    scroll-behavior: auto !important;
   }
+}
+
+/* Checklist print view (docs/07-UI-UX.md §11): A4, black on white, no navigation chrome. */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  a {
+    color: #000;
+    text-decoration: none;
+  }
+}
+
+.print-only {
+  display: none;
 }
