@@ -4,7 +4,7 @@ version = "0.0.0"
 description = "BRACE FastAPI service (/healthz, /readyz, /v1/*)."
 requires-python = ">=3.12,<3.13"
 dependencies = [
-  "fastapi>=0.118",
+  "fastapi>=0.168.0",
   "uvicorn[standard]>=0.35",
   "pydantic>=2.11",
   "pydantic-settings>=2.10",
