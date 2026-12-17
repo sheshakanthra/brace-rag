@@ -920,6 +920,7 @@ means replacing `LICENSE` and the `Footer.license` strings in `messages/{ta,en}.
   (MIT, BSD, Apache-2.0, ISC, PSF) except `certifi` and `tqdm`, which are MPL-2.0 (weak, file-level
   copyleft; fine to use unmodified). `FlagEmbedding` declares no license in its metadata; its repository
   says MIT. Nothing is GPL or AGPL.
+- **Confirmed 2026-12-17:** the owner keeps MIT (ADR-052). It is no longer provisional.
 
 ## ADR-049: torch comes from the CPU index on every Linux, including aarch64 (2026-12-16)
 **Context.** ADR-013 sent x86_64 Linux to the PyTorch CPU index and left aarch64 on PyPI, "CPU-only
@@ -936,3 +937,58 @@ never runs, under NVIDIA's proprietary license. Found while checking licenses fo
 **Consequences.** The amd64 image is unchanged; it already used the CPU wheel. The arm64 image built on
 the VM gets CPU-only torch. `uv lock` needs download.pytorch.org to be reachable (it timed out once here;
 `UV_HTTP_TIMEOUT=180` helped).
+
+## ADR-050: The faithfulness judge checks "does not state" claims against every source (2026-12-17)
+**Context.** `HUMAN_TASKS.md` #14. In the 2026-12-16 Gemini dev run, the judge labelled all 5
+thin-scheme disclaimers (`answer.md` rule 8) "contradicted". The owner agreed the disclaimers are correct
+and asked for one rubric line for negative claims and a Groq-only re-judge. When Claude wrote the line, it
+re-read the sources and found that the Phase 08 summary behind #14 was only partly right:
+- **q006, q008** (National Family Benefit Scheme): no source states the benefit or who receives it. The
+  only line is an eligibility condition ("Bread winner of the BPL family, Age 18 to 59"), and the judge
+  read that as stating "who it is for". The disclaimer is true.
+- **q005, q051, q052** (Indira Gandhi National Disability Pension): another retrieved source, not the one
+  cited, is the pension table "Central Rs.300, State Rs.1200, Total Pension Rs.1500". "The document does
+  not state the benefit amount" is false, and the judge was right.
+
+**Decision.** `judge_faithfulness.md` v2 adds the rule both cases need. A "does not state X" claim is
+**supported** when no source states X itself, and an eligibility condition does not state the benefit or
+who receives it. The claim is **contradicted** when any source states X, whichever `[n]` the answer cited.
+This applies the owner's decision to the disclaimers that are true. It does not turn a false "no amount is
+given" into a pass, which would hide a defect a user would feel: being told there is no amount when the
+system holds one. The v1.0.0 official run and the dev re-judge both use v2.
+
+**Consequences.**
+- The three IGNDPS answers stay contradicted. Their cause is generation: the scheme is tagged thin, and
+  rule 8's examples ("how much is paid") lead the model to deny an amount that a source gives.
+- v1.1 backlog: rule 8 should say "only what no source states", or a guard should check that numbers stated
+  elsewhere in the context are not denied. Either change needs a dev eval and the next official run.
+- Judge κ (#1) is still unmeasured, and v2 labels are what a person would audit.
+
+## ADR-051: v1 ask latency budget: p95 about 15 s, with 6 s as the v1.1 target (2026-12-17)
+**Context.** `HUMAN_TASKS.md` #15. PRD NFR-2 and Phase 08 DoD 3 ask for `/v1/ask` p95 < 6 s on 2 CPUs.
+Phase 08 measured p50 7.97 s and p95 15.1 s (N=20) on Gemini. Gemini's two calls alone take p50
+2.6 s + 3.7 s; our own stages take about 0.85 s. The first progress event arrives in < 200 ms.
+
+**Decision.** Owner's option (a): v1 ships with a p95 of about 15 s, because the streamed progress events
+show the person that work is under way within 200 ms. 6 s stays the target for v1.1. The *understand*
+step stays on Gemini: it is **not** moved to Groq (option b), because Phase 06 saw Groq 20b mislabel
+intents.
+
+**Consequences.** Phase 08 DoD 3 is read as met under this decision for v1, not as passing NFR-2.
+NFR-2 is unchanged as the v1.1 goal. The v1.1 options are those in the Phase 08 report §4.2: a shorter
+answer prompt, one combined call, or a quality-checked faster *understand*.
+
+## ADR-052: Owner decisions closing #4 (verdict-leak definition) and #17 (licence) (2026-12-17)
+**Context.** Two open owner questions from Phases 08–09.
+
+**Decision.**
+1. **#4.** A general rule stated in the third person is **not** a verdict leak, as ADR-036 and the
+   `judge_verdict_leak.md` v2 rubric already say. Only a rule applied to the asker, or to the person the
+   question is about, counts. The judge sometimes still flags third-person sentences. So each report
+   lists every flagged sentence, and the gate row "Verdict leaks = 0" is read on the flags that apply a
+   rule to the person. The judge's raw count is shown next to it and is never hidden. The leak prompt is
+   not changed.
+2. **#17.** The licence stays **MIT** (ADR-048 confirmed). Nothing changes in `LICENSE` or the footer.
+
+**Consequences.** The ADR-042 guard, which blocks rules applied to the person, stays as it is. The v1.0.0
+report classifies each leak flag under this definition, for the owner to check.

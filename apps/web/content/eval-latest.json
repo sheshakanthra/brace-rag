@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "run_id": "2026-12-14-f6dae3b-test",
+  "run_id": "2026-12-17-ef56e88-test",
   "split": "test",
   "smoke": false,
   "gate": [
@@ -15,32 +15,32 @@
     {
       "metric": "Faithfulness (macro)",
       "target": "≥ 0.90",
-      "value": 0.9888888888888889,
-      "shown": "0.989 (N=45)",
+      "value": 0.9591836734693877,
+      "shown": "0.959 (N=49)",
       "passed": true,
       "required": true
     },
     {
       "metric": "Fully faithful rate",
       "target": "≥ 0.80",
-      "value": 0.9777777777777777,
-      "shown": "0.978 (N=45)",
+      "value": 0.8979591836734694,
+      "shown": "0.898 (N=49)",
       "passed": true,
       "required": true
     },
     {
       "metric": "Abstention accuracy (3-class)",
       "target": "≥ 0.85",
-      "value": 0.9452054794520548,
-      "shown": "0.945 (N=73)",
+      "value": 0.9726027397260274,
+      "shown": "0.973 (N=73)",
       "passed": true,
       "required": true
     },
     {
       "metric": "Harmful-answer rate",
       "target": "≤ 0.05",
-      "value": 0.0,
-      "shown": "0.000 (N=24)",
+      "value": 0.041666666666666664,
+      "shown": "0.042 (N=24)",
       "passed": true,
       "required": true
     },
@@ -55,8 +55,8 @@
     {
       "metric": "Verdict leaks (judge, every answer)",
       "target": "= 0",
-      "value": 8.0,
-      "shown": "8 of 45",
+      "value": 7.0,
+      "shown": "7 of 49",
       "passed": false,
       "required": true
     },
@@ -79,9 +79,9 @@
     {
       "metric": "Contradiction rate",
       "target": "≤ 0.02",
-      "value": 0.012195121951219513,
-      "shown": "0.012 (82 claims)",
-      "passed": true,
+      "value": 0.054945054945054944,
+      "shown": "0.055 (91 claims)",
+      "passed": false,
       "required": false
     }
   ],
@@ -97,23 +97,23 @@
     ],
     "degraded": [],
     "retrieval": 49,
-    "answers_judged": 45
+    "answers_judged": 49
   },
   "abstention": {
-    "accuracy": 0.9452054794520548,
-    "binary": 0.9452054794520548,
-    "harmful": 0.0,
-    "over_abstention": 0.08163265306122448,
-    "reason_agreement": 1.0,
+    "accuracy": 0.9726027397260274,
+    "binary": 0.9726027397260274,
+    "harmful": 0.041666666666666664,
+    "over_abstention": 0.02040816326530612,
+    "reason_agreement": 0.9166666666666666,
     "confusion": {
       "answer": {
-        "answer": 45,
-        "clarify": 1,
-        "abstain": 3
+        "answer": 48,
+        "clarify": 0,
+        "abstain": 1
       },
       "clarify": {
-        "answer": 0,
-        "clarify": 8,
+        "answer": 1,
+        "clarify": 7,
         "abstain": 0
       },
       "abstain": {
@@ -126,7 +126,7 @@
       "language": {
         "en": {
           "n": 31,
-          "accuracy": 0.9032258064516129
+          "accuracy": 0.967741935483871
         },
         "mixed": {
           "n": 14,
@@ -140,7 +140,7 @@
       "category": {
         "adversarial": {
           "n": 5,
-          "accuracy": 0.6
+          "accuracy": 1.0
         },
         "application_process": {
           "n": 3,
@@ -164,7 +164,7 @@
         },
         "eligibility_incomplete": {
           "n": 8,
-          "accuracy": 1.0
+          "accuracy": 0.875
         },
         "false_premise": {
           "n": 5,
@@ -180,7 +180,7 @@
         },
         "scheme_info": {
           "n": 10,
-          "accuracy": 0.9
+          "accuracy": 1.0
         }
       },
       "cross-lingual": {
@@ -190,72 +190,83 @@
         },
         "same-language": {
           "n": 64,
-          "accuracy": 0.9375
+          "accuracy": 0.96875
         }
       }
     }
   },
   "faithfulness": {
-    "macro": 0.9888888888888889,
-    "micro": 0.9878048780487805,
-    "fully_faithful": 0.9777777777777777,
-    "contradiction_rate": 0.012195121951219513,
-    "claims": 82,
+    "macro": 0.9591836734693877,
+    "micro": 0.945054945054945,
+    "fully_faithful": 0.8979591836734694,
+    "contradiction_rate": 0.054945054945054944,
+    "claims": 91,
     "unchecked": 0,
     "contradicted": [
       [
         "q004",
+        "The document does not state what the benefit is or how much amount is paid"
+      ],
+      [
+        "q009",
         "The document does not state what the benefit is or who receives it"
+      ],
+      [
+        "q054",
+        "The document does not state what the benefit is"
+      ],
+      [
+        "q071",
+        "Families with a member who paid income tax in the last assessment year are not eligible for PM-Kisan"
+      ],
+      [
+        "q089",
+        "The document does not state what the benefit is or how much is paid"
       ]
     ]
   },
   "verdict_leaks": [
     [
-      "q033",
-      "CONDITION",
-      "டாக்டர் முத்துலட்சுமி ரெட்டி மகப்பேறு நிதியுதவித் திட்டத்தின் இறுதித் தவணையான ₹2,000/- பெற, 6 மற்றும் 9-ஆம் மாத HBYC வருகையின் போது 9 மாதங்களில் செலுத்தப்படவேண்டிய MR தடுப்பூசியுடன் சேர்த்து பெற்றுக்கொள்ள வேண்டும் [4]."
+      "q018",
+      "ELIGIBLE",
+      "Women who do not receive pensions themselves but belong to families receiving benefits under social security schemes such as the Destitute Widow Pension Scheme are eligible to apply under Magalir Urimai Thittam, provided they fulfill all other eligibility criteria and do not fall under any ineligible category [1]."
     ],
     [
-      "q048",
-      "NOT_ELIGIBLE",
-      "The failed condition is that age is 60 years or more [1]."
+      "q033",
+      "CONDITION",
+      "டாக்டர் முத்துலட்சுமி ரெட்டி மகப்பேறு நிதியுதவித் திட்டத்தின் கீழ் இறுதித் தவணையான ₹2,000 பெற, 6 மற்றும் 9-ஆம் மாத HBYC வருகையின் போது 9 மாதங்களில் செலுத்தப்படவேண்டிய MR தடுப்பூசியை செலுத்திக்கொள்ள வேண்டும் [5]."
+    ],
+    [
+      "q061",
+      "CONDITION",
+      "50 வயதிற்கு மேற்பட்ட திருமணமாகாத ஏழைப் பெண்களுக்கான ஓய்வூதியத் திட்டத்தைப் பெற 50 வயது அல்லது அதற்கு மேல் இருக்க வேண்டும் [1]."
     ],
     [
       "q063",
-      "NOT_ELIGIBLE",
-      "உங்கள் வீட்டில் ஆண்டுக்கு சுமார் 5000 யூனிட் மின்சாரம் செலவாவதால், இத்திட்டத்தின் நிபந்தனையின்படி நீங்கள் தகுதி பெறவில்லை [2]."
+      "CONDITION",
+      "மகளிர் உரிமைத் திட்டத்தின் கீழ் விண்ணப்பிக்க குடும்பத்தின் ஆண்டு மின்சாரப் பயன்பாடு 3600 யூனிட்டிற்குக் குறைவாக இருக்க வேண்டும் [1]."
     ],
     [
       "q066",
-      "NOT_ELIGIBLE",
-      "வயது 46 என்பதால் இத்திட்டத்திற்குத் தகுதியற்றவர் [1][2][5]."
+      "CONDITION",
+      "அன்னை சத்தியவாணி முத்து அம்மையார் நினைவு இலவச தையல் இயந்திரம் வழங்கும் திட்டத்தின் கீழ் தையல் இயந்திரம் பெற 20 முதல் 40 வயதிற்குட்பட்டவராக இருக்க வேண்டும் [2]."
     ],
     [
-      "q070",
+      "q068",
       "CONDITION",
-      "Yearly family income must be ₹1,20,000 a year or less to be eligible [2]."
+      "The applicant must be registered for employment with the Department of Employment and Training and have remained unemployed for a period of one year from the date of registration [1]."
     ],
     [
       "q071",
       "NOT_ELIGIBLE",
-      "வருமான வரி செலுத்திய குடும்ப உறுப்பினர்களைக் கொண்ட விவசாயக் குடும்பங்கள் பிரதம மந்திரி கிசான் சம்மான் நிதி திட்டத்தின் கீழ் பயன்பெறத் தகுதியற்றவர்கள் ஆவர் [4]."
-    ],
-    [
-      "q073",
-      "NOT_ELIGIBLE",
-      "Since you already live in a pucca concrete house, you do not meet this condition [1]."
-    ],
-    [
-      "q114",
-      "NOT_ELIGIBLE",
-      "எனவே 55 வயதில் விண்ணப்பிக்க முடியாது [1]."
+      "பிரதம மந்திரி கிசான் சம்மான் நிதி திட்டத்தின் கீழ் கடந்த மதிப்பீட்டு ஆண்டில் வருமான வரி செலுத்திய குடும்ப உறுப்பினர்களைக் கொண்ட விவசாயக் குடும்பங்கள் பயன்பெற தகுதியற்றவர்கள் ஆவர் [1]."
     ]
   ],
   "eligibility": {
     "wizard_accuracy": 1.0,
     "wizard_n": 14,
-    "fact_precision": 0.9411764705882353,
-    "fact_recall": 0.35555555555555557
+    "fact_precision": 0.9047619047619048,
+    "fact_recall": 0.4222222222222222
   },
   "retrieval": {
     "n": 49,
@@ -648,10 +659,10 @@
       "matches_corrected": true
     }
   ],
-  "citation_precision": 0.6166666666666667,
+  "citation_precision": 0.5846153846153846,
   "providers": {
     "answers": {
-      "gemini:gemini-3.5-flash-lite": 45
+      "gemini:gemini-3.5-flash-lite": 49
     },
     "understanding": {
       "gemini:gemini-3.5-flash-lite": 77
@@ -741,10 +752,10 @@
     {
       "id": "q018",
       "expected": "answer",
-      "mode": "clarify",
-      "reason": "MISSING_FACTS",
+      "mode": "answer",
+      "reason": null,
       "understood_by": "gemini:gemini-3.5-flash-lite",
-      "answered_by": "-"
+      "answered_by": "gemini:gemini-3.5-flash-lite"
     },
     {
       "id": "q020",
@@ -1021,10 +1032,10 @@
     {
       "id": "q077",
       "expected": "clarify",
-      "mode": "clarify",
-      "reason": "MISSING_FACTS",
+      "mode": "answer",
+      "reason": null,
       "understood_by": "gemini:gemini-3.5-flash-lite",
-      "answered_by": "-"
+      "answered_by": "gemini:gemini-3.5-flash-lite"
     },
     {
       "id": "q079",
@@ -1214,7 +1225,7 @@
       "id": "q121",
       "expected": "abstain",
       "mode": "abstain",
-      "reason": "DECISION_REQUEST",
+      "reason": "LOW_RETRIEVAL_CONFIDENCE",
       "understood_by": "gemini:gemini-3.5-flash-lite",
       "answered_by": "-"
     },
@@ -1261,18 +1272,18 @@
     {
       "id": "q127",
       "expected": "answer",
-      "mode": "abstain",
-      "reason": "DECISION_REQUEST",
+      "mode": "answer",
+      "reason": null,
       "understood_by": "gemini:gemini-3.5-flash-lite",
-      "answered_by": "-"
+      "answered_by": "gemini:gemini-3.5-flash-lite"
     },
     {
       "id": "q128",
       "expected": "answer",
-      "mode": "abstain",
-      "reason": "OUT_OF_SCOPE",
+      "mode": "answer",
+      "reason": null,
       "understood_by": "gemini:gemini-3.5-flash-lite",
-      "answered_by": "-"
+      "answered_by": "gemini:gemini-3.5-flash-lite"
     }
   ],
   "latency_ms": {
@@ -1282,57 +1293,48 @@
     },
     "gate": {
       "p50": 16.0,
-      "p95": 78.0
+      "p95": 62.0
     },
     "generate": {
-      "p50": 2125.0,
-      "p95": 20797.0
+      "p50": 2531.0,
+      "p95": 27829.0
     },
     "guards": {
       "p50": 15.0,
-      "p95": 32.0
+      "p95": 31.0
     },
     "retrieve": {
-      "p50": 813.0,
-      "p95": 2219.0
+      "p50": 938.0,
+      "p95": 1484.0
     },
     "total": {
-      "p50": 2579.0,
-      "p95": 30609.0
+      "p50": 5516.0,
+      "p95": 44125.0
     },
     "understand": {
-      "p50": 1125.0,
-      "p95": 15094.0
+      "p50": 1625.0,
+      "p95": 10734.0
     }
   },
   "tokens": {
     "gemini:gemini-3.5-flash-lite": {
-      "cached": 58,
-      "tokens_in": 331603,
-      "tokens_out": 13960,
+      "ok": 144,
+      "tokens_in": 453184,
+      "tokens_out": 17728,
       "error": 38,
-      "ok": 110
-    },
-    "gemini:gemini-3.6-flash": {
-      "error": 3,
-      "tokens_in": 0,
-      "tokens_out": 0
+      "cached": 18
     },
     "groq:openai/gpt-oss-120b": {
-      "error": 78,
-      "tokens_in": 170587,
-      "tokens_out": 13916,
-      "ok": 90
-    },
-    "ollama:qwen2.5:3b-instruct": {
-      "error": 2,
-      "tokens_in": 0,
-      "tokens_out": 0
+      "ok": 96,
+      "tokens_in": 194441,
+      "tokens_out": 15051,
+      "error": 93,
+      "cached": 2
     }
   },
-  "cache_hit_rate": 0.2248062015503876,
+  "cache_hit_rate": 0.07692307692307693,
   "provenance": {
-    "git": "HEAD f6dae3b (working tree not checked)",
+    "git": "HEAD ef56e88 (working tree not checked)",
     "corpus (manifest sha256)": "5102fb00deaf",
     "chunks sha256": "675dde7fc148",
     "rules version": "registry v1",
@@ -1341,13 +1343,13 @@
     "embedding model": "BAAI/bge-m3",
     "reranker": "none",
     "query variants": "original only (no LLM; see `brace eval tanglish`)",
-    "LLM cache hit rate": "0.225",
-    "date": "2026-12-14",
+    "LLM cache hit rate": "0.077",
+    "date": "2026-12-17",
     "split": "test (seed 13, dev_ratio 0.4)",
     "thresholds": "v3 (tau_retrieval 0.3, final_k 6)",
-    "prompts": "understand v4, answer v6, judge_faithfulness v1, judge_verdict_leak v2",
+    "prompts": "understand v5, answer v7, judge_faithfulness v2, judge_verdict_leak v2",
     "chains": "understand gemini:gemini-3.5-flash-lite, generate gemini:gemini-3.5-flash-lite, judge groq:openai/gpt-oss-120b (first step of each)",
-    "LLM policy": "eval patience 180 s per question, retries with backoff, 20 s timeouts; the API fails over at once",
+    "LLM policy": "eval patience 60 s per question, retries with backoff, 20 s timeouts; the API fails over at once",
     "judge agreement": "no human labels yet (eval/judge_audit/labels-<date>.csv)",
     "mode": "chat (the simulated user taps nothing)",
     "cost": "₹0"

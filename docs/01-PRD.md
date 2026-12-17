@@ -63,7 +63,7 @@ Accessibility is a requirement, not a persona: low vision, low literacy, older u
 | ID | Requirement |
 |---|---|
 | NFR-1 | **Cost:** ₹0 recurring. Free tiers only, with a local fallback (see `03-TECH-STACK.md`). |
-| NFR-2 | **Latency:** `/v1/eligibility/evaluate` p95 < 100 ms server-side. `/v1/ask` p95 < 6 s end-to-end on a 2-vCPU VM. First progress event < 500 ms. |
+| NFR-2 | **Latency:** `/v1/eligibility/evaluate` p95 < 100 ms server-side. `/v1/ask` p95 < 6 s end-to-end on a 2-vCPU VM. First progress event < 500 ms. (v1 ships with ask p95 ≈ 15 s; 6 s is the v1.1 target: ADR-051.) |
 | NFR-3 | **Degradation:** if the LLM is down or out of quota, ask switches to sources-only mode and the wizard is unaffected. |
 | NFR-4 | **Accessibility:** WCAG 2.2 AA. Usable on a 2 GB RAM Android phone over 4G. Text scales to 200%. |
 | NFR-5 | **Bilingual parity:** 100% message-key parity. Tamil copy reviewed by a native speaker. |

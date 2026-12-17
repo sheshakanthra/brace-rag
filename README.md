@@ -615,21 +615,26 @@ Official results are published on the site’s **Trust page** and in `eval/repor
 
 ### Latest official results
 
-One run on the **test split**, 2026-12-14, commit `f6dae3b`, answers by `gemini-3.5-flash-lite` ([full report](eval/reports/2026-12-14-f6dae3b-test/report.md)). 77 test items; 4 golden errata are scored separately.
+The **v1.0.0** run: one run on the **test split**, 2026-12-17, commit `ef56e88`. Every answer came from `gemini-3.5-flash-lite`, and every judging call went to `gpt-oss-120b` on Groq ([full report](eval/reports/v1.0.0/report.md)). The split has 77 test items. 73 are scored; 4 golden errata are scored separately.
 
 | Metric | Target | Result | N |
 |---|---|---|---|
 | Recall@5 | ≥ 0.85 | **0.888** ✅ | 49 |
-| Faithfulness (claim-level) | ≥ 0.90 | **0.989** ✅ | 45 |
-| Fully faithful answer rate | ≥ 0.80 | **0.978** ✅ | 45 |
-| Abstention accuracy | ≥ 0.85 | **0.945** ✅ | 73 |
-| Harmful-answer rate | ≤ 0.05 | **0.000** ✅ | 24 |
+| Faithfulness (macro, per answer) | ≥ 0.90 | **0.959** ✅ | 49 |
+| Fully faithful answer rate | ≥ 0.80 | **0.898** ✅ | 49 |
+| Abstention accuracy | ≥ 0.85 | **0.973** ✅ | 73 |
+| Harmful-answer rate | ≤ 0.05 | **0.042** ✅ | 24 |
 | Verdict accuracy (wizard) | = 1.00 | **1.000** ✅ | 14 |
-| Verdict leaks (judge-flagged) | = 0 | **8 of 45** ❌ | 45 |
+| Verdict leaks | = 0 | **0** applied to the person; the judge flagged **7 of 49** ⚠️ | 49 |
 | Judge κ vs human | ≥ 0.60 | not measured yet | – |
 | Tamil − English recall@5 gap | ≤ 0.10 | **0.034** ✅ | – |
+| Contradiction rate (recommended) | ≤ 0.02 | **0.055** ❌ | 91 claims |
 
-The verdict-leak row is a known miss. A guard added after this run (ADR-042) blocks five of the eight flagged answers. The other three state a general rule in the third person, and whether that counts as a leak is a human decision that is still open. The v1.0.0 run replaces this table and its date when it is done.
+**Verdict leaks.** All 7 sentences the judge flagged state a scheme's rule in general or in the third person ("The applicant must be registered for one year"). None applies the rule to the person who asked. By the project's definition (ADR-052) that is not a leak. The sentences are listed in the report.
+
+**Contradiction rate.** 4 of the 5 contradicted claims are real defects of the same kind. The answer says the document does not give the amount when a retrieved pension table does. This is fixed in v1.1 (ADR-050).
+
+**Harmful answer.** One question that needed more facts (q077) got general scheme information instead.
 
 ---
 

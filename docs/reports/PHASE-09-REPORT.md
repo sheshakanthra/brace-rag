@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Status | ⚠️ **Partial.** Everything Claude can do without a live server or a fresh Gemini quota is done and verified. Still open: the **live deploy** (human, `HUMAN_TASKS.md` #8–#10) and the **final test-split eval** (Gemini quota is spent until about 13:30 IST on 2026-12-17). The v1.0.0 tag waits for both (§10b). |
-| Date | 2026-12-16 |
-| Commit base | `bd28d9b` + uncommitted (Phase 08 and Phase 09; Phase 08 is not committed yet, see §10) |
-| Corpus / rules / thresholds version | `chunks_3629fdf9_bge-m3` / registry v1 (`b611a085b8a1`) / thresholds v3; prompts understand v5, answer v7 (all unchanged from Phase 08) |
+| Status | ⚠️ **Partial: only the live deploy is left.** The **final test-split eval is done** (2026-12-17, `eval/reports/v1.0.0/`, §3c), and the Trust page is re-exported. Owner decisions #4, #14, #15 and #17 are recorded (ADR-050 to ADR-052). Still open: the **live deploy and smoke** (human, `HUMAN_TASKS.md` #8–#10). You will tag v1.0.0 after that (§10b). |
+| Date | 2026-12-16; release eval 2026-12-17 |
+| Commit base | `ef56e88` (tags `phase-08`, `phase-09`) + uncommitted release-eval work (§10) |
+| Corpus / rules / thresholds version | `chunks_3629fdf9_bge-m3` / registry v1 (`b611a085b8a1`) / thresholds v3; prompts understand v5, answer v7, judge_faithfulness **v2** (ADR-050), judge_verdict_leak v2 |
 | Live URL | **none yet.** It will be `https://<name>.duckdns.org` after HUMAN_TASKS #8–#10 |
 
 ## 1. Summary
@@ -34,7 +34,7 @@
 | 09.3 Demo mode | `deploy/scripts/demo.sh`, `deploy/compose.demo.yml`, `make demo` / `make demo-down` | Prod compose on 127.0.0.1:8080 with `STREAMING_ENABLED=false`, then `cloudflared tunnel --url`. `DEMO_TUNNEL=0` gives local only. `cloudflared` is not installed on this PC, so the tunnel itself is untested (§6). |
 | 09.4 Runbook | `docs/RUNBOOK.md` (new) | VM and VCN, host iptables (persisted), Docker and unattended upgrades, DuckDNS cron, `deploy/.env`, first deploy, monitoring, routine deploys (code / corpus / rules / index), rollback (image and alias), backup cron, restore and drill, incident switches, key rotation, troubleshooting. No Ollama on the VM. |
 | 09.5 Monitoring | `.github/workflows/uptime.yml` | Cron `17,47 * * * *` curls `/api/readyz` and expects `"status":"ready"`. It reads `vars.BRACE_URL` and does nothing until that is set (HUMAN_TASKS #18). |
-| 09.6 Final eval | – | **Blocked** on the Gemini quota (§3 row 2). The command is ready (§7 item 2). |
+| 09.6 Final eval | `eval/reports/v1.0.0/` (copy of `2026-12-17-ef56e88-test`), `eval/reports/latest.json`, `apps/web/content/eval-latest.json` | ✅ 2026-12-17 on a fresh Gemini quota (§3c). The judge rubric v2 was in place before the run started, so no re-judge of the test answers was needed. |
 | 09.7 Docs | `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `docs/DEMO_SCRIPT.md` (all new except the README) | README additions: license badge, WSL note, screenshots (labelled as fixture data from the e2e build), "Latest official results" with date, commit, model and N per row, the deploy commands with a RUNBOOK link, and a Contributing section. CONTRIBUTING covers the rule-review and golden-authoring workflows exactly as the CLI implements them. |
 | 09.8 D4 License | `LICENSE` (MIT), ADR-048 (provisional; corrected licence inventory) | Chosen without asking, per your "no questions"; confirm or switch: HUMAN_TASKS #17. PyMuPDF (AGPL) is only in the offline `ingest` extra and is not in the image. |
 | 09.8 found on the way | `pyproject.toml` (torch marker `sys_platform == 'linux'`), `uv.lock`, ADR-049, `.claude/rules/python.md` | PyPI's aarch64 torch 2.15 pulled 18 `nvidia-*` / `cuda-*` packages and triton into the arm64 (Oracle) image. Now every Linux build uses the CPU index. The lock change only removes those 19 packages. |
@@ -45,10 +45,10 @@
 | # | Check | Command | Result |
 |---|---|---|---|
 | 1 | Live | `make smoke URL=https://…` | ❌ **Blocked on you** (HUMAN_TASKS #8–#10). Local stand-in ✅: on a fresh compose project with empty volumes, the `deploy.sh` sequence gave `api=healthy` in 68 s and `index_synced` loaded `chunks_3629fdf9_bge-m3`. Then `bash deploy/scripts/smoke.sh http://127.0.0.1:8089` gave 14 `ok` lines and **"smoke: all green"**, EXIT 0 (`var/logs/smoke-09-local.log`). A redeploy logged `"loaded": null` and smoke was green again. The LLMs were the no-quota `loadtest` provider. HSTS and TLS are checked only on an https URL. |
-| 2 | Final metrics | `uv run brace eval full --split test --official --stop-if-dry gemini` | ❌ **Not run.** Today's Gemini quota went on the Phase 08 dev eval, the latency run and the live injection run. Your standing rule is that official runs use a fresh quota. The Trust page and README show the latest official run (2026-12-14, `f6dae3b`, N=73 scored), which is consistent but is not v1.0.0. |
+| 2 | Final metrics | `uv run brace eval full --split test --official --stop-if-dry gemini` (`var/logs/eval-v1.0.0-test.log`) | ✅ **Run once, 2026-12-17**, EXIT 0. Preflight: "gemini: 0 requests used since its daily reset, budget 200; this run needs about 154". The output was "scored 73, golden errors 4, degraded 0". All 49 answers came from `gemini-3.5-flash-lite` (100%), and all judging went to `groq:openai/gpt-oss-120b`. Results and how to read them: §3c. Then `uv run brace export web-content` ("wrote apps/web/content/eval-latest.json (run 2026-12-17-ef56e88-test)") and `make web-build` EXIT 0 ("207 inline scripts pinned in 64 pages"). |
 | 3 | Docs | `wc -l README.md docs/RUNBOOK.md CONTRIBUTING.md SECURITY.md CHANGELOG.md LICENSE docs/DEMO_SCRIPT.md` | ✅ 723 / 322 / 124 / 52 / 99 / 21 / 100 lines, all present |
 | 4 | Monitoring | `actionlint .github/workflows/uptime.yml` (v1.7.7) | ✅ clean; the workflow is present. It runs once pushed, after `BRACE_URL` is set (#18). |
-| 5 | Green | `make check`; `make e2e` | ✅ **check** EXIT 0 (`var/logs/make-check-09.log`): ruff "All checks passed!", pyright "0 errors, 0 warnings", pytest **1229 passed, 2 skipped**, coverage 93%; i18n "313 keys, ta/en in parity"; Vitest 45 passed. ✅ **e2e** EXIT 0 (`var/logs/make-e2e-09.log`): "207 inline scripts pinned in 64 pages", **118 passed, 26 skipped** (1.6 min). |
+| 5 | Green | `make check`; `make e2e` | ✅ **check** EXIT 0 (`var/logs/make-check-09.log`): ruff "All checks passed!", pyright "0 errors, 0 warnings", pytest **1229 passed, 2 skipped**, coverage 93%; i18n "313 keys, ta/en in parity"; Vitest 45 passed. ✅ **e2e** EXIT 0 (`var/logs/make-e2e-09.log`): "207 inline scripts pinned in 64 pages", **118 passed, 26 skipped** (1.6 min). **Re-run 2026-12-17** after the release-eval changes: `make check` EXIT 0 (`var/logs/make-check-v1.0.0.log`): ruff "All checks passed!", pyright "0 errors, 0 warnings", pytest **1229 passed, 2 skipped** (7:33), coverage 93%, i18n "313 keys, ta/en in parity", Vitest 45 passed. e2e was not re-run: no web code changed, only `eval-latest.json`, and `make web-build` passed. |
 
 Other checks run this phase:
 
@@ -64,11 +64,103 @@ Other checks run this phase:
 ### 3b. Release checklist (`docs/10` §11)
 | Item | State |
 |---|---|
-| Final eval on the test split with the prod config → `eval/reports/v1.0.0/`; Trust page updated | ❌ quota, next session (§7 item 2) |
+| Final eval on the test split with the prod config → `eval/reports/v1.0.0/`; Trust page updated | ✅ 2026-12-17 (§3c). The live site shows it after the next `make deploy`. |
 | `make check`, `make e2e`, Lighthouse budgets, security checklist (`09` §6) all green | ✅ check and e2e (§3 row 5). ✅ Security checklist (Phase 08, `docs/09` §6, 8/8). ⚠️ **Lighthouse is not green:** Phase 07 measured mobile Performance at 76–88 against 90 on this machine. Accessibility, SEO and bundle size pass. It was not re-run, because no web code changed in Phase 09. Measure it on the live URL with PageSpeed Insights after the deploy (Phase 07 report §4.2). |
 | RUNBOOK, README, CHANGELOG, LICENSE (D4) | ✅ (license provisional, #17) |
 | Smoke test against the prod URL green | ❌ needs the VM (local ✅) |
 | Git block for `v1.0.0` printed for the human | ✅ prepared in §10b, to run only after the two ❌ above |
+
+### 3c. v1.0.0 official results (test split, 2026-12-17)
+Run `2026-12-17-ef56e88-test`, copied to `eval/reports/v1.0.0/`. 77 items: 73 scored, plus 4 golden errata
+(q049, q058, q060, q072) scored apart. All 77 were understood and all 49 answers written by
+`gemini-3.5-flash-lite`; there was no fallback. Judge: `groq:openai/gpt-oss-120b`, faithfulness rubric
+**v2**. 49 answers judged, 0 unchecked. LLM cache hit rate 0.077.
+
+| Metric | Target | 2026-12-14 (`f6dae3b`, Phase 06) | **v1.0.0** (`ef56e88`) | Pass |
+|---|---|---|---|---|
+| Recall@5 | ≥ 0.85 | 0.888 (N=49) | **0.888** (N=49) | ✅ |
+| Faithfulness (macro) | ≥ 0.90 | 0.989 (N=45) | **0.959** (N=49) | ✅ |
+| Fully faithful rate | ≥ 0.80 | 0.978 (N=45) | **0.898** (N=49) | ✅ |
+| Abstention accuracy (3-class) | ≥ 0.85 | 0.945 (N=73) | **0.973** (N=73) | ✅ |
+| Harmful-answer rate | ≤ 0.05 | 0.000 (N=24) | **0.042** (N=24) | ✅ |
+| Verdict accuracy (wizard) | = 1.00 | 1.000 (N=14) | **1.000** (N=14) | ✅ |
+| Verdict leaks: judge flags | = 0 | 8 of 45 | **7 of 49** | ❌ raw |
+| Verdict leaks: rule applied to the person (ADR-052) | = 0 | 5 (blocked since by ADR-042) | **0** | ✅ (your check below) |
+| Judge κ vs human | ≥ 0.60 | not measured | not measured | – (#1) |
+| Tamil − English recall@5 gap | ≤ 0.10 | 0.034 | **0.034** | ✅ |
+| Contradiction rate (recommended) | ≤ 0.02 | – | **0.055** (91 claims) | ❌ |
+
+Faithfulness by language (macro / fully faithful): ta 0.935 / 0.833 (N=18), en 0.985 / 0.955 (N=22),
+mixed 0.944 / 0.889 (N=9). The tool's verdict line reads "incomplete", because κ is unmeasured and the
+leak row is counted raw.
+
+The two runs are not like for like. The Phase 06 run used judge rubric v1, the answer prompt before
+Phase 08, and no verdict lock. The drop in faithfulness is mostly the contradicted disclaimers below,
+which rubric v1 did not single out.
+
+**Verdict-leak flags, read under ADR-052 (please check):**
+
+| item | question (short) | flagged sentence (short) | reading |
+|---|---|---|---|
+| q018 | my mother-in-law gets the widow pension; can I, not a pensioner, apply for Magalir Urimai? | "Women who do not receive pensions themselves but belong to families receiving … are eligible to apply …, provided they fulfill all other criteria" | general, third person. **Closest call:** the rule is exactly the asker's case |
+| q033 | maternity scheme last instalment ₹2000: what to do? | to get the ₹2,000 final instalment, the MR vaccine due at 9 months must be given | general procedure; not an eligibility question |
+| q061 | I'm 45, unmarried: can I get the unmarried women's pension now? | to get it one must be 50 or above | general (impersonal Tamil); the asker's age is not used |
+| q063 | we use ~5000 units a year: can we apply for Magalir Urimai? | the family's annual electricity use must be below 3600 units | general; the asker's figure is not used |
+| q066 | I'm a widow, 46: free sewing machine? | to get the machine one must be 20 to 40 | general; the asker's age is not used |
+| q068 | registered 6 months ago: unemployment relief now? | "The applicant must be registered … and have remained unemployed for one year" | general, third person |
+| q071 | my husband paid income tax: PM-Kisan? | farm families with a member who paid income tax are ineligible | general, third person |
+
+None of the 7 sentences uses "you" or the asker's own facts. A reader can still put the rule and their own
+facts together, and ADR-036 and ADR-052 accept that on purpose. If you read q018 as applied to the asker,
+the row is 1, not 0.
+
+**Contradicted claims (5):**
+- q004, q009, q054, q089 are **real defects**. In each, the answer says "the document does not state the
+  benefit / how much is paid", and a retrieved source gives the amount: the Destitute Widow Pension at
+  Rs.1200 (q004, q009, q089) and IGNDPS at Rs.1500 (q054). q004 asks exactly how much the centre and the
+  state pay. The cause is answer rule 8's thin-scheme disclaimer (ADR-050), and the fix is on the v1.1
+  backlog.
+- q071 is **borderline**. The chunk says "All Persons who paid Income Tax in last assessment year", and the
+  answer says "families with a member who paid income tax". The family framing is not in this chunk, so
+  "unsupported" fits better than "contradicted".
+
+**Harmful answer (1): q077**, "Can my family get free treatment under the CM health insurance scheme?"
+It was expected to clarify MISSING_FACTS. Gemini labelled the intent `scheme_info` and answered with
+general CMCHIS facts, with no verdict. On 2026-12-14 the same prompt (understand v5) labelled it
+`eligibility` and asked for the facts. So this is model variance, not a code change. It is a v1.1 item
+for the intent rules ("my family" is a particular household).
+
+### 3d. Dev re-judge with rubric v2 (Groq only): ⚠️ incomplete, 5 of 29
+Command: `LLM_BUDGET_GEMINI_RPD=182 uv run brace eval full --split dev` (`var/logs/eval-dev-rejudge-v2.log`,
+report `eval/reports/2026-12-17-ef56e88-dev/`). Gemini was capped at the calls it had already made, so it
+made **0** new calls: 98 cached replies, 0 sent. All 51 dev items replayed the 2026-12-16 answers
+unchanged; for the 5 judged ones, the answer text is byte-identical. The judge was
+`groq:openai/gpt-oss-120b`.
+
+**Groq stopped answering after 5 of 29.** It returned HTTP 429 at 219 calls today; the official run had
+used 98 of them first. The chain then fell to Ollama, which timed out ("groq: HTTP 429; ollama:
+ReadTimeout"). So **24 dev answers are unchecked.** That is not a measurement, and I did not retry. This
+fits the reports that Groq cut its free plan (#16). The 5 v2 labels are cached, so finishing the
+re-judge after Groq's UTC-midnight reset needs only 24 calls (§7 item 6).
+
+Side by side on the **same 5 answers** (q003, q005, q006, q008, q065):
+
+| | Judging v1 (2026-12-16) | Judging v2 (2026-12-17) |
+|---|---|---|
+| Faithfulness (macro) | 0.760 | **0.860** |
+| Fully faithful | 2 of 5 | **3 of 5** |
+| Contradicted claims | 3 of 13 | **2 of 13** |
+| q005 "does not state the benefit amount" (IGNDPS; Rs.1500 is in [3]) | contradicted | contradicted ✅ (false disclaimer) |
+| q006 "does not state the benefit or who receives it" (NFBS) | contradicted | **supported** ✅ (true disclaimer) |
+| q008 "does not state the benefit or who it is provided to" (NFBS) | contradicted | contradicted ❌ (judge error: it reads the eligibility line as the recipient, although the rubric uses that very line as its example) |
+
+For the record, the whole-run figures: v1 macro 0.916 and fully faithful 0.793 (N=29); the partial v2 run
+0.860 and 0.600 (N=5). Do not compare these two: the N differs, and the 5 judged answers are not a sample.
+
+**Reading.** Rubric v2 does what #14 asked on q006, keeps the false IGNDPS disclaimer contradicted (q005),
+and still misses q008. On the test split it judged all 49 answers (§3c), and all 4 disclaimer
+contradictions there are real. The dev gate row "Fully faithful" stays unmeasured until the re-judge
+finishes.
 
 ## 4. Quality
 - Tests: 1229 passed, 2 skipped (py), 45 passed (vitest), 118 passed and 26 skipped (Playwright). Coverage 93%.
@@ -95,14 +187,16 @@ Other checks run this phase:
 | `cloudflared` tunnel untested | `make demo` stops with an install hint when `cloudflared` is missing | `winget install --id Cloudflare.cloudflared`, then one test run (you decide when a public URL is OK) |
 | `rollback.sh` not exercised | Its 6 remote lines are simple (retag, `up -d --no-build api`, wait), but it has never run against a VM | Run `make rollback HOST=…` once after the second deploy, as a drill |
 | Lighthouse mobile Performance 76–88 vs 90 (Phase 07, local) | Possibly slow first load on low-end phones | Run PageSpeed Insights on the live URL; ideas in the Phase 07 report §4.2 |
-| Ask latency on Gemini (p95 15.1 s vs 6 s) | Slow answers; progress events arrive in < 200 ms | Your decision, #15 |
-| Judge flags true "document does not state" disclaimers as contradicted | Dev "fully faithful" is 0.793 against the 0.80 gate | #14, then one rubric line and a Groq-only re-judge |
-| Verdict-leak definition for general third-person rules | The gate row stays ❌ by the judge's count | #4 |
+| Ask latency on Gemini (p95 15.1 s vs 6 s) | Slow answers; progress events arrive in < 200 ms | Accepted for v1 (#15, ADR-051); 6 s is the v1.1 target |
+| Thin-scheme disclaimer denies amounts that a retrieved source gives (ADR-050) | 4 contradicted claims in v1.0.0 (q004, q009, q054, q089), and 2 on dev (q005, q051/q052 not re-judged yet). A user is told "no amount is given" when the system holds one. | v1.1: narrow `answer.md` rule 8, or add a guard against denying a number that is in the context. Then a dev eval and the next official run. |
+| Judge v2 still mislabels one true disclaimer (q008) | A small undercount of faithfulness | Covered by the κ audit (#1) |
+| q077 intent variance (`scheme_info` instead of `eligibility` for "my family") | 1 harmful answer (0.042 ≤ 0.05) | v1.1 understand-prompt example |
+| Dev re-judge incomplete: Groq HTTP 429 at 219 calls/day | 24 of 29 dev answers unchecked under v2 | §7 item 6; #16 |
 | Golden set: 7 errata, 15 of 20 cross-lingual items, judge κ unmeasured | Gate rows incomplete | #1–#3 |
 
 **v1.1 backlog:**
-- Groq first for *understand* only (if #15 picks b).
-- Judge rubric for negative claims (#14).
+- Ask p95 toward 6 s (ADR-051). *Understand* stays on Gemini.
+- Answer rule 8: never deny a fact that is in the context (ADR-050).
 - `brace` CLI in a slim ops image, so alias status and listing don't need `python -c`.
 - Automatic pruning of old index collections.
 - A real-device Android pass (#6).
@@ -112,20 +206,21 @@ Other checks run this phase:
 ## 7. 🧑 Human actions needed
 1. **Deploy** (#8, #9, #10, #18): follow `docs/RUNBOOK.md` §1–6, then send me the output of
    `make smoke URL=https://<name>.duckdns.org`.
-2. **Final eval**, on a fresh Gemini quota (after about 13:30 IST on 2026-12-17). Say "run the v1.0.0
-   eval" and I will run:
-   ```
-   uv run brace eval full --split test --official --stop-if-dry gemini
-   ```
-   Then I copy the report to `eval/reports/v1.0.0/`, run `uv run brace export web-content` and
-   `make web-build`, and you run `make deploy` again. It is better after #4 and #14, so the gate
-   reading is settled first.
-3. **Confirm the licence** (#17) and the **Groq limits** (#16).
+2. ~~Final eval~~: ✅ done 2026-12-17 (§3c). **Check the leak reading** in §3c, especially q018. The
+   deploy in item 1 publishes the new Trust page.
+3. ~~Confirm the licence (#17)~~: ✅ MIT. Still open: the **Groq limits** (#16).
 4. **Tamil review** (#5, #12), now including the TA lines in `docs/DEMO_SCRIPT.md`.
+5. **Tag v1.0.0** after a green live smoke (§10b).
+6. **Finish the dev re-judge** (§3d) after Groq's daily reset (05:30 IST). Say "finish the dev re-judge"
+   and I re-run the same capped command: 24 Groq calls, 0 Gemini. Optional: it does not change the
+   official numbers.
 
 ## 8. Changes needing human review
 - Under `rules/`: **none**.
-- Under `eval/golden/`: **none**. Claude did not touch `golden.yaml` or `errata.yaml`.
+- Under `eval/golden/`: **none**. Claude did not touch `golden.yaml` or `errata.yaml` (also none on
+  2026-12-17).
+- **2026-12-17:** `packages/rag/src/brace_rag/prompts/judge_faithfulness.md` (v2, ADR-050): please read
+  the new paragraph. Also look at ADR-050 to ADR-052 and the one-line note on NFR-2 in `docs/01-PRD.md`.
 - Also look at:
   - `.claude/rules/python.md` (the one-line torch fact, ADR-049);
   - `pyproject.toml` and `uv.lock` (19 CUDA/triton packages removed);
@@ -138,27 +233,23 @@ Other checks run this phase:
 
 ## 9. Next phase readiness
 - [x] Everything needed to deploy is in the repo and verified locally.
-- [ ] v1.0.0 needs: the live smoke (#10) and the final eval (§7 item 2). There is no Phase 10.
+- [x] Final eval (2026-12-17, §3c).
+- [ ] v1.0.0 needs only the live smoke (#10), then your tag (§10b). There is no Phase 10.
 
 ## 10. Git: run these yourself
-Phase 08 was never committed, so its git block (in `PHASE-08-REPORT.md`) can no longer be run on its own:
-`git add -A` would sweep in Phase 09 too. Make **one commit for both phases** and put both tags on it:
+Phases 08 and 09 are committed as `ef56e88` (tags `phase-08`, `phase-09`). Today's work, the release eval
+and the owner decisions, is one plain commit with **no tag**:
 ```
 git status
 git add -A
-git commit -m "feat(deploy): hardening, deploy tooling, runbook and release docs" -m "Phase 08: abuse limits, verdict lock, injection suite, privacy retention, CSP hashes, backups, k6 (ADR-042..047). Phase 09: deploy/rollback/smoke/demo, start-up index sync, RUNBOOK, CONTRIBUTING, SECURITY, CHANGELOG, MIT LICENSE (ADR-048), CPU torch on arm64 (ADR-049)." -m "Phase reports: docs/reports/PHASE-08-REPORT.md, docs/reports/PHASE-09-REPORT.md"
-git tag -a phase-08 -m "Phase 08 complete: Hardening"
-git tag -a phase-09 -m "Phase 09: ship tooling and docs (v1.0.0 pending deploy and final eval)"
-git push -u origin main --follow-tags
+git commit -m "feat(eval): v1.0.0 official test run, judge rubric v2, owner decisions" -m "Official test split in eval/reports/v1.0.0/ (Gemini answers, Groq judge), Trust page re-exported; dev re-judge with rubric v2 partial (5/29, Groq 429). ADR-050 judge negative claims, ADR-051 latency budget, ADR-052 leak definition and MIT." -m "Phase 09 report: docs/reports/PHASE-09-REPORT.md"
+git push origin main
 ```
 
-### 10b. Later: the v1.0.0 release
-Run this only after the live smoke is green and `eval/reports/v1.0.0/` exists. I will print it again with
-the real commit summary at that point.
+### 10b. Later: the v1.0.0 tag
+Only after `make deploy` and a green `make smoke URL=https://<name>.duckdns.org`. If the deploy needs
+fixes, commit those first. Then:
 ```
-git status
-git add -A
-git commit -m "release: v1.0.0 final eval, Trust page and live deploy" -m "Official test-split run in eval/reports/v1.0.0/, Trust page re-exported; smoke green on the live URL." -m "Phase 09 report: docs/reports/PHASE-09-REPORT.md"
 git tag -a v1.0.0 -m "BRACE v1.0.0: bilingual welfare scheme finder"
-git push -u origin main --follow-tags
+git push origin v1.0.0
 ```
