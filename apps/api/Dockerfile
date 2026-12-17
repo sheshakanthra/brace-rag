@@ -5,7 +5,7 @@
 # /home/app/.cache (model weights) and /app/var (SQLite), both volumes, and /tmp (tmpfs).
 # arm64 (Oracle A1): docker buildx build --platform linux/arm64 -f apps/api/Dockerfile .
 
-FROM python:3.12.13-slim-trixie AS builder
+FROM python:3.15.3-slim-trixie AS builder
 COPY --from=ghcr.io/astral-sh/uv:0.11.30 /uv /uvx /bin/
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
@@ -29,7 +29,7 @@ COPY packages packages
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --package brace-api --no-editable
 
-FROM python:3.12.13-slim-trixie AS runtime
+FROM python:3.15.3-slim-trixie AS runtime
 RUN groupadd --system --gid 10001 app && \
     useradd --system --uid 10001 --gid app --create-home --home-dir /home/app app && \
     mkdir -p /home/app/.cache /app/var && chown app:app /home/app/.cache /app/var
