@@ -125,6 +125,13 @@ ACCEPTED = [
     ("எங்கள் குடும்ப ஆண்டு வருமானம் ரூ.72,000", "annual_family_income_inr", 72000),
     ("I am pregnant", "is_pregnant", True),
     ("We are below the poverty line", "is_bpl_household", True),
+    # ADR-043: a daughter or son the question is about, and a Tamil Nadu town as where they live.
+    ("My daughter finished 12th, can she get Pudhumai Penn?", "gender", "female"),
+    ("என் மகள் கல்லூரியில் சேர்ந்துள்ளாள்", "gender", "female"),
+    ("en paiyan engineering padikiran", "gender", "male"),
+    ("We live in Madurai and I am 62", "resident_of_tamil_nadu", True),
+    ("நாங்கள் சேலத்தில் வசிக்கிறோம்", "resident_of_tamil_nadu", True),
+    ("naan chennai la iruken", "resident_of_tamil_nadu", True),
 ]  # fmt: skip
 
 SUGGESTED = [
@@ -144,6 +151,11 @@ SUGGESTED = [
     ("I am destitute", "is_destitute", True),  # undefined in the corpus: the user must confirm it
     ("I am pregnant", "is_pregnant", False),
     ("I live in a village", "lives_in_rural_area", True),  # not in the lexicon
+    ("My son and my daughter both study", "gender", "female"),  # two values
+    ("My daughter-in-law asks about my son's pension", "gender", "male"),  # two values
+    ("Is the Salem district office open on Saturday? I am 60", "resident_of_tamil_nadu", True),
+    ("சேலம் மாவட்ட அலுவலகம் எங்கே உள்ளது, எனக்கு 60 வயது", "resident_of_tamil_nadu", True),
+    ("Tell me about my daughter", "gender", "male"),  # the model misread it
 ]
 
 

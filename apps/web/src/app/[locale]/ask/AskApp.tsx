@@ -212,7 +212,11 @@ export function AskApp({ lang, schemeCount }: { lang: Lang; schemeCount: number 
               <div className="flex flex-wrap gap-3">
                 <ReadAloudButton text={res.answer_md} lang={res.lang} />
               </div>
-              <FeedbackButtons traceId={res.trace_id} />
+              <FeedbackButtons
+                traceId={res.trace_id}
+                question={asked}
+                canShare={meta.data?.features.share_question ?? false}
+              />
             </section>
           ) : reason ? (
             <AbstainCard

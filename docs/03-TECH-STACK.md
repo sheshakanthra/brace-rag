@@ -37,7 +37,20 @@ The minimums below are floors, not targets.
 | Hosting | **Oracle Cloud Always Free Ampere A1** + Docker Compose + **Caddy** (auto-HTTPS) + **DuckDNS** | $0 always-on | free |
 | Demo fallback | your laptop + **Cloudflare quick tunnel** | no account, one command | free |
 
-## 2. Free-tier facts (verified 2026-12-02; re-check before Phase 09)
+## 2. Free-tier facts (verified 2026-12-02; re-checked 2026-12-16 for Phase 09)
+**Re-check 2026-12-16 (Phase 09.1).** Nothing breaks the plan, but two facts are now less certain:
+- **Gemini:** Google no longer publishes free-tier limit tables. Third-party readings of AI Studio
+  (Oct 2026) put Gemini 3.5 Flash-Lite at about 15 RPM / 500 RPD. Our daily budget of 200 stays
+  conservative. The only reliable source is the project's own rate-limit page in AI Studio.
+- **Groq:** most sources still give `openai/gpt-oss-120b` 30 RPM / 1K RPD / 8K TPM / 200K TPD.
+  Unconfirmed reports say a cut to 10 RPM / 100 RPD took effect on 2026-12-14. Our 2026-12-16 dev
+  eval made 118 Groq calls in a day, more than 100, so a hard 100 RPD cap is not visible yet. Groq is
+  the eval judge and the API's second link, so check the console's Free Plan tab
+  (`HUMAN_TASKS.md` #16).
+- **Oracle:** the A1 cut to 2 OCPU / 12 GB is confirmed by several reports. Its enforcement date is
+  given as 2026-06-15 or 2026-08-18. Instances above the limit are stopped or terminated.
+- **Cloudflare quick tunnels:** unchanged (200 in-flight, then 429; no SSE; testing only).
+- **Vercel Hobby:** unchanged (personal, non-commercial only).
 | Service | Fact that shapes the design | Source |
 |---|---|---|
 | Gemini API | Free tier exists for text models (e.g. Gemini 3.x Flash / Flash-Lite and 2.5 Flash / Pro are listed). **Free-tier content is used to improve Google's products**, so PII is scrubbed and the wizard never calls an LLM. Limits are per project (RPM/TPM/RPD), shown in AI Studio. RPD resets at midnight Pacific (≈ 13:30 IST in winter). | ai.google.dev/pricing · ai.google.dev/gemini-api/docs/rate-limits |

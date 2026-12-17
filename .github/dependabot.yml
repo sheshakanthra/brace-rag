@@ -1,0 +1,36 @@
+# Dependency update PRs (Phase 08.5). Free on GitHub. Weekly, grouped, so the human reviews one PR per
+# ecosystem; security updates still open on their own as soon as an advisory appears.
+version: 2
+updates:
+  - package-ecosystem: uv # uv.lock (Python workspace)
+    directory: "/"
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: Asia/Kolkata }
+    open-pull-requests-limit: 5
+    groups:
+      python-minor-and-patch:
+        update-types: [minor, patch]
+    commit-message: { prefix: build, include: scope }
+
+  - package-ecosystem: npm # apps/web (pnpm-lock.yaml)
+    directory: "/apps/web"
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: Asia/Kolkata }
+    open-pull-requests-limit: 5
+    groups:
+      web-minor-and-patch:
+        update-types: [minor, patch]
+    commit-message: { prefix: build, include: scope }
+
+  - package-ecosystem: docker # pinned base images
+    directories: ["/apps/api", "/"]
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: Asia/Kolkata }
+    commit-message: { prefix: build, include: scope }
+
+  - package-ecosystem: docker-compose # qdrant and caddy tags in the compose files
+    directories: ["/", "/deploy"]
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: Asia/Kolkata }
+    commit-message: { prefix: build, include: scope }
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule: { interval: monthly }
+    commit-message: { prefix: ci }

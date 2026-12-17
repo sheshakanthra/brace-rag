@@ -7,7 +7,7 @@ from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from brace_rag.llm.client import LLM, CallRecord, Patience
-from brace_rag.llm.providers import Link, LLMError, OpenAICompatible
+from brace_rag.llm.providers import Link, LLMError, LoadTestProvider, OpenAICompatible
 from brace_rag.llm.store import LLMStore
 
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
@@ -80,6 +80,11 @@ def build_chain(spec: str, settings: LLMSettings) -> tuple[Link, ...]:
     for step in filter(None, (s.strip() for s in spec.split(","))):
         name, _, model = step.partition(":")
         extra = LOW_EFFORT
+        if name == "loadtest":  # load tests only: `loadtest:<ms>` waits that long, no network
+            chain.append(
+                Link(name, f"{float(model or 0):g}ms", LoadTestProvider(float(model or 0)))
+            )
+            continue
         if name == "gemini":
             url, key = GEMINI_URL, settings.gemini_api_key
         elif name == "groq":

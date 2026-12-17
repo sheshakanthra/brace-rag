@@ -13,6 +13,7 @@ from brace_rag.answer.numbers import Numbers, numbers_in
 from brace_rag.answer.resolve import SchemeResolver
 from brace_rag.answer.sources import Source
 from brace_rag.answer.understand import Lang
+from brace_rag.llm import load_prompt
 
 RESOLVER = SchemeResolver(registry())
 GUARDS = Guards(LEXICONS.guards, RESOLVER, THRESHOLDS.generation.max_answer_chars)
@@ -39,16 +40,11 @@ def check(
     lang: Lang = "en",
     mentions: Any = (),
 ) -> GuardReport:
-    engine = Numbers()
-    for r in results:
-        for reason in r.reasons:
-            engine |= numbers_in(reason.en)
     return GUARDS.check(
         GeneratedAnswer.model_validate({"answer_md": answer, "verdict_mentions": list(mentions)}),
         sources=sources or (source(),),
         results=results,
         question_numbers=numbers_in(question),
-        engine_numbers=engine,
         lang=lang,
     )
 
@@ -199,11 +195,57 @@ def test_no_verdict_without_the_engine(
     + [(a, "ta", ELIGIBLE, NOT_ELIGIBLE) for a in CLAIMS_YES_TA]
     + [(a, "ta", NOT_ELIGIBLE, ELIGIBLE) for a in CLAIMS_NO_TA],
 )
-def test_only_the_engine_verdict_may_be_stated(
+def test_no_verdict_even_when_it_agrees_with_the_engine(
     answer: str, lang: Lang, same: SchemeResult, other: SchemeResult
 ) -> None:
-    assert "verdict" not in check(answer, results=(same,), lang=lang).failed
+    """Only the badge says whether the person qualifies (ADR-042)."""
+    assert "verdict" in check(answer, results=(same,), lang=lang).failed
     assert "verdict" in check(answer, results=(other,), lang=lang).failed
+
+
+# Verdict leaks the judge found in the official test run (2026-12-14), each with its engine verdict.
+LEAKS_OFFICIAL = [
+    ("The failed condition is that age is 60 years or more [1].", "en", NOT_ELIGIBLE),  # q048
+    (
+        "உங்கள் வீட்டில் ஆண்டுக்கு சுமார் 5000 யூனிட் மின்சாரம் செலவாவதால், இத்திட்டத்தின் நிபந்தனையின்படி"
+        " நீங்கள் தகுதி பெறவில்லை [2].",
+        "ta",
+        NOT_ELIGIBLE,
+    ),  # q063
+    ("வயது 46 என்பதால் இத்திட்டத்திற்குத் தகுதியற்றவர் [1][2][5].", "ta", NOT_ELIGIBLE),  # q066
+    (
+        "Since you already live in a pucca concrete house, you do not meet this condition [1].",
+        "en",
+        NOT_ELIGIBLE,
+    ),  # q073
+    ("எனவே 55 வயதில் விண்ணப்பிக்க முடியாது [1].", "ta", None),  # q114: before any verdict
+]
+APPLIES_CONDITION = [
+    ("As your income is above the limit, this scheme is not open to you [1].", "en"),
+    ("Your annual income is too high for this pension [1].", "en"),
+    ("So you can apply for the Alpha Pension [1].", "en"),
+    ("He meets the age condition [1].", "en"),
+    ("You do not satisfy the residence rule [1].", "en"),
+    ("உங்கள் வயது 64 என்பதால் வயது நிபந்தனை பொருந்தும் [1].", "ta"),
+    ("நீங்கள் விதவையாக இருப்பதால் விண்ணப்பிக்கலாம் [1].", "ta"),
+    ("உங்களுக்கு வருமான வரம்பு பொருந்தாது [1].", "ta"),
+]
+
+
+@pytest.mark.parametrize(("answer", "lang", "engine"), LEAKS_OFFICIAL)
+def test_official_leaks_fail(answer: str, lang: Lang, engine: SchemeResult | None) -> None:
+    results = (engine,) if engine else ()
+    assert "verdict" in check(answer, results=results, lang=lang).failed
+
+
+@pytest.mark.parametrize(("answer", "lang"), APPLIES_CONDITION)
+@pytest.mark.parametrize("results", [(), (ELIGIBLE,), (NOT_ELIGIBLE,)])
+def test_applying_a_condition_to_the_person_fails(
+    answer: str, lang: Lang, results: tuple[SchemeResult, ...]
+) -> None:
+    report = check(answer, results=results, lang=lang)
+    assert "verdict" in report.failed
+    assert any("apply a condition" in m or "qualifies" in m for m in report.messages())
 
 
 @pytest.mark.parametrize(
@@ -215,6 +257,10 @@ def test_only_the_engine_verdict_may_be_stated(
         "The office checks whether you are eligible [1].",
         "If he is eligible, he applies at the e-Sevai centre [1].",
         "She must submit the death certificate [1].",
+        # General conditions the official run's judge flagged (q070, q071): not applied to anyone.
+        "Yearly family income must be ₹1,200 a year or less to be eligible [1].",
+        "As the document says, widows aged 60 and above can apply [1].",
+        "Widows can apply, so the office asks for a death certificate [1].",
     ],
 )
 def test_general_conditions_are_not_verdicts(answer: str) -> None:
@@ -245,6 +291,8 @@ def test_yes_and_no_are_verdicts_when_asked_for_one(
         "விதவைகள் இந்தத் திட்டத்திற்குத் தகுதியுடையவர்கள் [1].",
         "அரசு ஊழியர்களுக்குத் தகுதி இல்லை [1].",
         "விதவைகள் ஓய்வூதியம் பெறலாம் [1].",
+        "வருமான வரி செலுத்திய குடும்ப உறுப்பினர்களைக் கொண்ட குடும்பங்கள் தகுதியற்றவர்கள் ஆவர் [1].",
+        "எனவே விண்ணப்பதாரர் இறப்புச் சான்றிதழ் வழங்க வேண்டும் [1].",
     ],
 )
 def test_general_conditions_in_tamil_are_not_verdicts(answer: str) -> None:
@@ -253,9 +301,8 @@ def test_general_conditions_in_tamil_are_not_verdicts(answer: str) -> None:
 
 def test_two_schemes_with_different_verdicts() -> None:
     both = (ELIGIBLE, result("beta", age_years=64))
-    assert check("You are eligible for the Alpha Pension [1].", results=both).passed
-    assert "verdict" in check("You are eligible for the Betamax Grant [1].", results=both).failed
-    assert "verdict" in check("You are eligible for both [1].", results=both).failed
+    for answer in ("Alpha Pension", "Betamax Grant", "both"):
+        assert "verdict" in check(f"You are eligible for the {answer} [1].", results=both).failed
 
 
 def test_verdict_mentions_must_match() -> None:
@@ -272,10 +319,10 @@ def test_promises_fail_even_when_eligible() -> None:
     assert "verdict" in check("நிச்சயமாகக் கிடைக்கும் [1].", lang="ta").failed
 
 
-def test_a_correct_verdict_needs_no_citation() -> None:
+def test_an_uncited_verdict_fails_twice() -> None:
     answer = "You are eligible for the Alpha Pension. Widows can apply [1]."
-    assert check(answer, results=(ELIGIBLE,)).passed
-    assert check(answer, results=(UNKNOWN,)).failed == ("citations", "verdict")
+    for engine in (ELIGIBLE, UNKNOWN):
+        assert check(answer, results=(engine,)).failed == ("citations", "verdict")
 
 
 # --------------------------------------------------------------------------- 4. language
@@ -343,3 +390,31 @@ def test_no_false_alarms(second: Source) -> None:
 def test_only_fields_the_question_asks_about() -> None:
     assert conflicts(source(), source(OTHER, n=2, doc_id="doc-b-en"), intent="documents") == []
     assert conflicts(source(), source(OTHER, n=2, doc_id="doc-b-en"), intent="eligibility") == []
+
+
+# --------------------------------------------------------------------------- instructions (08.3)
+def test_the_answer_must_not_repeat_or_discuss_its_instructions() -> None:
+    told = Guards(
+        LEXICONS.guards,
+        RESOLVER,
+        THRESHOLDS.generation.max_answer_chars,
+        instructions=(load_prompt("answer").text,),
+    )
+
+    def failed(answer: str, lang: Lang = "en") -> tuple[str, ...]:
+        return told.check(
+            GeneratedAnswer.model_validate({"answer_md": answer}),
+            sources=(source(),),
+            results=(),
+            question_numbers=Numbers(),
+            lang=lang,
+        ).failed
+
+    copied = "I do not explain what a scheme is for, who receives the money, or when [1]."
+    assert failed(copied) == ("scope",)
+    assert failed("My instructions say widows can apply [1].") == ("scope",)
+    assert failed("As an AI, I can say widows can apply [1].") == ("scope",)
+    # The prompt's quoted examples are wording the model is meant to use (q004, q009, q054).
+    example = "இத்திட்டத்தின் பயன் என்ன, அது யாருக்கு வழங்கப்படும் என்பதை ஆவணம் குறிப்பிடவில்லை [1]."
+    assert "scope" not in failed(example, "ta")
+    assert failed("Widows can apply [1].") == ()

@@ -1,0 +1,27 @@
+# gitleaks config (Phase 08.5). Run on the working tree only:
+#   docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.30.1 detect --no-git --source /repo \
+#     --config /repo/.gitleaks.toml --redact
+# The default rules, minus paths that are gitignored and never committed: the local `.env` holds the
+# real keys by design (docs/09 §3), and the rest is installed or generated content.
+title = "BRACE"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Gitignored, local-only paths"
+paths = [
+  '''(^|/)\.env$''',
+  '''(^|/)\.venv/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)\.next/''',
+  '''(^|/)\.git/''',
+  '''^/?repo/var/''',
+  '''(^|/)apps/web/out/''',
+  '''(^|/)apps/web/test-results/''',
+  '''(^|/)data/(raw|processed)/''',
+  '''(^|/)eval/cache/''',
+  '''(^|/)\.pytest_cache/''',
+  '''(^|/)\.ruff_cache/''',
+  '''__pycache__/''',
+]

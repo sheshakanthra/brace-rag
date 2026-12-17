@@ -145,7 +145,6 @@ def coverage_errors(
         sources=[nsap_source()],
         results=[],
         question_numbers=Numbers(),
-        engine_numbers=Numbers(),
         lang=lang,  # type: ignore[arg-type]
         thin=thin,
     )

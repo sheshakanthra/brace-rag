@@ -74,7 +74,7 @@ async def test_meta_versions(client: httpx.AsyncClient) -> None:
     for key in ("corpus_version", "index"):
         assert body[key] == "dev"
     assert len(body["rules_version"]) == 12
-    assert body["features"] == {"streaming": True, "voice": False}
+    assert body["features"] == {"streaming": True, "voice": False, "share_question": False}
     assert body["models"]["embed"] == "BAAI/bge-m3"
     assert body["eval"] is None
 

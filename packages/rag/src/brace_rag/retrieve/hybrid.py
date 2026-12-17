@@ -20,6 +20,7 @@ from typing import Any
 
 from qdrant_client import QdrantClient
 from qdrant_client import models as qm
+from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
 from brace_rag.config import RetrievalThresholds
 from brace_rag.index.embed import Embedder, Encoded, SparseVec
@@ -27,6 +28,11 @@ from brace_rag.index.qdrant_store import ALIAS, DENSE, SPARSE
 from brace_rag.retrieve.rerank import Reranker
 
 MIN_FILTERED_RESULTS = 3
+
+
+class RetrievalUnavailableError(RuntimeError):
+    """The vector store did not answer (down, unreachable, or the collection is missing). The API
+    turns it into a 503 with Retry-After; the message never holds the query."""
 
 
 def dedupe_variants(variants: Sequence[str | None]) -> list[str]:
@@ -153,14 +159,17 @@ class Retriever:
         return out
 
     def _fused(self, encoded: Sequence[Encoded], scheme_ids: Sequence[str]) -> list[Candidate]:
-        points = self._client.query_points(
-            self._collection,
-            prefetch=self._prefetch(encoded, _active_filter(scheme_ids)),
-            query=qm.FusionQuery(fusion=qm.Fusion.RRF),
-            limit=self._cfg.fused_k,
-            with_payload=True,
-            with_vectors=True,
-        ).points
+        try:
+            points = self._client.query_points(
+                self._collection,
+                prefetch=self._prefetch(encoded, _active_filter(scheme_ids)),
+                query=qm.FusionQuery(fusion=qm.Fusion.RRF),
+                limit=self._cfg.fused_k,
+                with_payload=True,
+                with_vectors=True,
+            ).points
+        except (ResponseHandlingException, UnexpectedResponse) as exc:
+            raise RetrievalUnavailableError(type(exc).__name__) from None
         out: list[Candidate] = []
         for rank, p in enumerate(points, start=1):
             vec: Any = p.vector or {}

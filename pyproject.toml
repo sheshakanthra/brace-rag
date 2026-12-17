@@ -29,9 +29,10 @@ brace-engine = { workspace = true }
 brace-rag = { workspace = true }
 brace-evals = { workspace = true }
 brace-cli = { workspace = true }
-# CPU-only torch on x86_64 Linux. Windows (platform_machine == 'AMD64') and aarch64 use PyPI wheels,
-# which are CPU-only there anyway (see ADR-013).
-torch = [{ index = "pytorch-cpu", marker = "platform_machine == 'x86_64'" }]
+# CPU-only torch on every Linux (x86_64 and the aarch64 Oracle A1). PyPI's Linux aarch64 torch 2.15
+# pulls ~18 NVIDIA CUDA packages and triton, so it comes from the CPU index too (ADR-049). Windows
+# uses PyPI, whose wheel is CPU-only there (ADR-013).
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
 
 [[tool.uv.index]]
 name = "pytorch-cpu"

@@ -38,7 +38,8 @@
   "Footer": {
     "builtFrom": "Built only from official Tamil Nadu policy notes and scheme documents.",
     "noLogos": "Not a government website. No emblems or seals are used.",
-    "license": "Open source (MIT licence)."
+    "license": "Open source (MIT licence).",
+    "version": "Rules version {version}."
   },
   "Privacy": {
     "remember": "Remember my answers on this device",
@@ -52,9 +53,9 @@
     "s2Title": "What reaches our server",
     "s2Body": "To check eligibility, your answers are sent to our server, checked by fixed rules and not stored. The eligibility check never uses an AI model.",
     "s3Title": "When you ask a question",
-    "s3Body": "Your question is sent to our server. Names, phone numbers, Aadhaar and similar numbers are removed before it goes to an AI model that helps us understand and word the answer. We do not store your question text.",
+    "s3Body": "Your question is sent to our server. Names, phone numbers, Aadhaar and similar numbers are removed before it goes to an AI model that helps us understand and word the answer. We use free AI services (Google Gemini, Groq); their providers may use what is sent to improve their products, so do not write personal details in your question. We do not store your question text, unless you tick “Also share my question” under an answer.",
     "s4Title": "Feedback",
-    "s4Body": "If you say whether an answer helped, we keep that and an optional comment, with personal numbers removed.",
+    "s4Body": "If you say whether an answer helped, we keep that and an optional comment, with personal numbers removed, for 90 days. Answers saved to speed up repeat questions are deleted after 7 days.",
     "s5Title": "No tracking",
     "s5Body": "No advertising, no analytics trackers, no third-party scripts. Fonts are served from this site.",
     "s6Title": "Questions",
@@ -195,6 +196,7 @@
     "helpful": "Yes, helpful",
     "notHelpful": "No, not helpful",
     "feedbackThanks": "Thank you. This helps us improve.",
+    "shareQuestion": "Also share my question, with phone, Aadhaar and other numbers removed, to help improve answers. It is kept for 90 days.",
     "readAloud": "Read aloud",
     "stopReading": "Stop reading",
     "newQuestion": "Ask another question",

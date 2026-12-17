@@ -5,15 +5,33 @@ import { useTranslations } from "next-intl";
 import { useFeedback } from "@/lib/api/hooks";
 import { Icon } from "./Icon";
 
-/** Helpful / not helpful for one answer (POST /v1/feedback). One vote per answer. */
-export function FeedbackButtons({ traceId }: { traceId: string }) {
+/**
+ * Helpful / not helpful for one answer (POST /v1/feedback). One vote per answer. When the server
+ * allows it (`features.share_question`), the person may also share their question; it is sent only
+ * if they tick the box, which starts unticked, and the server stores it with personal details removed.
+ */
+export function FeedbackButtons({
+  traceId,
+  question,
+  canShare = false,
+}: {
+  traceId: string;
+  question?: string;
+  canShare?: boolean;
+}) {
   const t = useTranslations("Ask");
   const feedback = useFeedback();
   const [sent, setSent] = useState(false);
+  const [share, setShare] = useState(false);
+  const offer = canShare && Boolean(question);
 
   const vote = (helpful: boolean) => {
     setSent(true);
-    feedback.mutate({ trace_id: traceId, helpful });
+    feedback.mutate({
+      trace_id: traceId,
+      helpful,
+      ...(offer && share ? { question } : {}),
+    });
   };
 
   return (
@@ -41,6 +59,17 @@ export function FeedbackButtons({ traceId }: { traceId: string }) {
             <Icon name="thumbDown" />
             {t("notHelpful")}
           </button>
+          {offer ? (
+            <label className="flex w-full items-start gap-2 text-sm text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={share}
+                onChange={(e) => setShare(e.target.checked)}
+                className="mt-1 size-5 accent-[var(--primary)]"
+              />
+              {t("shareQuestion")}
+            </label>
+          ) : null}
         </>
       )}
     </div>

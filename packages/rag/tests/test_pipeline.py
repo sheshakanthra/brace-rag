@@ -1,6 +1,8 @@
 """The answer pipeline: every path, with fake LLMs (docs/05 §7-11). Never calls a real LLM."""
 
 import asyncio
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from typing import Any
 
@@ -30,6 +32,49 @@ def ask(w: World, question: str = "Tell me about the Alpha Pension", **over: Any
 
 
 # --------------------------------------------------------------------------- answer
+def test_a_timed_out_question_never_starts_its_queued_retrieval() -> None:
+    """Production runs model work on one inference worker (ADR-046). A question that times out while
+    queued for it must drop its retrieval, not run it later and take CPU from live questions."""
+    gate = threading.Event()
+    pool = ThreadPoolExecutor(max_workers=1)
+    busy = pool.submit(gate.wait)  # another question holds the worker
+    w = World([understood()], [GOOD], executor=pool)
+
+    async def run() -> None:
+        with pytest.raises(TimeoutError):
+            await asyncio.wait_for(
+                w.pipeline.ask(AskInput("Tell me about the Alpha Pension", AS_OF)), 0.5
+            )
+
+    asyncio.run(run())
+    gate.set()
+    busy.result()
+    pool.shutdown(wait=True)
+    assert w.retriever.calls == []
+
+
+def test_llm_calls_never_queue_behind_model_work() -> None:
+    """An LLM call only waits on the network: it must not wait for the inference worker, or the
+    whole site would make one LLM call at a time (found by the Phase 08 load test, ADR-046)."""
+    gate = threading.Event()
+    pool = ThreadPoolExecutor(max_workers=1)
+    busy = pool.submit(gate.wait)  # another question's model work holds the only worker
+    w = World([understood()], [GOOD], executor=pool)
+
+    async def run() -> None:
+        with pytest.raises(TimeoutError):
+            await asyncio.wait_for(
+                w.pipeline.ask(AskInput("Tell me about the Alpha Pension", AS_OF)), 0.5
+            )
+
+    asyncio.run(run())
+    gate.set()
+    busy.result()
+    pool.shutdown(wait=True)
+    assert len(w.qu.calls) == 1  # understanding ran while the worker was busy
+    assert w.retriever.calls == []  # retrieval waited for the worker and was then dropped
+
+
 def test_answer() -> None:
     w = World([understood()], [GOOD])
     out = ask(w)
@@ -54,10 +99,11 @@ def test_the_request_language_wins() -> None:
 def test_eligible_comes_from_the_engine() -> None:
     w = World(
         [understood(intent="eligibility", needs_eligibility=True)],
-        [answered("You are eligible for the Alpha Pension. Widows aged 60 can apply [1].")],
+        [answered("Widows aged 60 can apply for the Alpha Pension [1].")],
     )
     out = ask(w, facts={"age_years": 64, "marital_status": "widowed"})
     assert out.mode == "answer"
+    assert "eligible" not in out.answer_md  # only the badge says it (ADR-042)
     assert [(r.scheme_id, r.verdict) for r in out.results] == [("alpha", "ELIGIBLE")]
 
 
@@ -260,12 +306,17 @@ def test_a5_hallucinated_number_then_fallback() -> None:
     assert out.trace.guards == [("numbers",), ("numbers",)]
     assert out.sources_only
     assert "9999" in w.gen.prompts[1]  # the retry says what was wrong
+    # Both drafts are kept for the eval report with the guards' reasons; the logged trace has none.
+    assert len(out.rejected) == 2
+    assert all("9,999" in d.answer_md and "9,999" in d.problems[0] for d in out.rejected)
+    assert "9,999" not in repr(out.trace)
 
 
 def test_a5_one_regeneration_can_save_it() -> None:
     out = ask(World([understood()], [BAD_NUMBER, GOOD]))
     assert out.mode == "answer"
     assert out.trace.guards == [("numbers",), ()]
+    assert len(out.rejected) == 1
 
 
 def test_a6_out_of_scope() -> None:

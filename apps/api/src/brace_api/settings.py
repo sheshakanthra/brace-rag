@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     qdrant_url: str | None = None
     qdrant_path: str | None = None
     qdrant_alias: str = "chunks"
+    # The data/index artifact to serve: loaded into Qdrant at start-up when the alias points
+    # elsewhere (docs/10 §6). Empty: use whatever the alias points at (local dev).
+    index_dir: str = ""
 
     embed_model: str = "BAAI/bge-m3"
 
@@ -37,6 +40,11 @@ class Settings(BaseSettings):
     sqlite_path: str = "var/brace.sqlite"
 
     api_max_body_bytes: int = Field(default=16_384, ge=1024)
+    # One question may take this long in all (LLM calls have their own, shorter timeouts); then 504.
+    ask_timeout_s: float = Field(default=30.0, gt=0)
+    # Threads for model work (query embedding, retrieval, guards). One keeps the 2-CPU VM from
+    # thrashing, and a question that times out while queued never starts its work (ADR-046).
+    inference_workers: int = Field(default=1, ge=1, le=8)
     rate_limit_default: str = "60/minute"
     rate_limit_ask: str = "10/minute;100/day"
     rate_limit_sources: str = "120/minute"

@@ -6,6 +6,7 @@ Loading takes a while (the model), so it happens in the background: until it is 
 
 import asyncio
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
@@ -20,6 +21,7 @@ from brace_rag.answer.coverage import corpus_coverage, thin_in_corpus
 from brace_rag.answer.pipeline import AnswerPipeline
 from brace_rag.answer.resolve import SchemeResolver
 from brace_rag.config import load_lexicons, load_thresholds
+from brace_rag.index.artifact import META, sync_artifact
 from brace_rag.index.qdrant_store import (
     alias_target,
     open_client,
@@ -48,6 +50,7 @@ class AskRuntime:
     find_chunk: Callable[[str], dict[str, Any] | None]
     index: str
     close: Callable[[], None] = lambda: None
+    purge_cache: Callable[[], int] = lambda: 0  # drop cached LLM replies older than 7 days
 
 
 def log_llm_call(record: CallRecord) -> None:
@@ -74,6 +77,12 @@ def load_runtime(  # pragma: no cover - loads the embedding model
     with ExitStack() as stack:
         path = Path(settings.qdrant_path) if settings.qdrant_path else None
         client = stack.enter_context(open_client(url=settings.qdrant_url, path=path))
+        artifact = Path(settings.index_dir) if settings.index_dir else None
+        if artifact is not None and (artifact / META).is_file():
+            # docs/10 §6: a deploy that ships a new data/index makes the server load it and swap
+            # the alias (blue/green); with the same artifact this is a no-op.
+            loaded = sync_artifact(client, artifact, settings.qdrant_alias)
+            log.info("index_synced", loaded=loaded)
         index = alias_target(client, settings.qdrant_alias)
         if index is None:
             raise IndexMissingError(f"no index behind the alias {settings.qdrant_alias!r}")
@@ -100,6 +109,8 @@ def load_runtime(  # pragma: no cover - loads the embedding model
             return dict(found[0].payload or {}) if found else None
 
         thresholds = load_thresholds(Path(settings.thresholds_path))
+        inference = ThreadPoolExecutor(settings.inference_workers, thread_name_prefix="inference")
+        stack.callback(inference.shutdown, cancel_futures=True)
         coverage = corpus_coverage(
             (r.payload or {} for r in scroll_all(client, index)),
             SchemeResolver(service.book.registry),
@@ -118,8 +129,15 @@ def load_runtime(  # pragma: no cover - loads the embedding model
             lexicons=load_lexicons(Path(settings.thresholds_path).parent),
             corpus_version=corpus,
             thin_schemes=thin,
+            executor=inference,
         )
-        return AskRuntime(pipeline, find_chunk, index, close=stack.pop_all().close)
+        return AskRuntime(
+            pipeline,
+            find_chunk,
+            index,
+            close=stack.pop_all().close,
+            purge_cache=lambda: store.purge(LLM_CACHE_DAYS),
+        )
     raise AssertionError("unreachable")
 
 

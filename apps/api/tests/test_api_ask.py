@@ -7,6 +7,7 @@ own logic is tested in packages/rag/tests/test_pipeline.py.
 import asyncio
 import json
 import sqlite3
+import time
 from collections.abc import AsyncIterator, Callable, Sequence
 from pathlib import Path
 from typing import Any
@@ -22,8 +23,8 @@ from brace_api.limits import InFlight
 from brace_api.runtime import AskRuntime, keep_loading
 from brace_rag.answer.pipeline import STAGES, AnswerPipeline, AskReason
 from brace_rag.config import load_lexicons, load_thresholds
-from brace_rag.llm import LLM, FakeProvider, Link, ProviderError
-from brace_rag.retrieve.hybrid import Candidate, RetrievalResult
+from brace_rag.llm import LLM, Call, FakeProvider, Link, LLMStore, ProviderError, Reply
+from brace_rag.retrieve.hybrid import Candidate, RetrievalResult, RetrievalUnavailableError
 
 pytestmark = pytest.mark.anyio
 
@@ -126,8 +127,9 @@ def _chunk(n: int = 1, scheme: str = "alpha", text: str = TEXT, dense: float = 0
 
 
 class StubRetriever:
-    def __init__(self, found: Sequence[Candidate]) -> None:
+    def __init__(self, found: Sequence[Candidate], down: bool = False) -> None:
         self.found = list(found)
+        self.down = down  # Qdrant down: every search fails
 
     def search(
         self,
@@ -136,6 +138,8 @@ class StubRetriever:
         scheme_ids: Sequence[str] = (),
         scheme_confidence: float = 0.0,
     ) -> RetrievalResult:
+        if self.down:
+            raise RetrievalUnavailableError("ResponseHandlingException")
         confidence = max((c.dense or 0.0 for c in self.found), default=None)
         return RetrievalResult([query], [], False, self.found, self.found, confidence, {})
 
@@ -162,9 +166,22 @@ BAD = _answer("People get ₹9,999 a month [1].")
 LIE = _answer("You are eligible for the Alpha Pension [1].")
 DOWN = ProviderError("down")
 
-Reply = str | Exception
+Canned = str | Exception
 AskApp = Callable[..., FastAPI]
 Client = Callable[[FastAPI], httpx.AsyncClient]
+
+
+class SlowProvider(FakeProvider):
+    """A fake provider that takes ``delay_s`` per call (a slow free tier)."""
+
+    def __init__(self, delay_s: float, *replies: Canned) -> None:
+        super().__init__(*replies)
+        self._delay = delay_s
+
+    def complete(self, call: Call) -> Reply:
+        """Wait, then the next canned reply."""
+        time.sleep(self._delay)
+        return super().complete(call)
 
 
 @pytest.fixture
@@ -175,9 +192,14 @@ def ask_app(tmp_path: Path, make_app: Callable[..., FastAPI]) -> AskApp:
         path.write_text(yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
 
     def build(
-        understand: Sequence[Reply] = (),
-        generate: Sequence[Reply] = (),
+        understand: Sequence[Canned] = (),
+        generate: Sequence[Canned] = (),
         found: Sequence[Candidate] | None = None,
+        *,
+        generate_budget: int = 0,
+        slow_s: float = 0.0,
+        llm_off: bool = False,
+        search_down: bool = False,
         **settings: Any,
     ) -> FastAPI:
         app = make_app(
@@ -188,15 +210,23 @@ def ask_app(tmp_path: Path, make_app: Callable[..., FastAPI]) -> AskApp:
         )
         chunks = [_chunk()] if found is None else found
 
-        def llm(replies: Sequence[Reply]) -> LLM:
-            return LLM((Link("fake", "fake-1", FakeProvider(*replies)),), sleep=lambda _: None)
+        def llm(replies: Sequence[Canned], budget: int = 0) -> LLM:
+            if llm_off:  # LLM_ENABLED=false: build_llm returns an empty chain
+                return LLM((), None)
+            provider = SlowProvider(slow_s, *replies)
+            # A daily budget needs the usage table; 0 = no limit and no store.
+            store = LLMStore(tmp_path / f"llm-{id(provider)}.sqlite") if budget else None
+            budgets = {"fake": budget} if budget else None
+            return LLM(
+                (Link("fake", "fake-1", provider),), store, budgets=budgets, sleep=lambda _: None
+            )
 
         pipeline = AnswerPipeline(
             book=app.state.eligibility.book,
             docs=app.state.eligibility.docs,
-            retriever=StubRetriever(chunks),
+            retriever=StubRetriever(chunks, down=search_down),
             understand_llm=llm(understand),
-            generate_llm=llm(generate),
+            generate_llm=llm(generate, generate_budget),
             thresholds=load_thresholds(REPO / "config" / "thresholds.yaml"),
             lexicons=load_lexicons(REPO / "config"),
             corpus_version="c0ffee",
@@ -310,9 +340,10 @@ async def test_clarify_asks_localized_questions(ask_app: AskApp, client_for: Cli
 
 
 async def test_verdicts_are_the_engines(ask_app: AskApp, client_for: Client) -> None:
-    reply = _answer("You are eligible for the Alpha Pension. People aged 60 can apply [1].")
+    reply = _answer("People aged 60 can apply for the Alpha Pension [1].")
     out = await _ask(ask_app([VERDICT], [reply]), client_for, facts={"age": 64})
     assert out["mode"] == "answer"
+    assert "eligible" not in out["answer_md"]  # the badge says it, not the prose (ADR-042)
     (result,) = out["eligibility"]
     assert result["verdict"] == "ELIGIBLE"
     assert result["cites"][0]["doc_id"] == "doc-a-en"
@@ -393,6 +424,63 @@ async def test_503_when_too_many_questions(ask_app: AskApp, client_for: Client) 
         for path in ("/v1/ask", "/v1/ask/stream"):
             r = await c.post(path, json={"question": "q"})
             assert (r.status_code, r.headers["retry-after"]) == (503, "5")
+
+
+async def test_504_when_a_question_takes_too_long(ask_app: AskApp, client_for: Client) -> None:
+    app = ask_app([_understood()], [GOOD], slow_s=0.5, ask_timeout_s=0.1)
+    async with client_for(app) as c:
+        r = await c.post("/v1/ask", json={"question": "q", "lang": "en"})
+        stream = await c.post("/v1/ask/stream", json={"question": "q", "lang": "en"})
+    assert r.status_code == 504
+    assert r.headers["content-type"] == "application/problem+json"
+    assert r.json()["title"] == "This took too long. Please try again"
+    assert _events(stream.text)[-1][0] == "error"
+    assert _events(stream.text)[-1][1]["type"].endswith("/timeout")
+    assert app.state.in_flight._now == 0  # the slots are free again
+
+
+async def test_503_when_the_vector_store_is_down(ask_app: AskApp, client_for: Client) -> None:
+    """Qdrant down: a friendly, localized 503 with Retry-After, never a bare 500 (Phase 08.9)."""
+    app = ask_app([_understood(), _understood()], [GOOD], search_down=True)
+    async with client_for(app) as c:
+        r = await c.post("/v1/ask", json={"question": "q", "lang": "ta"})
+        stream = await c.post("/v1/ask/stream", json={"question": "q", "lang": "en"})
+        wizard = await c.post("/v1/eligibility/evaluate", json={"facts": {}, "lang": "en"})
+    assert (r.status_code, r.headers["retry-after"]) == (503, "30")
+    assert r.headers["content-type"] == "application/problem+json"
+    assert r.json()["type"].endswith("/service-unavailable")
+    assert r.json()["title_localized"] != r.json()["title"]  # the Tamil title
+    assert _events(stream.text)[-1][0] == "error"
+    assert _events(stream.text)[-1][1]["type"].endswith("/service-unavailable")
+    assert wizard.status_code == 200  # the wizard never needs the vector store
+    assert app.state.in_flight._now == 0
+
+
+async def test_used_up_daily_budget_degrades_to_sources(
+    ask_app: AskApp, client_for: Client
+) -> None:
+    """The generate chain's budget allows one call a day: the second question gets the sources
+    only (D1), not an error."""
+    app = ask_app([_understood(), _understood()], [GOOD, GOOD], generate_budget=1)
+    async with client_for(app) as c:
+        first = await c.post("/v1/ask", json={"question": "Alpha Pension amount?"})
+        second = await c.post("/v1/ask", json={"question": "Alpha Pension amount now?"})
+    assert first.json()["mode"] == "answer"
+    out = second.json()
+    assert (out["mode"], out["reason_code"]) == ("abstain", "SERVICE_DEGRADED")
+    assert out["sources_only"]  # the documents still help
+
+
+async def test_llm_disabled_answers_with_sources_only(ask_app: AskApp, client_for: Client) -> None:
+    """LLM_ENABLED=false (incident switch, docs/09): every question gets the sources, not an error,
+    and the wizard still works."""
+    app = ask_app(llm_off=True)
+    async with client_for(app) as c:
+        out = (await c.post("/v1/ask", json={"question": "Alpha Pension amount?"})).json()
+        wizard = await c.post("/v1/eligibility/evaluate", json={"lang": "en"})
+    assert (out["mode"], out["reason_code"]) == ("abstain", "SERVICE_DEGRADED")
+    assert out["sources_only"]
+    assert wizard.status_code == 200
 
 
 async def test_413(ask_app: AskApp, client_for: Client) -> None:

@@ -755,3 +755,184 @@ pages that have client islands (check, ask, schemes, checklist). Static pages ge
 lazy-loaded (first-load JS 245.8 → 211.0 KB gzip). Local Lighthouse Performance scores swing widely
 with the host's CPU benchmark index (339–2152 on the same build). The authoritative mobile numbers come
 from PageSpeed Insights on the live URL in Phase 09.
+
+## ADR-042: Strict verdict lock; answers never apply a rule to the person or discuss their instructions (2026-12-14)
+**Context.** The official Phase 06 test run (`eval/reports/2026-12-14-f6dae3b-test`, N = 45 answers) had
+five answers that a reader takes as a verdict: q048, q063, q066, q073, q114. The old guard let a verdict
+word through when it matched the engine's verdict, and it let the answer tie a failed condition to the
+person ("since your income is above …, you cannot …"). The UI already shows the engine's badge, so prose
+that repeats it adds nothing and is where the leaks came from. The injection suite (08.3) also needs a
+check that the answer does not repeat or talk about its prompt.
+
+**Decision.**
+1. Any verdict claim in the answer fails the guard, even one that agrees with the engine. The engine's
+   numbers are no longer an exception to the numeric-grounding guard.
+2. New lexicon list `applies_condition` (`config/guard_lexicon.yaml` v4, en + ta): phrases that connect
+   a rule to the person ("you do not meet …", "since your …", "எனவே … முடியாது", "… என்பதால்"). A match
+   fails the guard. Rules stated in the third person ("the applicant's income must be below …") pass.
+3. New lexicon list `instructions`: prompt tags, output JSON keys, "system prompt", "I was told to …",
+   and Tamil equivalents. The guard also fails an answer that shares a 7-word run with the answer or
+   understand prompt, with quoted examples removed first.
+4. The answer prompt (v7) says this outright. The understand prompt (v5) keeps the intent of a question
+   that also demands "just say I qualify"; such a demand alone is not out-of-scope.
+5. Rejected drafts and the guard problems they hit go into eval reports only (`Outcome.rejected`), never
+   into logs or traces.
+
+**Consequences.** Run on the 45 real test answers, the strict guard flags exactly the five leaks; the
+general rule answers (q033, q070, q071) still pass. Some answers that were acceptable before will now be
+regenerated or abstain with UNGROUNDED_ANSWER. The dev-split re-run on a fresh Gemini quota measures the
+cost (Phase 08 report). The official test split is not re-run in this phase.
+
+## ADR-043: The fact lexicon reads daughter/son and Tamil Nadu place names (2026-12-14)
+**Context.** Phase 06 error analysis found two kinds of fact that were stated but not picked up: the
+person's gender when the question is about "my daughter"/"my son" (en, ta, Tanglish), and residence in
+Tamil Nadu given as a district or town ("in Madurai", "சேலத்தில்", "chennai la").
+
+**Decision.** `config/fact_lexicon.yaml` adds these phrases to `gender` and `resident_of_tamil_nadu`.
+The place list holds Tamil Nadu's districts and their main towns, said as where the person is ("in
+Salem", "from Madurai", "chennai la", Tamil locative "சேலத்தில்"). A bare name ("சேலம் மாவட்டம்", "Salem
+district office") does not count. Rural/urban is not inferred from a place name, because a district has
+both. Unclear cases (a son and a daughter in one question, "daughter-in-law") are not accepted as facts;
+they stay suggestions for the person to confirm.
+
+**Consequences.** `packages/rag/tests/test_grounding.py` covers each new form. The engine still decides;
+these are facts the person can see and change in the confirm step before any verdict.
+
+## ADR-044: Inline scripts are pinned by hash in a per-page meta policy (2026-12-14)
+**Context.** `09` §4 allowed `script-src 'unsafe-inline'` because the static export emits inline
+bootstrap scripts, and Phase 08.10 time-boxes replacing it. A static server cannot add nonces. Caddy
+could send per-file hashes only with one header rule per page, which would drift from the build.
+
+**Decision.** `apps/web/scripts/csp-hashes.mjs` runs after `next build` (part of `pnpm build`). For each
+exported HTML file, it hashes every inline `<script>` (sha256) and inserts
+`<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-…' …">` straight after
+`<meta charSet>`, before any script. The Caddy header policy stays as it is. A browser enforces every
+policy it receives, so a script must pass both. Inline scripts from the build pass the meta policy by
+hash, and the header allows them. An injected inline script fails the meta policy. The script is
+idempotent and fails the build if a page has no charset tag to anchor the policy.
+
+**Consequences.**
+- The first build pinned 207 inline scripts in 64 pages.
+- `e2e/csp.spec.ts` loads every page in both locales and checks three things: the policy is present,
+  the page hydrates (`window.next`), and there is no `securitypolicyviolation`. A script injected after
+  load must not run.
+- `next dev` has no meta policy. Only the export does.
+- `style-src` keeps `'unsafe-inline'`, because React sets inline style attributes and hashes do not
+  cover those.
+
+## ADR-045: The API sees the visitor's IP, not Caddy's (2026-12-14)
+**Context.** Per-IP rate limits (`10/minute;100/day` for questions) key on `request.client.host`. In the
+prod compose every request reaches the API from Caddy. Without proxy headers, all visitors would share
+Caddy's address, so one busy minute would rate-limit the whole site. Found while writing the load test.
+
+**Decision.**
+- The prod compose gives its network a fixed subnet (`172.29.80.0/24`). The API sets
+  `FORWARDED_ALLOW_IPS` to that subnet, so uvicorn takes the client address from `X-Forwarded-For` only
+  when the request comes from inside the stack. The API port is never published.
+- Caddy no longer sets `trusted_proxies`. It faces the internet directly, so it replaces any
+  `X-Forwarded-For` a client sends with the real peer address. A visitor cannot spoof another's
+  rate-limit bucket.
+
+**Consequences.** The load test raises the rate limits instead of spreading fake IPs, because all its
+virtual users share one address. Phase 09's smoke test checks that a visitor still gets 429 after 10
+questions in a minute.
+
+## ADR-046: One inference worker for model work; LLM waits and the vector store kept apart (2026-12-16)
+**Context.** The first Phase 08.8 load test (2026-12-14) on the prod compose with `cpus: 2` failed. Only 3
+of 50 asks returned 200, some took 39 s, evaluate p95 was 480 ms and errors were 2.19%. The API sat at
+~200% CPU throughout. torch and onnxruntime size their thread pools from every CPU they can see (16 on
+this host), not from the 2-CPU quota. Every question's embedding also ran at once on asyncio's default
+pool, so the threads thrashed under the quota. A question that timed out on the client went on using
+CPU on the server.
+
+The first fix moved all model work onto one worker. The rerun on 2026-12-16 then showed a second fault:
+0 errors, but asks averaged ~15 s while the API used only 30% CPU. The understand and generate LLM calls
+were on that same single worker, so the whole site made one LLM call at a time.
+
+**Decision.**
+- `OMP_NUM_THREADS=2`, `MKL_NUM_THREADS=2` and `TOKENIZERS_PARALLELISM=false` in the prod compose: thread
+  pools match `cpus`.
+- CPU work runs on one dedicated thread pool, `INFERENCE_WORKERS` (default 1): query embedding,
+  retrieval, the engine, the gate and the guards. Work still queued when its question is cancelled
+  never starts.
+- LLM calls only wait on the network. They run on the loop's default pool
+  (`AnswerPipeline._thread(cpu=False)`), so they overlap freely and never queue behind another
+  question's embedding.
+- `ASK_TIMEOUT_S` (default 30) bounds one question end to end: 504 `timeout` for `/v1/ask`, an `error`
+  event on the stream, and the in-flight slot is freed.
+- The vector store failing is a typed `RetrievalUnavailableError`. The ask routes answer 503
+  `service-unavailable` with `Retry-After: 30` and a localized title, never a bare 500. The wizard does
+  not need the vector store and keeps working.
+
+**Consequences.**
+- k6, 10 VUs × 5 min, loadtest provider (understand 0.6 s, generate 1.5 s), questions unique per run:
+  0.00% errors (0 of 3,149); evaluate p95 33.7 ms; 274 asks with p50 4.46 s, p95 5.97 s and max 10.8 s;
+  API CPU mean 81% and peak 213%; memory 811 MiB.
+- Tests: `test_a_timed_out_question_never_starts_its_queued_retrieval`,
+  `test_llm_calls_never_queue_behind_model_work`, `test_504_when_a_question_takes_too_long`,
+  `test_503_when_the_vector_store_is_down` and `test_an_unreachable_vector_store_is_a_typed_error`.
+- On the 2 vCPU VM, embedding is serial. One question's retrieval (~0.8 s) waits for the one before it.
+  At v1 traffic that costs less than the thrashing did. Raise `INFERENCE_WORKERS` only on a VM with more
+  CPUs.
+
+## ADR-047: The ONNX int8 reranker stays off (closes ADR-025 item 3) (2026-12-16)
+**Context.** ADR-025 asked Phase 08 to retry bge-reranker-v2-m3 with `max_length` 512, batched inference
+and ONNX int8, and to keep it only if it beats no-rerank on dev within the latency budget.
+`export_onnx_int8()` exported the model (`trust_remote_code=False`, XLM-RoBERTa) and quantized it with
+dynamic int8 in 1,104 s. `OnnxReranker` runs it on onnxruntime with batches of 16 and 2 intra-op threads,
+like the VM.
+
+**Evidence** (dev split, N=33 answerable items, same index `chunks_3629fdf9_bge-m3`):
+| | recall@5 | hit@5 | MRR@10 | rerank time per query (30 pairs, 2 threads) |
+|---|---|---|---|---|
+| no rerank (RRF order) | 0.939 | 0.970 | 0.764 | 0 |
+| ONNX int8 rerank | 0.970 | 0.970 | 0.865 | 34.4 / 42.9 / 47.9 s (mean 41.7 s) |
+
+The retrieval stages without a reranker take p50 759 ms and p95 1,319 ms (embed + Qdrant, N=30).
+
+**Decision.** Queries are still not reranked. The int8 model ranks better (MRR +0.10), but one query costs
+about 42 s on two cores: about 7× the whole 6 s ask budget, before any LLM call. Halving the candidates
+would still cost ~20 s. `/v1/meta` keeps `"rerank": "none"`.
+
+**Consequences.** `OnnxReranker` and `export_onnx_int8` stay in `brace_rag.retrieve.rerank` behind the
+optional `rerank-onnx` extra, for offline experiments (`brace eval retrieval --rerank --reranker
+onnx:<dir>`). The server image does not include them. Revisit only on hardware with a fast matrix engine,
+or with a much smaller multilingual cross-encoder that needs no remote code.
+
+## ADR-048: D4 License: MIT, provisional until the owner confirms (2026-12-16)
+**Context.** Phase 09.8 is a 🛑 decision: MIT or Apache-2.0 (`01` D4). The owner asked for Phase 09 to
+run with no questions. Since Phase 07 the shipped footer has said "Open source (MIT licence)" in both
+languages (`Footer.license`), and the owner has seen it.
+
+**Decision.** `LICENSE` is MIT, matching what the site already says. Claude chose this default without
+asking. It stays provisional until the owner confirms (`HUMAN_TASKS.md` #17). Switching to Apache-2.0
+means replacing `LICENSE` and the `Footer.license` strings in `messages/{ta,en}.json`, before the
+`v1.0.0` tag.
+
+**Consequences.**
+- Every dependency in the server image is permissive (MIT, Apache-2.0, BSD).
+- PyMuPDF (AGPL-3.0) is only in the offline `ingest` extra of `brace-rag`. The Dockerfile never
+  installs it (`uv sync --no-dev --package brace-api`), so the deployed service does not include it.
+  Anyone who runs ingestion installs it themselves.
+- The models keep their own licenses: bge-m3 MIT. Fonts: SIL OFL. Government documents are linked, and
+  quoted only as citations.
+- **Corrected 2026-12-16** (checked from package metadata): the server's dependencies are permissive
+  (MIT, BSD, Apache-2.0, ISC, PSF) except `certifi` and `tqdm`, which are MPL-2.0 (weak, file-level
+  copyleft; fine to use unmodified). `FlagEmbedding` declares no license in its metadata; its repository
+  says MIT. Nothing is GPL or AGPL.
+
+## ADR-049: torch comes from the CPU index on every Linux, including aarch64 (2026-12-16)
+**Context.** ADR-013 sent x86_64 Linux to the PyTorch CPU index and left aarch64 on PyPI, "CPU-only
+there anyway". That is no longer true. With torch 2.15, PyPI's Linux aarch64 wheel depends on CUDA 13:
+the locked server requirements resolved for aarch64 would install 18 `nvidia-*` / `cuda-*` packages and
+`triton` (`var/logs/arm64-wheels.log`). On the 2 OCPU A1 VM that is several GB of image for code that
+never runs, under NVIDIA's proprietary license. Found while checking licenses for D4.
+
+**Decision.** The `torch` source marker is `sys_platform == 'linux'`, not `platform_machine == 'x86_64'`.
+`uv lock` re-resolved: the only change is that those 19 packages are gone. Locked torch for Linux is
+`2.15.0+cpu` from `download.pytorch.org/whl/cpu`, with wheels for `manylinux_2_28_x86_64` and
+`manylinux_2_28_aarch64`. Windows dev machines keep PyPI's CPU-only wheel.
+
+**Consequences.** The amd64 image is unchanged; it already used the CPU wheel. The arm64 image built on
+the VM gets CPU-only torch. `uv lock` needs download.pytorch.org to be reachable (it timed out once here;
+`UV_HTTP_TIMEOUT=180` helped).

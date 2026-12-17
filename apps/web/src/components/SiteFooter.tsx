@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { AppLocale } from "@/i18n/routing";
+import { rulesVersion } from "@/lib/content";
 import { Disclaimer } from "./Disclaimer";
 import { PrivacyControls, type PrivacyLabels } from "./PrivacyControls";
 
@@ -36,7 +37,11 @@ export async function SiteFooter({ locale }: { locale: AppLocale }) {
           </ul>
           <PrivacyControls labels={privacyLabels(t)} />
           <p className="text-sm text-muted-foreground">
-            {t("Footer.builtFrom")} {t("Footer.noLogos")} {t("Footer.license")}
+            {t("Footer.builtFrom")} {t("Footer.noLogos")} {t("Footer.license")}{" "}
+            {/* The rules these static pages were built from; /v1/meta serves the API's versions. */}
+            <span data-testid="rules-version">
+              {t("Footer.version", { version: rulesVersion })}
+            </span>
           </p>
         </div>
       </div>

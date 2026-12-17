@@ -1,0 +1,7 @@
+# Override for `make demo` (docs/10 §9): the prod stack on your laptop behind a Cloudflare quick tunnel.
+# Quick tunnels cannot carry Server-Sent Events, so streaming is off and the web app falls back to
+# /v1/ask (it reads features.streaming from /v1/meta). Keys come from the repo-root .env via ENV_FILE.
+services:
+  api:
+    environment:
+      STREAMING_ENABLED: "false"

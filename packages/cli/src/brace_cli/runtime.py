@@ -60,9 +60,11 @@ def make_embedder(model_id: str = DEFAULT_MODEL) -> Embedder:  # pragma: no cove
 
 
 def make_reranker(model_id: str = DEFAULT_RERANKER) -> Reranker:  # pragma: no cover - loads a model
-    """The reranker for ``model_id``."""
-    from brace_rag.retrieve.rerank import BGEReranker, CrossEncoderReranker
+    """The reranker for ``model_id``; ``onnx:<dir>`` loads an ONNX int8 export (Phase 08.7)."""
+    from brace_rag.retrieve.rerank import BGEReranker, CrossEncoderReranker, OnnxReranker
 
+    if model_id.startswith("onnx:"):
+        return OnnxReranker(model_id.removeprefix("onnx:"))
     if "bge-reranker" in model_id.lower():
         return BGEReranker(model_id)
     return CrossEncoderReranker(model_id)

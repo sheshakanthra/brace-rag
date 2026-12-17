@@ -28,6 +28,7 @@ _SLUG_BY_STATUS = {
     422: "validation-error",
     429: "rate-limited",
     503: "service-unavailable",
+    504: "timeout",
 }
 
 log = structlog.get_logger("brace.errors")

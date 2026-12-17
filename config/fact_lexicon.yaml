@@ -57,8 +57,12 @@ values:
     divorced: [divorced, விவாகரத்து ஆன, vivagarathu aanaval]
     deserted: [my husband deserted me, my husband left me, கணவரால் கைவிடப்பட்ட, kanavar kaivittutaar]
   gender:
-    female: [i am a woman, im a woman, நான் ஒரு பெண், naan oru pen, naan oru ponnu]
-    male: [i am a man, im a man, நான் ஒரு ஆண், naan oru aan]
+    # "my daughter" / "my son": the question is about that child (Phase 06 error analysis, ADR-043). A question
+    # that names a daughter and a son states two values, so neither is accepted.
+    female: [i am a woman, im a woman, நான் ஒரு பெண், naan oru pen, naan oru ponnu, my daughter, என் மகள், எனது மகள்,
+             என்னுடைய மகள், en magal, en ponnu, ennoda ponnu, ennoda magal]
+    male: [i am a man, im a man, நான் ஒரு ஆண், naan oru aan, my son, என் மகன், எனது மகன், என்னுடைய மகன், en magan,
+           en paiyan, ennoda paiyan, ennoda magan]
     transgender: [i am transgender, im transgender, i am a transgender, திருநங்கை, திருநம்பி, thirunangai,
                   thirunambi]
   community:
@@ -80,9 +84,26 @@ values:
   is_landless_agricultural_labourer:
     "yes": [landless agricultural labourer, landless agricultural laborer, landless farm labourer,
             நிலமற்ற விவசாயத் தொழிலாளி, நிலமற்ற விவசாயக் கூலி]
+  # Also a Tamil Nadu district or its main town, said as where the person lives or studies (ADR-043). Tamil
+  # entries carry the locative ending (சேலத்தில்) so that a bare name ("சேலம் மாவட்டம்") does not count.
   resident_of_tamil_nadu:
     "yes": [live in tamil nadu, living in tamil nadu, resident of tamil nadu, தமிழ்நாட்டில் வசிக்கிற,
-            தமிழ்நாட்டில் இருக்கிற, tamilnadu la iruken, tamil nadu la iruken]
+            தமிழ்நாட்டில் இருக்கிற, tamilnadu la iruken, tamil nadu la iruken,
+            in chennai, in madurai, in coimbatore, in salem, in trichy, in tiruchirappalli, in tirunelveli,
+            in erode, in vellore, in thanjavur, in tiruppur, in dindigul, in kanchipuram, in cuddalore,
+            in villupuram, in nagapattinam, in ramanathapuram, in virudhunagar, in thoothukudi, in tuticorin,
+            in kanyakumari, in nagercoil, in krishnagiri, in dharmapuri, in namakkal, in karur, in pudukkottai,
+            in sivaganga, in theni, in the nilgiris, in ooty, in ariyalur, in perambalur, in tiruvarur,
+            in tiruvannamalai, in tiruvallur, in ranipet, in tirupattur, in kallakurichi, in chengalpattu,
+            in tenkasi, in mayiladuthurai, from chennai, from madurai, from coimbatore, from salem, from trichy,
+            from tirunelveli, chennai la, madurai la, coimbatore la, salem la, trichy la, tirunelveli la,
+            சென்னையில், மதுரையில், கோயம்புத்தூரில், கோவையில், சேலத்தில், திருச்சியில், திருச்சிராப்பள்ளியில்,
+            திருநெல்வேலியில், நெல்லையில், ஈரோட்டில், வேலூரில், தஞ்சாவூரில், தஞ்சையில், திருப்பூரில்,
+            திண்டுக்கல்லில், காஞ்சிபுரத்தில், கடலூரில், விழுப்புரத்தில், நாகப்பட்டினத்தில், ராமநாதபுரத்தில்,
+            இராமநாதபுரத்தில், விருதுநகரில், தூத்துக்குடியில், கன்னியாகுமரியில், நாகர்கோவிலில், கிருஷ்ணகிரியில்,
+            தருமபுரியில், நாமக்கலில், கரூரில், புதுக்கோட்டையில், சிவகங்கையில், தேனியில், நீலகிரியில், அரியலூரில்,
+            பெரம்பலூரில், திருவாரூரில், திருவண்ணாமலையில், திருவள்ளூரில், ராணிப்பேட்டையில், திருப்பத்தூரில்,
+            கள்ளக்குறிச்சியில், செங்கல்பட்டில், தென்காசியில், மயிலாடுதுறையில், தமிழ்நாட்டில், தமிழகத்தில்]
   student_level:
     higher_education: [college student, studying in college, joined college, கல்லூரியில் படிக்கிற, கல்லூரி மாணவ,
                        college padikiren, college la padikiren]

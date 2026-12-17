@@ -24,7 +24,7 @@ todo = @echo "TODO: Phase $(1): '$@' is not implemented yet."
         lint fmt typecheck test check py-lint py-typecheck py-test py-check \
         web-lint web-typecheck web-i18n web-test web-check web-build e2e \
         corpus-validate corpus-fetch corpus-audit ingest index search rules-validate         golden-validate golden-stats schemas \
-        eval-retrieval eval-full smoke deploy rollback demo
+        eval-retrieval eval-full smoke deploy rollback demo demo-down
 
 help: ## List targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -136,14 +136,20 @@ eval-full: ## Ask the real LLM chain some dev questions; unscored until Phase 06
 	$(UV) run brace eval full --split dev
 
 # ------------------------------------------------------------------ ship (Phase 09; rsync + ssh, never git)
-smoke: ## Smoke test a deployment: make smoke URL=...
-	$(call todo,09)
+smoke: ## Smoke test a deployment: make smoke URL=https://... (SMOKE_RATE_LIMIT=1 adds the 429 check)
+	@test -n "$(URL)" || { echo "usage: make smoke URL=https://<name>.duckdns.org"; exit 2; }
+	bash deploy/scripts/smoke.sh "$(URL)"
 
-deploy: ## Deploy: make deploy HOST=...
-	$(call todo,09)
+deploy: web-build ## Deploy over SSH (rsync or tar, never git): make deploy HOST=ubuntu@<ip>
+	@test -n "$(HOST)" || { echo "usage: make deploy HOST=ubuntu@<vm-ip>"; exit 2; }
+	bash deploy/scripts/deploy.sh "$(HOST)"
 
-rollback: ## Roll back the last deploy
-	$(call todo,09)
+rollback: ## Put the previous api image back: make rollback HOST=ubuntu@<ip>
+	@test -n "$(HOST)" || { echo "usage: make rollback HOST=ubuntu@<vm-ip>"; exit 2; }
+	bash deploy/scripts/rollback.sh "$(HOST)"
 
-demo: ## Laptop demo via Cloudflare quick tunnel
-	$(call todo,09)
+demo: web-build ## Laptop demo: prod compose + Cloudflare quick tunnel (DEMO_TUNNEL=0: local only)
+	bash deploy/scripts/demo.sh
+
+demo-down: ## Stop the laptop demo stack
+	DOMAIN=:80 docker compose -p brace-demo -f deploy/docker-compose.prod.yml -f deploy/compose.demo.yml down

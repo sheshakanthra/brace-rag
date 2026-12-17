@@ -22,6 +22,7 @@ from brace_api.settings import Settings
 from brace_rag.answer.pipeline import AskInput, Outcome, Stage
 from brace_rag.answer.sources import make_source
 from brace_rag.pii import scrub
+from brace_rag.retrieve.hybrid import RetrievalUnavailableError
 
 HEARTBEAT_S = 15
 CHUNK_ID = re.compile(r"[0-9a-f]{16}")
@@ -30,6 +31,7 @@ ASK_PROBLEMS: dict[int | str, dict[str, object]] = {
     422: PROBLEMS[422],
     429: {"description": "Rate limit (problem+json, Retry-After)"},
     503: {"description": "Starting up or overloaded (problem+json, Retry-After)"},
+    504: {"description": "The question took longer than ASK_TIMEOUT_S (problem+json)"},
 }
 
 log = structlog.get_logger("brace.ask")
@@ -89,8 +91,15 @@ def _log(outcome: Outcome) -> None:
 async def ask(request: Request, response: Response, body: AskRequest) -> AskResponse:
     """A grounded answer, the facts still needed, or an abstention with a reason."""
     question, service, runtime, in_flight = _prepare(request, body)
+    settings: Settings = request.app.state.settings
     with in_flight.slot():
-        outcome = await runtime.pipeline.ask(question)
+        try:
+            async with asyncio.timeout(settings.ask_timeout_s):
+                outcome = await runtime.pipeline.ask(question)
+        except TimeoutError:
+            raise ProblemError(504, "timeout") from None
+        except RetrievalUnavailableError:
+            raise _search_down() from None
     _log(outcome)
     response.headers["Cache-Control"] = "no-store"
     return rendering.to_response(outcome, service, runtime, request.state.trace_id)
@@ -120,8 +129,9 @@ async def ask_stream(request: Request, body: AskRequest) -> EventSourceResponse:
             with in_flight.slot():
                 task = asyncio.create_task(runtime.pipeline.ask(question, stages.put_nowait))
                 task.add_done_callback(lambda _: stages.put_nowait(None))
+                deadline = asyncio.get_running_loop().time() + settings.ask_timeout_s
                 try:
-                    while (stage := await stages.get()) is not None:
+                    while (stage := await _next(stages, deadline)) is not None:
                         message = rendering.stage_message(stage, lang)
                         yield _event("progress", {"stage": stage, "message": message})
                     outcome = task.result()
@@ -132,6 +142,9 @@ async def ask_stream(request: Request, body: AskRequest) -> EventSourceResponse:
             yield _event("result", result.model_dump(mode="json"))
         except ProblemError as exc:
             yield _event("error", problem_body(request, exc.status, exc.slug))
+        except RetrievalUnavailableError:
+            down = _search_down()
+            yield _event("error", problem_body(request, down.status, down.slug))
         except Exception as exc:
             log.error("ask_stream_failed", exc_type=type(exc).__name__)
             yield _event("error", problem_body(request, 500, "internal-error"))
@@ -143,6 +156,22 @@ async def ask_stream(request: Request, body: AskRequest) -> EventSourceResponse:
         headers={"Cache-Control": "no-store", **request.state.rate_headers},
         sep="\n",
     )
+
+
+def _search_down() -> ProblemError:
+    """The vector store is down: a friendly 503 (the wizard still works), logged without content."""
+    log.warning("ask_search_unavailable")
+    return ProblemError(503, "service-unavailable", headers={"Retry-After": "30"})
+
+
+async def _next(stages: asyncio.Queue[Stage | None], deadline: float) -> Stage | None:
+    """The next stage, or 504 once the question's time is up."""
+    left = deadline - asyncio.get_running_loop().time()
+    try:
+        async with asyncio.timeout(max(left, 0)):
+            return await stages.get()
+    except TimeoutError:
+        raise ProblemError(504, "timeout") from None
 
 
 def _event(name: str, data: object) -> ServerSentEvent:
@@ -193,4 +222,7 @@ async def feedback(request: Request, body: FeedbackRequest) -> None:
     settings: Settings = request.app.state.settings
     store = FeedbackStore(Path(settings.sqlite_path))
     comment = scrub(body.comment) if body.comment else None
-    await asyncio.to_thread(store.add, body.trace_id, body.helpful, body.reason, comment)
+    # STORE_QUESTION_TEXT=false (the default): a shared question is dropped unread.
+    shared = body.question if settings.store_question_text else None
+    question = scrub(shared) if shared else None
+    await asyncio.to_thread(store.add, body.trace_id, body.helpful, body.reason, comment, question)

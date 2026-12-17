@@ -9,6 +9,7 @@ import httpx
 import pytest
 from pydantic import BaseModel, SecretStr
 
+from brace_rag.answer.understand import UnderstandReply
 from brace_rag.llm import (
     LLM,
     Call,
@@ -386,6 +387,25 @@ def test_build_chain_skips_what_is_not_configured() -> None:
     assert build_chain("", none) == ()
     with pytest.raises(LLMError, match="unknown provider"):
         build_chain("closedai:x", none)
+
+
+def test_loadtest_chain_needs_no_network_and_passes_the_pipeline_contract() -> None:
+    """``loadtest:<ms>`` (k6 load tests): a delay, then valid JSON for both prompts."""
+    (link,) = build_chain("loadtest:0", _settings())
+    assert (link.name, link.model) == ("loadtest", "0ms")
+    for question, lang in (("Who gets it?", "en"), ("யாருக்கு கிடைக்கும்?", "ta")):
+        call = Call("m", 'keys: "needs_eligibility"', f"<question>{question}</question>")
+        # The real schema accepts it, so the load test runs the LLM path, not the fallback.
+        qu = UnderstandReply.model_validate_json(link.provider.complete(call).text)
+        assert (qu.lang, qu.intent, qu.needs_eligibility) == (lang, "scheme_info", False)
+        assert question in (qu.query_en, qu.query_ta)
+    en = json.loads(link.provider.complete(Call("m", "You write in English.", "q")).text)
+    ta = json.loads(
+        link.provider.complete(Call("m", "You write in Tamil (Tamil script).", "q")).text
+    )
+    assert en["answer_md"].endswith("[1].")
+    assert ta["answer_md"].endswith("[1].")
+    assert "திட்ட" in ta["answer_md"]
 
 
 def test_build_llm_per_task_and_kill_switch() -> None:

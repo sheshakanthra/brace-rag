@@ -131,6 +131,8 @@ class GuardLexicon(_Strict):
     one_not_eligible: str
     says_yes: str
     says_no: str
+    applies_condition: Phrases
+    instructions: Phrases
     promise: Phrases
     intermediary: Phrases
     not_stated: Phrases

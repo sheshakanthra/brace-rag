@@ -1,0 +1,54 @@
+# BRACE: static web app + /api reverse proxy (docs/10 §4, headers from docs/09 §4).
+# DOMAIN comes from deploy/.env (a free DuckDNS name); Caddy gets and renews the TLS certificate itself.
+# For a local run without TLS, set DOMAIN=:80 (plain HTTP on the published HTTP_PORT).
+# No `log` directive anywhere: Caddy writes no access logs (privacy). Errors still go to stderr.
+# No trusted_proxies: Caddy faces the internet directly, so it replaces any X-Forwarded-For a client
+# sends with the real peer address; the API's per-IP rate limits rely on that.
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# The design specimen is a build-time page for review, not for the public.
+	# Its own handle block: a bare `respond` runs after `handle` in Caddy's directive order, so the
+	# catch-all below would serve the page first.
+	@specimen path_regexp specimen ^/(?:ta|en)/_specimen(?:/.*)?$
+	handle @specimen {
+		error 404
+	}
+
+	handle_path /api/* {
+		reverse_proxy api:8000 {
+			flush_interval -1 # SSE: send each progress event at once
+			transport http {
+				read_timeout 60s
+			}
+		}
+	}
+
+	handle {
+		root * /srv/web
+		# Hashed build assets never change; pages always revalidate.
+		@immutable path /_next/static/*
+		header @immutable Cache-Control "public, max-age=31536000, immutable"
+		@pages not path /_next/static/*
+		header @pages Cache-Control "no-cache"
+		try_files {path} {path}/index.html {path}.html
+		file_server
+	}
+
+	handle_errors {
+		root * /srv/web
+		rewrite * /404.html
+		file_server
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "microphone=(self), camera=(), geolocation=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		-Server
+	}
+}

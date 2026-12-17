@@ -1,7 +1,9 @@
 """One HTTP call to one model. Errors never contain keys, prompts or replies."""
 
+import json
 import re
 import ssl
+import time
 from dataclasses import dataclass
 from functools import cached_property
 from typing import Any, Protocol
@@ -165,3 +167,41 @@ class FakeProvider:
         if isinstance(reply, Exception):
             raise reply
         return Reply(reply, len(call.user), len(reply))
+
+
+_QUESTION = re.compile(r"<question>(.*?)</question>", re.DOTALL)
+
+
+class LoadTestProvider:
+    """``loadtest:<ms>`` in a chain (load tests only, docs Phase 08.8): no network, no quota. Waits
+    ``delay_ms`` like a real model would, then gives a valid understanding (a general question) or
+    a short answer that cites source [1], in the language the prompt asks for."""
+
+    def __init__(self, delay_ms: float) -> None:
+        self._delay_s = max(delay_ms, 0.0) / 1000
+
+    def complete(self, call: Call) -> Reply:
+        """A canned reply after the delay."""
+        time.sleep(self._delay_s)
+        if '"needs_eligibility"' in call.system:  # the understand prompt
+            found = _QUESTION.search(call.user)
+            question = found.group(1).strip() if found else call.user[:200]
+            # Each search variant must be in its own script: the question fills the one it is in.
+            tamil = any("\u0b80" <= ch <= "\u0bff" for ch in question)
+            reply = {
+                "lang": "ta" if tamil else "en",
+                "intent": "scheme_info",
+                "scheme_mentions": [],
+                "proposed_facts": {},
+                "query_en": "welfare scheme details" if tamil else question,
+                "query_ta": question if tamil else "நலத்திட்ட விவரங்கள்",
+                "needs_eligibility": False,
+                "asks_rule": False,
+                "confidence": 0.9,
+            }
+        elif "You write in Tamil" in call.system:
+            reply = {"answer_md": "இந்தத் திட்டம் பற்றி ஆவணம் விவரிக்கிறது [1].", "citations": [1]}
+        else:
+            reply = {"answer_md": "The document describes this scheme [1].", "citations": [1]}
+        text = json.dumps(reply, ensure_ascii=False)
+        return Reply(text, len(call.user), len(text))

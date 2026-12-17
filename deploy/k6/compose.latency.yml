@@ -1,0 +1,18 @@
+# Override for the Phase 08 DoD 3 latency run: the prod stack with its 2-CPU limit and the REAL LLM
+# chains (Gemini first), one question at a time (deploy/k6/first_event.py). Never on the VM.
+#   - Keys come from the repo-root .env via ENV_FILE=../.env (read by Compose, never printed).
+#   - The chains are the ones in .env.example, so the run measures the production order.
+#   - The per-IP ask limit is raised: 20 sequential questions from one address exceed 10/minute.
+#   - bge-m3 comes read-only from the host's Hugging Face cache, offline.
+# Spends about 2-3 Gemini requests per question. Usage: deploy/k6/README.md
+services:
+  api:
+    environment:
+      QU_CHAIN: gemini:gemini-3.5-flash-lite,groq:openai/gpt-oss-20b,ollama:qwen2.5:3b-instruct
+      GEN_CHAIN: gemini:gemini-3.5-flash-lite,gemini:gemini-3.6-flash,groq:openai/gpt-oss-120b,ollama:qwen2.5:3b-instruct
+      RATE_LIMIT_ASK: 1000/minute;100000/day
+      HF_HUB_OFFLINE: "1"
+    volumes:
+      - ${HF_CACHE:?set HF_CACHE to the host's Hugging Face cache}:/home/app/.cache/huggingface:ro
+  qdrant:
+    ports: ["127.0.0.1:${QDRANT_PORT:-6339}:6333"]

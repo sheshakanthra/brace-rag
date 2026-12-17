@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import en from "../messages/en.json" with { type: "json" };
 import ta from "../messages/ta.json" with { type: "json" };
+import schemesContent from "../content/schemes.json" with { type: "json" };
 
 const catalogues = { ta, en } as const;
 
@@ -16,6 +17,10 @@ for (const [locale, messages] of Object.entries(catalogues)) {
     await expect(
       page.getByRole("main").getByRole("link", { name: new RegExp(messages.Home.ctaAsk) }),
     ).toHaveAttribute("href", `/${locale}/ask/`);
+    // Phase 08.9: the footer names the rules version the pages were built from.
+    await expect(page.getByTestId("rules-version")).toHaveText(
+      messages.Footer.version.replace("{version}", schemesContent.rules_version),
+    );
   });
 }
 

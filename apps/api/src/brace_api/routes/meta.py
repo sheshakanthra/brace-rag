@@ -30,5 +30,7 @@ async def meta(request: Request) -> MetaResponse:
         llm={} if runtime is None else runtime.pipeline.models,
         prompt_versions=prompt_versions(),
         thresholds_version=DEV if service is None else service.thresholds_version,
-        features=Features(streaming=settings.streaming_enabled),
+        features=Features(
+            streaming=settings.streaming_enabled, share_question=settings.store_question_text
+        ),
     )

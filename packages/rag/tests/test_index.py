@@ -15,6 +15,7 @@ from brace_rag.index.artifact import (
     export_collection,
     load_artifact,
     read_meta,
+    sync_artifact,
 )
 from brace_rag.index.build import BuildResult, build_index
 from brace_rag.index.embed import (
@@ -183,6 +184,25 @@ def test_artifact_round_trip_gives_same_top5(tmp_path: Path) -> None:
         _, loaded = load_artifact(fresh, tmp_path / "index")
         set_alias(fresh, loaded)
         assert _top5(fresh, ALIAS) == before
+
+
+def test_sync_artifact_loads_once_and_swaps_on_a_new_artifact(tmp_path: Path) -> None:
+    """The server's start-up path (docs/10 §6): load a new artifact, swap the alias, keep the old
+    collection; a restart with the same artifact does nothing."""
+    with open_client(path=tmp_path / "q1") as client:
+        old = _build(client, tmp_path).collection
+        export_collection(client, old, tmp_path / "old")
+        extra = make_chunk("Delta grant for weavers", page=99)
+        new = _build(client, tmp_path, [*corpus(), extra]).collection
+        export_collection(client, new, tmp_path / "new")
+    assert old != new
+    with open_client(path=tmp_path / "server") as server:
+        assert sync_artifact(server, tmp_path / "old") == old
+        assert alias_target(server, ALIAS) == old
+        assert sync_artifact(server, tmp_path / "old") is None  # a restart: nothing to do
+        assert sync_artifact(server, tmp_path / "new") == new
+        assert alias_target(server, ALIAS) == new
+        assert server.collection_exists(old)  # kept for a rollback
 
 
 def test_artifact_integrity_is_checked(tmp_path: Path) -> None:

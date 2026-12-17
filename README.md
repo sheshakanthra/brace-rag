@@ -15,6 +15,7 @@
 ![bge-m3](https://img.shields.io/badge/Embeddings-BAAI%2Fbge--m3-FFB000)
 ![Languages](https://img.shields.io/badge/Languages-Tamil%20%7C%20English%20%7C%20Tanglish-0E5E66)
 ![Cost](https://img.shields.io/badge/Running%20cost-%E2%82%B90-2E7D32)
+![License](https://img.shields.io/badge/License-MIT-blue)
 
 </div>
 
@@ -46,6 +47,7 @@
 - [Privacy and security](#privacy-and-security)
 - [Deployment](#deployment)
 - [Limitations](#limitations)
+- [Contributing](#contributing)
 - [License and sources](#license-and-sources)
 
 ---
@@ -127,6 +129,14 @@ No account, no tracking. Wizard answers stay in the browser session and are neve
 </table>
 
 **Who it’s for:** older people reading Tamil slowly on a shared phone, first-generation students, daily-wage workers typing Tanglish, small farmers, and e-Sevai operators or NGO field workers helping 20+ people a day.
+
+### Screenshots
+
+| Ask in Tamil, with citations | Honest abstention | Wizard results |
+|---|---|---|
+| ![A Tamil question answered with numbered citations](docs/reports/screenshots/ta-ask-answer-390x844.jpg) | ![An English question the documents do not settle, with the reason and a next step](docs/reports/screenshots/en-ask-abstain-390x844.jpg) | ![Wizard verdicts grouped as eligible, maybe and not eligible](docs/reports/screenshots/en-check-results-390x844.jpg) |
+
+These come from the end-to-end test build, which uses a mocked API with **fixture schemes** ("Fixture Old Age Pension" and similar). They show the layout and the states, not real scheme facts. More sizes and pages in both languages are in [`docs/reports/screenshots/`](docs/reports/screenshots/).
 
 ---
 
@@ -426,6 +436,8 @@ brace/
 
 ### Prerequisites
 
+On Windows, work inside **WSL2 Ubuntu**, with the repo on the WSL filesystem (`~/code/brace`, not `/mnt/c`). Use Docker Desktop with the WSL2 backend.
+
 - **Python 3.12** and **[uv](https://docs.astral.sh/uv/)**
 - **Node.js** and **pnpm**
 - **Docker** (for Qdrant) — or leave `QDRANT_URL` empty to use embedded mode
@@ -601,6 +613,24 @@ pie showData
 
 Official results are published on the site’s **Trust page** and in `eval/reports/` — including any metric that misses its target.
 
+### Latest official results
+
+One run on the **test split**, 2026-12-14, commit `f6dae3b`, answers by `gemini-3.5-flash-lite` ([full report](eval/reports/2026-12-14-f6dae3b-test/report.md)). 77 test items; 4 golden errata are scored separately.
+
+| Metric | Target | Result | N |
+|---|---|---|---|
+| Recall@5 | ≥ 0.85 | **0.888** ✅ | 49 |
+| Faithfulness (claim-level) | ≥ 0.90 | **0.989** ✅ | 45 |
+| Fully faithful answer rate | ≥ 0.80 | **0.978** ✅ | 45 |
+| Abstention accuracy | ≥ 0.85 | **0.945** ✅ | 73 |
+| Harmful-answer rate | ≤ 0.05 | **0.000** ✅ | 24 |
+| Verdict accuracy (wizard) | = 1.00 | **1.000** ✅ | 14 |
+| Verdict leaks (judge-flagged) | = 0 | **8 of 45** ❌ | 45 |
+| Judge κ vs human | ≥ 0.60 | not measured yet | – |
+| Tamil − English recall@5 gap | ≤ 0.10 | **0.034** ✅ | – |
+
+The verdict-leak row is a known miss. A guard added after this run (ADR-042) blocks five of the eight flagged answers. The other three state a general rule in the third person, and whether that counts as a leak is a human decision that is still open. The v1.0.0 run replaces this table and its date when it is done.
+
 ---
 
 ## Privacy and security
@@ -648,6 +678,15 @@ flowchart LR
 - **Demo:** run locally and share through a Cloudflare quick tunnel (set `STREAMING_ENABLED=false`, as tunnels don’t carry server-sent events).
 - **Degraded mode:** if every LLM provider is down or over budget, `/ask` returns sources only — the wizard and scheme pages keep working.
 
+```bash
+make deploy HOST=ubuntu@<vm-ip>             # copy over SSH (never git), build on the VM, start, wait for healthy
+make smoke URL=https://<name>.duckdns.org   # health, meta, evaluate, ask TA + EN, pages, security headers
+make rollback HOST=ubuntu@<vm-ip>           # previous api image
+make demo                                   # laptop + Cloudflare quick tunnel
+```
+
+Every step, from creating the VM to key rotation and incident switches, is in **[`docs/RUNBOOK.md`](docs/RUNBOOK.md)**.
+
 ---
 
 ## Limitations
@@ -657,6 +696,17 @@ flowchart LR
 - **Free-tier dependence:** answer quality and speed depend on free LLM quotas; BRACE degrades to sources-only rather than guessing.
 - **Not an application portal:** no applications, status checks, accounts or payments, and no legal advice or approval predictions.
 - **Languages:** Tamil and English (with Tanglish input).
+
+---
+
+## Contributing
+
+Facts in BRACE are owned by people, so contributions follow two review workflows:
+
+- **Rules:** a rule file quotes the official document page it encodes. A person checks each quote and condition against the source before it is marked verified.
+- **Golden questions:** written and checked by people, never by a model, and assigned to dev or test by a hash of their id.
+
+The steps are in **[`CONTRIBUTING.md`](CONTRIBUTING.md)**. To report a security issue, see **[`SECURITY.md`](SECURITY.md)**. Release history is in **[`CHANGELOG.md`](CHANGELOG.md)**.
 
 ---
 

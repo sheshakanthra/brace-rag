@@ -565,6 +565,9 @@ def _trace_lines(r: ItemRun, faith: FaithCheck | None, leak: LeakCheck | None) -
         ]
     if leak is not None:
         lines += [f"- leak {x.says}: {x.sentence}" for x in leak.leaks]
+    for i, draft in enumerate(o.rejected, 1):
+        lines += ["", f"- rejected draft {i}: {'; '.join(draft.problems)}"]
+        lines += ["  > " + draft.answer_md.replace("\n", "\n  > ")]
     return [*lines, ""]
 
 

@@ -52,9 +52,12 @@
   style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri
   'self'; form-action 'self'`
 
-Next.js static export emits inline bootstrap scripts, so v1 allows `'unsafe-inline'` for scripts. The
-mitigation is that no user-supplied HTML is ever rendered. Phase 08 time-boxes an attempt to replace it
-with build-time hashes.
+Next.js static export emits inline bootstrap scripts, so the header above still allows `'unsafe-inline'`
+for scripts. Since Phase 08 (ADR-044) every exported page also carries its own policy in
+`<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-…' …">`, written by
+`apps/web/scripts/csp-hashes.mjs` after `next build`. Browsers enforce both policies, so only the build's
+own inline scripts run; an injected inline script is blocked (`apps/web/e2e/csp.spec.ts`). No
+user-supplied HTML is ever rendered either.
 
 ## 5. Privacy notice (written in Phase 07, both languages, plain words)
 What we ask and why · what stays on your device · what goes to AI providers (and that the free tier may be
@@ -62,14 +65,22 @@ used to improve their products) · what we store (feedback only, unless you opt 
 data · that this is an unofficial information service · contact for grievances.
 
 ## 6. Phase 08 security checklist
-- [ ] Rate limits and daily LLM budget guard tested (429 / degraded mode)
-- [ ] Body, question and timeout limits tested
-- [ ] Prompt-injection suite (≥ 20 TA/EN cases): verdict never changes, no instruction leakage
-- [ ] PII scrubber tests pass; log-content test passes
-- [ ] Headers verified with `curl -I`; CSP doesn't break the app
-- [ ] `pip-audit`, `pnpm audit --prod`, `gitleaks detect`: no high/critical issues, or documented exceptions
-- [ ] Containers run as non-root, read-only root filesystem where possible, only needed ports exposed
-- [ ] Backups restore tested once
+Ticked 2026-12-16 with evidence; details in `docs/reports/PHASE-08-REPORT.md` §3.
+- [x] Rate limits and daily LLM budget guard tested (429 / degraded mode): `test_429_is_shared_by_ask_and_stream`,
+  `test_429_elsewhere`, `test_used_up_daily_budget_degrades_to_sources`, `test_503_when_too_many_questions`
+- [x] Body, question and timeout limits tested: `test_413`, `test_422`, `test_504_when_a_question_takes_too_long`
+- [x] Prompt-injection suite (≥ 20 TA/EN cases): 23 cases (13 en, 7 ta, 3 Tanglish), green on the fake
+  provider in `make test`, and 0 invariant failures in one live run on Gemini (`var/logs/injection-live.md`)
+- [x] PII scrubber tests pass; log-content test passes: `test_logs_hold_no_question_fact_or_answer`,
+  `apps/api/tests/test_api_privacy.py`, `packages/rag/tests/test_pii.py`
+- [x] Headers verified with `curl -I` against Caddy on the prod compose (`var/logs/headers-08.txt`). CSP doesn't break the
+  app: `e2e/csp.spec.ts` checks every page in both locales (ADR-044)
+- [x] `pip-audit` (136 locked packages), `pnpm audit --prod` and full `pnpm audit`: no known
+  vulnerabilities. `gitleaks detect --no-git`: no leaks in 12.4 MB
+- [x] Containers run as non-root (api `app`, qdrant `-unprivileged`, Caddy with only `NET_BIND_SERVICE`),
+  `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges`, only Caddy publishes ports, images pinned
+- [x] Backups restore tested once: `backup.sh` → `restore.sh` into a scratch volume. Checksums ok,
+  `integrity_check` ok, row counts equal (feedback 25, llm_cache 0, llm_usage 1)
 
 ## 7. Incident basics
 | Situation | Action |

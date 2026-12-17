@@ -16,6 +16,7 @@ from brace_api.eligibility import EligibilityService, load_service
 from brace_api.errors import register_error_handlers
 from brace_api.limits import BodyLimitMiddleware, InFlight, RateLimiter, rate_limit
 from brace_api.log import configure_logging
+from brace_api.retention import keep_purging
 from brace_api.routes import ask, eligibility, health, meta, schemes
 from brace_api.runtime import AskRuntime, keep_loading
 from brace_api.settings import Settings
@@ -26,12 +27,14 @@ MAX_IN_FLIGHT = 8  # questions at a time; more get 503
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """Load the index and the models in the background."""
+    """Load the index and the models in the background, and keep the storage limits."""
     settings: Settings = app.state.settings
     loading: asyncio.Task[None] | None = None
     if (settings.qdrant_url or settings.qdrant_path) and app.state.eligibility is not None:
         loading = asyncio.create_task(keep_loading(app))
+    purging = asyncio.create_task(keep_purging(app))
     yield
+    purging.cancel()
     if loading is not None:
         loading.cancel()
     runtime: AskRuntime | None = app.state.ask

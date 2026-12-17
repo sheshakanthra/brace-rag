@@ -554,6 +554,11 @@ export interface components {
        * @default false
        */
       voice: boolean;
+      /**
+       * Share Question
+       * @default false
+       */
+      share_question: boolean;
     };
     /**
      * FeedbackRequest
@@ -568,6 +573,8 @@ export interface components {
       reason?: ("wrong" | "unclear" | "missing" | "other") | null;
       /** Comment */
       comment?: string | null;
+      /** Question */
+      question?: string | null;
     };
     /** HTTPValidationError */
     HTTPValidationError: {
@@ -1244,6 +1251,13 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description The question took longer than ASK_TIMEOUT_S (problem+json) */
+      504: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
     };
   };
   ask_stream_v1_ask_stream_post: {
@@ -1296,6 +1310,13 @@ export interface operations {
       };
       /** @description Starting up or overloaded (problem+json, Retry-After) */
       503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The question took longer than ASK_TIMEOUT_S (problem+json) */
+      504: {
         headers: {
           [name: string]: unknown;
         };

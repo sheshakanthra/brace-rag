@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/segment-aliases.mjs",
+    "build": "next build && node scripts/segment-aliases.mjs && node scripts/csp-hashes.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

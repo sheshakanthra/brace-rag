@@ -20,8 +20,9 @@ paths:
 - Errors: typed exceptions mapped to RFC 9457 problem+json in one exception handler.
 - Async: FastAPI handlers are `async`. Run CPU-bound model inference in a thread pool, or a bounded
   process pool for the reranker. No blocking calls on the event loop.
-- Torch is CPU-only by default. Use the PyTorch CPU wheel index via `[[tool.uv.index]]` for x86_64; aarch64
-  uses PyPI wheels.
+- Torch is CPU-only by default. Use the PyTorch CPU wheel index via `[[tool.uv.index]]` on every Linux
+  (x86_64 and aarch64: PyPI's aarch64 wheel pulls in CUDA, ADR-049). Windows uses PyPI, which is CPU-only
+  there.
 - Tests: pytest, with `-m "not slow"` by default. Model-loading tests are marked `slow`. Use the `fake` LLM
   provider in all unit and integration tests, and never call a real LLM in `make test`.
 - Lint/type: `ruff check`, `ruff format`, and `pyright` (strict for `packages/engine`, standard elsewhere).

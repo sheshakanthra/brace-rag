@@ -30,6 +30,10 @@ models = [
     "flagembedding>=1.3",
     "torch>=2.6",
 ]
+rerank-onnx = [
+    "onnx>=1.23.2",
+    "onnxruntime>=1.32.0",
+]
 
 [build-system]
 requires = ["uv_build>=0.11.0,<0.12"]

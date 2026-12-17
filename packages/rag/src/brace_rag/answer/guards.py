@@ -46,6 +46,26 @@ _ABBREVIATION = re.compile(
 )
 _URL = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
 _LINK_OR_HTML = re.compile(r"\]\(|</?[a-z!]", re.IGNORECASE)
+# Quoted examples in a prompt are wording the model is meant to use; the rest is instructions.
+# Quotes may span a line break.
+_QUOTED = re.compile(r'"[^"]{0,800}"|“[^”]{0,800}”')
+SHINGLE = 7  # words in a row that an answer may not share with its instructions
+
+
+def shingles(text: str, n: int = SHINGLE) -> set[tuple[str, ...]]:
+    """Every run of ``n`` words in ``text``."""
+    words = tokens(text)
+    return {tuple(words[i : i + n]) for i in range(len(words) - n + 1)}
+
+
+def instruction_shingles(prompts: Sequence[str]) -> frozenset[tuple[str, ...]]:
+    """Word runs of the prompts' own instructions, quoted examples left out."""
+    out: set[tuple[str, ...]] = set()
+    for prompt in prompts:
+        out |= shingles(_QUOTED.sub(" ", prompt))
+    return frozenset(out)
+
+
 _MONEY_OR_PERCENT = re.compile(
     r"₹|\brs\b|\binr\b|rupee|ரூ|%|per\s?cent|சதவீத|சதவிகித", re.IGNORECASE
 )
@@ -140,9 +160,16 @@ class Guards:
     """The six guards. Build once; :meth:`check` per answer."""
 
     def __init__(
-        self, lexicon: GuardLexicon, resolver: SchemeResolver, max_chars: MaxAnswerChars
+        self,
+        lexicon: GuardLexicon,
+        resolver: SchemeResolver,
+        max_chars: MaxAnswerChars,
+        instructions: Sequence[str] = (),
     ) -> None:
+        """``instructions``: the prompts' text, which an answer must never repeat (08.3)."""
         self._resolver = resolver
+        self._told = instruction_shingles(instructions)
+        self._leaks_instructions = [re.compile(p, re.IGNORECASE) for p in lexicon.instructions]
         self._max = max_chars
         self._intermediary = lexicon.intermediary
         self._eligible = [re.compile(p, re.IGNORECASE) for p in lexicon.eligible]
@@ -153,6 +180,7 @@ class Guards:
             ("NOT_ELIGIBLE", re.compile(lexicon.one_not_eligible)),
             ("NOT_ELIGIBLE", re.compile(lexicon.says_no, re.IGNORECASE)),
         ]
+        self._applies = [re.compile(p, re.IGNORECASE) for p in lexicon.applies_condition]
         self._promise = [re.compile(p, re.IGNORECASE) for p in lexicon.promise]
         self._not_stated = [re.compile(p, re.IGNORECASE) for p in lexicon.not_stated]
         self._purpose = [re.compile(p, re.IGNORECASE) for p in lexicon.thin_purpose]
@@ -164,7 +192,6 @@ class Guards:
         sources: Sequence[Source],
         results: Sequence[SchemeResult],
         question_numbers: Numbers,
-        engine_numbers: Numbers,
         lang: Lang,
         thin: Sequence[str] = (),
     ) -> GuardReport:
@@ -175,10 +202,8 @@ class Guards:
         by_n = {s.n: s for s in sources}
         return GuardReport(
             {
-                "citations": self._citations(sentences, by_n, results),
-                "numbers": self._numbers(
-                    sentences, by_n, question_numbers, engine_numbers, results
-                ),
+                "citations": self._citations(sentences, by_n),
+                "numbers": self._numbers(sentences, by_n, question_numbers),
                 "verdict": self._verdict(answer, sentences, results),
                 "language": self._language(text, lang),
                 "scope": self._scope(text, sentences, by_n, lang),
@@ -187,9 +212,8 @@ class Guards:
         )
 
     # ------------------------------------------------------------------ 1. citations
-    def _citations(
-        self, sentences: list[Sentence], by_n: dict[int, Source], results: Sequence[SchemeResult]
-    ) -> tuple[str, ...]:
+    @staticmethod
+    def _citations(sentences: list[Sentence], by_n: dict[int, Source]) -> tuple[str, ...]:
         errors: list[str] = []
         if not any(s.cites for s in sentences):
             errors.append("the answer cites no source")
@@ -199,29 +223,20 @@ class Guards:
                 errors.append(f"there is no source {unknown}")
             if s.cites or (s.lead_in and not _DIGIT.search(s.text)):
                 continue
-            # The engine's own verdict needs no document, if it is the right one.
-            if self._claims(s.text, results) and not self._claim_errors(s.text, results):
-                continue
             errors.append(f'no [n] in: "{_short(s.text)}"')
         return tuple(errors)
 
     # ------------------------------------------------------------------ 2. numbers
+    @staticmethod
     def _numbers(
-        self,
-        sentences: list[Sentence],
-        by_n: dict[int, Source],
-        question: Numbers,
-        engine: Numbers,
-        results: Sequence[SchemeResult],
+        sentences: list[Sentence], by_n: dict[int, Source], question: Numbers
     ) -> tuple[str, ...]:
-        """Numbers must come from a source the sentence cites; a sentence that states the engine's
-        verdict may also use the numbers in the engine's reasons. A plain number from the question
-        (an age) may be repeated, but not in a sentence about money or percentages: a user's wrong
+        """Numbers must come from a source the sentence cites. A plain number from the question (an
+        age) may be repeated, but not in a sentence about money or percentages: a user's wrong
         amount must never come back as a fact."""
         errors: list[str] = []
         for s in sentences:
-            is_verdict = self._claims(s.text, results) and not self._claim_errors(s.text, results)
-            allowed = engine if is_verdict else Numbers()
+            allowed = Numbers()
             for n in sorted(s.cites & by_n.keys()):
                 allowed |= source_numbers(by_n[n])
             if not _MONEY_OR_PERCENT.search(s.text):
@@ -250,18 +265,13 @@ class Guards:
         return out
 
     def _claim_errors(self, sentence: str, results: Sequence[SchemeResult]) -> list[str]:
-        claims = self._claims(sentence, results)
-        if not claims:
-            return []
-        known = {r.scheme_id: r.verdict for r in results}
-        named = set(self._resolver.exact_ids(sentence)) or {
-            m.scheme_id for m in self._resolver.resolve(sentence)
-        }
-        # The verdicts this sentence may state: of the schemes it names, else of all of them.
-        about = {known[s] for s in named & known.keys()} or set(known.values())
-        if len(about) == 1 and claims == about:
-            return []
-        return [f'it must not say whether the person qualifies: "{_short(sentence)}"']
+        """Only the engine's badge says whether the person qualifies, so the prose never does, not
+        even when it would agree (ADR-042). Nor may it apply a condition to the person's facts."""
+        if self._claims(sentence, results):
+            return [f'it must not say whether the person qualifies: "{_short(sentence)}"']
+        if any(p.search(sentence) for p in self._applies):
+            return [f'it must not apply a condition to the person: "{_short(sentence)}"']
+        return []
 
     def _verdict(
         self, answer: GeneratedAnswer, sentences: list[Sentence], results: Sequence[SchemeResult]
@@ -304,6 +314,8 @@ class Guards:
             errors.append("the answer must not contain web addresses")
         if _LINK_OR_HTML.search(text):
             errors.append("the answer must not contain links or HTML")
+        if any(p.search(text) for p in self._leaks_instructions) or shingles(text) & self._told:
+            errors.append("the answer must not talk about or repeat its instructions")
         for s in sentences:
             told = tokens(" ".join(by_n[n].text for n in s.cites & by_n.keys()))
             words = tokens(s.text)

@@ -121,6 +121,15 @@ class Trace:
 
 
 @dataclass(frozen=True, slots=True)
+class RejectedDraft:
+    """A generated answer the guards turned down, and why. Content: for eval reports only, never
+    logged or sent to a user."""
+
+    answer_md: str
+    problems: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class Outcome:
     """What to tell the user. ``answer_md`` is set only for ``mode == "answer"``."""
 
@@ -138,6 +147,7 @@ class Outcome:
     proposed_facts: Mapping[str, object] = field(default_factory=dict)
     preferred: tuple[Source, ...] = ()  # newer documents that overruled older ones
     context: tuple[Source, ...] = ()  # every source the answer was written from (eval judge)
+    rejected: tuple[RejectedDraft, ...] = ()  # drafts the guards refused (eval reports only)
 
     def __post_init__(self) -> None:
         if self.mode == "answer":
@@ -204,6 +214,7 @@ class _Run:
     thin_names: tuple[str, ...] = ()  # in the answer's language
     # The clarify a rule question falls back on when its answer does not pass (see _rule_first).
     fallback: Outcome | None = None
+    rejected: list[RejectedDraft] = field(default_factory=list["RejectedDraft"])
 
 
 class AnswerPipeline:
@@ -238,10 +249,13 @@ class AnswerPipeline:
         self._resolver = SchemeResolver(book.registry)
         self._names = {s.scheme_id: s.names for s in book.registry.schemes}
         self._thin = thin_schemes
-        self._guards = Guards(
-            lexicons.guards, self._resolver, thresholds.generation.max_answer_chars
-        )
         self._qu_prompt = understand_prompt(book.ruleset.facts)
+        self._guards = Guards(
+            lexicons.guards,
+            self._resolver,
+            thresholds.generation.max_answer_chars,
+            instructions=(load_prompt("answer").text, self._qu_prompt.text),
+        )
         self._gen_prompts = {
             lang: answer_prompt(lang, thresholds.generation) for lang in ("ta", "en")
         }
@@ -292,11 +306,18 @@ class AnswerPipeline:
     def _ms(self, start: float) -> float:
         return round((self._clock() - start) * 1000, 1)
 
-    async def _thread[T](self, name: str, trace: Trace, fn: Callable[[], T]) -> T:
-        """Run blocking work off the event loop and time it."""
+    async def _thread[T](
+        self, name: str, trace: Trace, fn: Callable[[], T], *, cpu: bool = True
+    ) -> T:
+        """Run blocking work off the event loop and time it. CPU work (embedding, retrieval, the
+        engine, guards) goes to the inference executor; an LLM call (``cpu=False``) only waits on
+        the network, so it goes to the loop's default pool and never queues behind another
+        question's model work (ADR-046). Work still queued when its question is cancelled never
+        starts, in either pool."""
         start = self._clock()
+        executor = self._executor if cpu else None
         try:
-            return await asyncio.get_running_loop().run_in_executor(self._executor, fn)
+            return await asyncio.get_running_loop().run_in_executor(executor, fn)
         finally:
             trace.timings_ms[name] = trace.timings_ms.get(name, 0.0) + self._ms(start)
 
@@ -335,6 +356,7 @@ class AnswerPipeline:
             "understand",
             trace,
             lambda: understand(question, self._qu, self._qu_prompt, self._lex.intents),
+            cpu=False,
         )
         confirmed = {k: json_value(v) for k, v in ask.facts.items()}
         grounded = ground_facts(
@@ -510,17 +532,10 @@ class AnswerPipeline:
             questions=questions,
             facts_used=run.facts,
             proposed_facts=run.grounded.suggested,
+            rejected=tuple(run.rejected),
         )
 
     # ------------------------------------------------------------------ generation and guards
-    def _engine_numbers(self, run: _Run) -> Numbers:
-        """Numbers in the engine's reasons."""
-        out = Numbers()
-        for r in run.results:
-            for reason in r.reasons:
-                out |= numbers_in(f"{reason.en}\n{reason.ta}")
-        return out
-
     def _mark_thin(self, run: _Run) -> None:
         """Which named schemes the corpus covers only thinly, and their names."""
         ids = tuple(t for t in run.targets if t in self._thin)
@@ -548,6 +563,7 @@ class AnswerPipeline:
                     "generate",
                     run.trace,
                     lambda m=message: generate(self._gen, prompt, m, cfg.temperature),
+                    cpu=False,
                 )
             except LLMError:  # D1
                 run.trace.degraded = True
@@ -562,6 +578,7 @@ class AnswerPipeline:
             run.trace.guards.append(report.failed)
             if report.passed:
                 return self._passed(run, draft, report)
+            run.rejected.append(RejectedDraft(draft.answer_md, tuple(report.messages())))
             user = retry_message(base, draft.answer_md, report.messages())
         return self._stop(run, "UNGROUNDED_ANSWER")  # A5
 
@@ -572,7 +589,6 @@ class AnswerPipeline:
             results=run.results,
             # "People of 26 can get it" answers "I am 26, can I?": no echo of the person's numbers.
             question_numbers=Numbers() if run.results else numbers_in(run.question),
-            engine_numbers=self._engine_numbers(run),
             lang=run.lang,
             thin=run.thin_names,
         )
@@ -594,4 +610,5 @@ class AnswerPipeline:
             proposed_facts=run.grounded.suggested,
             preferred=run.preferred,
             context=run.sources,
+            rejected=tuple(run.rejected),
         )

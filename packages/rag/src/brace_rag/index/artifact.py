@@ -22,13 +22,16 @@ from qdrant_client import models as qm
 
 from brace_rag.index.embed import Encoded, SparseVec
 from brace_rag.index.qdrant_store import (
+    ALIAS,
     DENSE,
     SPARSE,
+    alias_target,
     create_collection,
     describe,
     dumps_payload,
     make_point,
     scroll_all,
+    set_alias,
     upsert_points,
     version_from_name,
 )
@@ -173,3 +176,18 @@ def load_artifact(
     ]
     upsert_points(client, name, points)
     return meta, name
+
+
+def sync_artifact(client: QdrantClient, index_dir: Path, alias: str = ALIAS) -> str | None:
+    """Make ``alias`` serve the artifact in ``index_dir`` (docs/10 §6, the server's start-up path).
+
+    Nothing happens when the alias already points at the artifact's collection, so a restart is
+    cheap. Otherwise the collection is rebuilt from the artifact (checksum first) and the alias
+    swapped to it; the previous collection is kept for a rollback (blue/green). Returns the
+    collection loaded, or None when it was already live."""
+    meta = read_meta(index_dir)
+    if alias_target(client, alias) == meta.collection:
+        return None
+    _, name = load_artifact(client, index_dir)
+    set_alias(client, name, alias)
+    return name

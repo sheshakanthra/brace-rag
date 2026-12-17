@@ -7,6 +7,8 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
+import brace_api.main
+from brace_api.log import configure_logging
 from brace_api.main import create_app
 from brace_api.settings import Settings
 
@@ -17,6 +19,18 @@ REPO = Path(__file__).resolve().parents[3]
 @pytest.fixture
 def anyio_backend() -> str:
     return "asyncio"
+
+
+@pytest.fixture(autouse=True)
+def _no_logger_cache(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A prod app caches structlog loggers for the rest of the process, which would hide later
+    tests' logs from ``capture_logs`` (the privacy log test). Tests never cache."""
+
+    def configure(level: str = "INFO", *, cache: bool = False) -> None:
+        del cache
+        configure_logging(level, cache=False)
+
+    monkeypatch.setattr(brace_api.main, "configure_logging", configure)
 
 
 @pytest.fixture

@@ -2,6 +2,7 @@
 
 import json
 from collections.abc import Sequence
+from concurrent.futures import Executor
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -201,6 +202,7 @@ class World:
         understand: Sequence[Reply] = (),
         generate: Sequence[Reply] = (),
         found: Sequence[Candidate] | None = None,
+        executor: Executor | None = None,
     ) -> None:
         self.qu = FakeProvider(*understand)
         self.gen = FakeProvider(*generate)
@@ -214,4 +216,5 @@ class World:
             thresholds=THRESHOLDS,
             lexicons=LEXICONS,
             corpus_version="test",
+            executor=executor,
         )

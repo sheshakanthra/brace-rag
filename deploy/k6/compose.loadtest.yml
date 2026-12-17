@@ -1,0 +1,20 @@
+# Override for local performance and load runs of the prod stack (Phase 08.7 / 08.8). Never on the VM.
+#   - LLM chains use the no-network `loadtest:<ms>` provider: no free-tier quota is spent, and each call
+#     waits about as long as a real free-tier call (understand ~0.6 s, generate ~1.5 s).
+#   - Per-IP rate limits are raised: every k6 virtual user comes from the same address.
+#   - bge-m3 comes read-only from the host's Hugging Face cache (no 2 GB download), offline.
+#   - Qdrant is published on 127.0.0.1 only, so `brace index load` can fill it from the host.
+# Usage: deploy/k6/README.md
+services:
+  api:
+    environment:
+      QU_CHAIN: loadtest:600
+      GEN_CHAIN: loadtest:1500
+      JUDGE_CHAIN: loadtest:10
+      RATE_LIMIT_DEFAULT: 100000/minute
+      RATE_LIMIT_ASK: 100000/minute;1000000/day
+      HF_HUB_OFFLINE: "1"
+    volumes:
+      - ${HF_CACHE:?set HF_CACHE to the host's Hugging Face cache}:/home/app/.cache/huggingface:ro
+  qdrant:
+    ports: ["127.0.0.1:${QDRANT_PORT:-6339}:6333"]

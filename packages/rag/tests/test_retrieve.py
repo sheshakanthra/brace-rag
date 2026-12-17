@@ -12,7 +12,13 @@ from brace_rag.config import RetrievalThresholds
 from brace_rag.index.build import build_index
 from brace_rag.index.embed import EmbeddingCache, FakeEmbedder
 from brace_rag.index.qdrant_store import open_client
-from brace_rag.retrieve.hybrid import Candidate, Retriever, dedupe_variants, select_final
+from brace_rag.retrieve.hybrid import (
+    Candidate,
+    RetrievalUnavailableError,
+    Retriever,
+    dedupe_variants,
+    select_final,
+)
 from brace_rag.retrieve.rerank import FakeReranker
 
 CFG = RetrievalThresholds(
@@ -151,3 +157,13 @@ def test_no_code_trusts_remote_model_code() -> None:
     ]
     assert values
     assert {m for _, m in values} == {"False"}, values
+
+
+def test_an_unreachable_vector_store_is_a_typed_error() -> None:
+    """Qdrant down: the API needs one error type to answer 503 (Phase 08.9), with no query in it."""
+    # Nothing listens on port 9.
+    down = QdrantClient(url="http://127.0.0.1:9", timeout=1, check_compatibility=False)
+    r = Retriever(down, FakeEmbedder(), CFG)
+    with pytest.raises(RetrievalUnavailableError) as caught:
+        r.search("beta pension eligibility")
+    assert "beta" not in str(caught.value)

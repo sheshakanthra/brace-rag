@@ -1,0 +1,121 @@
+# Production stack (docs/10 §3, hardened in Phase 08.6). Run from the repo root:
+#   docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d
+# Only Caddy publishes ports. The api and qdrant talk on the internal network.
+# Every image is pinned; Dependabot (docker-compose) proposes bumps.
+name: brace
+
+x-hardening: &hardening
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" } # ~50 MB of metadata-only logs, then rotated
+
+services:
+  caddy:
+    <<: *hardening
+    image: caddy:2.11.9-alpine
+    # Root inside the container only to bind 80/443; every other capability is dropped.
+    cap_add: [NET_BIND_SERVICE]
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp" # HTTP/3
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in deploy/.env, e.g. brace.duckdns.org}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../apps/web/out:/srv/web:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    tmpfs: ["/tmp"]
+    depends_on:
+      api: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:2019/config/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  api:
+    <<: *hardening
+    image: ${API_IMAGE:-brace-api:latest}
+    build: { context: .., dockerfile: apps/api/Dockerfile }
+    env_file: # deploy/.env: server-only secrets, never committed
+      - path: ${ENV_FILE:-.env}
+        required: false
+    environment:
+      APP_ENV: prod
+      QDRANT_URL: http://qdrant:6333
+      # The committed data/index artifact: loaded into Qdrant at start-up when the `chunks` alias
+      # points elsewhere (first deploy, or a deploy with a new index), then the alias is swapped.
+      INDEX_DIR: /app/data/index
+      SQLITE_PATH: /app/var/brace.sqlite
+      HF_HOME: /home/app/.cache/huggingface
+      CORS_ORIGINS: "" # same origin behind Caddy
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434/v1}
+      # Rate limits key on the client IP. Only Caddy reaches the API (not published), so uvicorn
+      # trusts X-Forwarded-For from this network alone; without it every visitor is Caddy's IP.
+      FORWARDED_ALLOW_IPS: 172.29.80.0/24
+      # `cpus: 2` is a quota, but torch and onnxruntime size their thread pools from every CPU they
+      # can see. Oversubscribed, they thrash under the quota (ADR-046). Keep these equal to `cpus`.
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+      TOKENIZERS_PARALLELISM: "false"
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes:
+      - model-cache:/home/app/.cache # bge-m3 weights, downloaded on first start
+      - app-var:/app/var # feedback + LLM cache (SQLite), backed up by deploy/scripts/backup.sh
+      - ../rules:/app/rules:ro
+      - ../config:/app/config:ro
+      - ../data/index:/app/data/index:ro
+    tmpfs: ["/tmp:size=256m"]
+    expose: ["8000"]
+    depends_on:
+      qdrant: { condition: service_healthy }
+    deploy:
+      resources:
+        limits: { cpus: "2", memory: 12g } # the target VM (docs/10 §1)
+    # HEALTHCHECK on /readyz is in the image.
+
+  qdrant:
+    <<: *hardening
+    image: qdrant/qdrant:v1.20.3-unprivileged # runs as uid 1000
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+      QDRANT__SERVICE__ENABLE_TLS: "false"
+    volumes:
+      - qdrant-data:/qdrant/storage
+      - qdrant-snapshots:/qdrant/snapshots
+    tmpfs: ["/tmp"]
+    expose: ["6333"]
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 2g }
+    healthcheck:
+      # The image has bash but no curl: HTTP over /dev/tcp, and /readyz must answer 200.
+      test:
+        - CMD-SHELL
+        - >-
+          bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333 &&
+          printf "GET /readyz HTTP/1.0\r\nHost: localhost\r\n\r\n" >&3 &&
+          head -n1 <&3 | grep -q " 200 "'
+      interval: 10s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+networks:
+  default:
+    ipam:
+      config: [{ subnet: 172.29.80.0/24 }] # fixed, so FORWARDED_ALLOW_IPS can name it
+
+volumes:
+  caddy-data: {}
+  caddy-config: {}
+  model-cache: {}
+  app-var: {}
+  qdrant-data: {}
+  qdrant-snapshots: {}

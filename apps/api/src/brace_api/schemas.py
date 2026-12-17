@@ -33,6 +33,8 @@ class Features(BaseModel):
 
     streaming: bool
     voice: bool = False
+    # The person may share their (PII-scrubbed) question with feedback: STORE_QUESTION_TEXT.
+    share_question: bool = False
 
 
 class EvalSummary(BaseModel):
@@ -351,3 +353,6 @@ class FeedbackRequest(BaseModel):
     helpful: bool
     reason: Literal["wrong", "unclear", "missing", "other"] | None = None
     comment: str | None = Field(default=None, max_length=500)
+    # Sent only when the person ticked "share my question"; stored (scrubbed) only if the server
+    # allows it (STORE_QUESTION_TEXT).
+    question: str | None = Field(default=None, max_length=1000)
