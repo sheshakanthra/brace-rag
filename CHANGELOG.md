@@ -5,6 +5,12 @@ and versions follow [Semantic Versioning](https://semver.org/). Before v1.0.0, t
 numbered phases, each tagged `phase-NN`. Design decisions are numbered ADRs in
 [`docs/DECISIONS.md`](docs/DECISIONS.md), and each phase has a report in `docs/reports/`.
 
+## [1.0.1] – planned
+- **Fix:** answers that say a document "does not state" an amount a retrieved source gives. This is 4 of
+  v1.0.0's 5 contradicted claims; the contradiction rate is 0.055 against the 0.02 target (ADR-050).
+- **Fix:** "my family" questions are understood as eligibility questions and ask for the facts (q077,
+  v1.0.0's one harmful answer).
+
 ## [1.0.0] – unreleased
 Not tagged yet. The final test-split evaluation is done (`eval/reports/v1.0.0/`, 2026-12-17). The tag
 waits only for the owner's commit. The first live deploy is the owner's (`docs/RUNBOOK.md`). The full list
@@ -12,9 +18,13 @@ is in `docs/reports/PHASE-09-REPORT.md`.
 
 ### Release evaluation and owner decisions (2026-12-17)
 - **Final evaluation:** the official test-split run is in `eval/reports/v1.0.0/` and on the Trust page.
-  Every required gate row passes, except judge κ (not measured yet) and verdict leaks: the judge flagged 7,
-  and none applies a rule to the person (ADR-052). The recommended contradiction-rate row misses
-  (0.055 vs 0.02).
+  Every required gate row passes except judge κ, which is not measured yet. The recommended
+  contradiction-rate row misses (0.055 vs 0.02).
+- **Verdict-leak judge v3** (ADR-053, 2026-12-18) implements ADR-052: only a verdict applied to the asker
+  or to a person they describe is a leak. It passes 14 of 14 rubric cases (`eval/judge_cases/`,
+  `brace eval leak-cases`). Re-judging only the leaks of the stored v1.0.0 answers
+  (`brace eval rejudge-leaks`) moved the row from 7 of 49 (v2) to 0 of 49. The Trust page shows the
+  v3 row, and the official report keeps v2.
 - **Changed:** the faithfulness judge prompt v2 checks "the document does not state …" claims against
   every source (ADR-050).
 - **Decided:**

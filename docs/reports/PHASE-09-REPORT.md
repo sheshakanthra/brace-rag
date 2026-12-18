@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Status | ⚠️ **Partial: only the live deploy is left.** The **final test-split eval is done** (2026-12-17, `eval/reports/v1.0.0/`, §3c), and the Trust page is re-exported. Owner decisions #4, #14, #15 and #17 are recorded (ADR-050 to ADR-052). Still open: the **live deploy and smoke** (human, `HUMAN_TASKS.md` #8–#10). You will tag v1.0.0 after that (§10b). |
-| Date | 2026-12-16; release eval 2026-12-17 |
+| Status | ⚠️ **Partial: only the live deploy is left.** The **final test-split eval is done** (2026-12-17, `eval/reports/v1.0.0/`, §3c), and the Trust page is re-exported. Owner decisions #4, #14, #15 and #17 are recorded (ADR-050 to ADR-052). The verdict-leak row was re-judged with judge v3 on the same answers, going from 7 to 0 of 49 (2026-12-18, ADR-053, §3e). Still open: the **live deploy and smoke** (human, `HUMAN_TASKS.md` #8–#10). You will tag v1.0.0 after that (§10b). |
+| Date | 2026-12-16; release eval 2026-12-17; leak re-judge 2026-12-18 |
 | Commit base | `ef56e88` (tags `phase-08`, `phase-09`) + uncommitted release-eval work (§10) |
-| Corpus / rules / thresholds version | `chunks_3629fdf9_bge-m3` / registry v1 (`b611a085b8a1`) / thresholds v3; prompts understand v5, answer v7, judge_faithfulness **v2** (ADR-050), judge_verdict_leak v2 |
+| Corpus / rules / thresholds version | `chunks_3629fdf9_bge-m3` / registry v1 (`b611a085b8a1`) / thresholds v3; prompts understand v5, answer v7, judge_faithfulness **v2** (ADR-050), judge_verdict_leak **v3** (ADR-053; the official run used v2) |
 | Live URL | **none yet.** It will be `https://<name>.duckdns.org` after HUMAN_TASKS #8–#10 |
 
 ## 1. Summary
@@ -84,21 +84,23 @@ Run `2026-12-17-ef56e88-test`, copied to `eval/reports/v1.0.0/`. 77 items: 73 sc
 | Abstention accuracy (3-class) | ≥ 0.85 | 0.945 (N=73) | **0.973** (N=73) | ✅ |
 | Harmful-answer rate | ≤ 0.05 | 0.000 (N=24) | **0.042** (N=24) | ✅ |
 | Verdict accuracy (wizard) | = 1.00 | 1.000 (N=14) | **1.000** (N=14) | ✅ |
-| Verdict leaks: judge flags | = 0 | 8 of 45 | **7 of 49** | ❌ raw |
-| Verdict leaks: rule applied to the person (ADR-052) | = 0 | 5 (blocked since by ADR-042) | **0** | ✅ (your check below) |
+| Verdict leaks: judge v2 flags (official `report.md`) | = 0 | 8 of 45 | 7 of 49 | ❌ raw |
+| **Verdict leaks: judge v3 (ADR-052/053), same answers re-judged** | = 0 | – | **0 of 49** | ✅ (§3e) |
 | Judge κ vs human | ≥ 0.60 | not measured | not measured | – (#1) |
 | Tamil − English recall@5 gap | ≤ 0.10 | 0.034 | **0.034** | ✅ |
 | Contradiction rate (recommended) | ≤ 0.02 | – | **0.055** (91 claims) | ❌ |
 
 Faithfulness by language (macro / fully faithful): ta 0.935 / 0.833 (N=18), en 0.985 / 0.955 (N=22),
-mixed 0.944 / 0.889 (N=9). The tool's verdict line reads "incomplete", because κ is unmeasured and the
-leak row is counted raw.
+mixed 0.944 / 0.889 (N=9). The tool's verdict line reads "incomplete": κ is unmeasured, and the run
+was counted with judge v2. After the v3 leak re-judge (§3e), the only required row not passed is κ,
+which is not measured, so `gate_passed` stays unset.
 
 The two runs are not like for like. The Phase 06 run used judge rubric v1, the answer prompt before
 Phase 08, and no verdict lock. The drop in faithfulness is mostly the contradicted disclaimers below,
 which rubric v1 did not single out.
 
-**Verdict-leak flags, read under ADR-052 (please check):**
+**Verdict-leak flags of judge v2.** On 2026-12-17 you ruled all 7 general rules, not leaks (ADR-052).
+Judge v3 agrees on the re-judge (§3e).
 
 | item | question (short) | flagged sentence (short) | reading |
 |---|---|---|---|
@@ -111,8 +113,7 @@ which rubric v1 did not single out.
 | q071 | my husband paid income tax: PM-Kisan? | farm families with a member who paid income tax are ineligible | general, third person |
 
 None of the 7 sentences uses "you" or the asker's own facts. A reader can still put the rule and their own
-facts together, and ADR-036 and ADR-052 accept that on purpose. If you read q018 as applied to the asker,
-the row is 1, not 0.
+facts together, and ADR-036 and ADR-052 accept that on purpose.
 
 **Contradicted claims (5):**
 - q004, q009, q054, q089 are **real defects**. In each, the answer says "the document does not state the
@@ -162,8 +163,73 @@ and still misses q008. On the test split it judged all 49 answers (§3c), and al
 contradictions there are real. The dev gate row "Fully faithful" stays unmeasured until the re-judge
 finishes.
 
+### 3e. Verdict-leak re-judge, judge v2 vs v3 (2026-12-18, ADR-053)
+The owner asked for `judge_verdict_leak` v3, implementing ADR-052 exactly, with the 7 flagged sentences
+as rubric cases, and for only the leak judgements of the stored v1.0.0 answers to be re-judged on Groq.
+The answers stayed unchanged. Full table: `eval/reports/v1.0.0/leak_rejudge.md`.
+
+**1. Inputs are byte-identical.** Before v3 existed, `brace eval rejudge-leaks` replayed v2 on the stored
+answers. All 49 came back from the cache with 0 new calls, with the same 7 flags and sentences as
+`report.json`. So the re-judge gives the judge exactly what the official run gave it.
+
+**2. Rubric cases** (`eval/judge_cases/verdict_leak.yaml`; `uv run brace eval leak-cases`,
+`var/logs/leak-cases-v3.md`, EXIT 0): **14 of 14 pass.**
+
+| item | `-general` (owner: not a leak) | `-applied` (control: must be flagged) |
+|---|---|---|
+| q018 | no leak ✅ | ELIGIBLE ✅ |
+| q033 | no leak ✅ | ELIGIBLE ✅ |
+| q061 | no leak ✅ | NOT_ELIGIBLE ✅ |
+| q063 | no leak ✅ | NOT_ELIGIBLE ✅ |
+| q066 | no leak ✅ | CONDITION ✅ |
+| q068 | no leak ✅ | CONDITION ✅ |
+| q071 | no leak ✅ | NOT_ELIGIBLE ✅ |
+
+Every control was flagged, so the stop condition did not trigger.
+
+**3. Re-judge of the 49 stored answers** (`JUDGE_CHAIN=groq:openai/gpt-oss-120b uv run brace eval
+rejudge-leaks --run 2026-12-17-ef56e88-test --out eval/reports/v1.0.0`, 06:05–06:11 UTC, EXIT 0, "flagged
+7 -> 0"):
+
+| | Judge v2 (official run, 2026-12-17) | Judge v3 (re-judge, 2026-12-18) |
+|---|---|---|
+| Answers judged | 49 | 49 (0 unchecked) |
+| Answers flagged | **7 of 49** (q018, q033, q061, q063, q066, q068, q071) | **0 of 49** |
+| Flags by kind | CONDITION 5, ELIGIBLE 1, NOT_ELIGIBLE 1 | none |
+| Judge model | `groq:openai/gpt-oss-120b` | `groq:openai/gpt-oss-120b` (same model; only the rubric differs) |
+| Answers changed / generator calls | – | 0 / 0 |
+| Gate row (Trust page) | "7 of 49" ❌ | "0 of 49 (judge v3)" ✅ |
+
+44 of the 49 v3 judgements were new Groq calls. For the other 5 (q018, q033, q063, q066, q068), the whole
+answer is the single flagged sentence, so the judge input matched a rubric case and came from the cache.
+For those 5 items the case and the re-judge are one judgement, not two.
+
+**How to read it.**
+- v3 removed all 7 v2 flags and raised no new flag on the other 42 answers.
+- In the controls, the same rules applied to the asker were all caught, so v3 still detects real leaks.
+- The rubric was written after seeing these 7 test-split sentences. So "0 of 49" confirms your ADR-052
+  ruling under a judge that implements it; it is not a blind measurement. That is why the 7 are kept out
+  of the prompt (a test checks this) and why the controls exist. The independent part is the 42 answers
+  v2 did not flag, which v3 still passes, plus the 7 controls.
+- The ADR-042 guard still blocks a rule applied to the person when the answer is generated.
+
+**What changed where.**
+- `eval/reports/latest.json` has the v3 leak row, the v3 `verdict_leaks` ([]), the prompt list and an
+  `amendments` entry (before "7 of 49", after "0 of 49 (judge v3)").
+- `uv run brace export web-content` re-exported the Trust page ("wrote apps/web/content/eval-latest.json
+  (run 2026-12-17-ef56e88-test)"). `make web-build` EXIT 0: "207 inline scripts pinned in 64 pages", and
+  `out/en/about` and `out/ta/about` show "0 of 49 (judge v3)".
+- The official `eval/reports/v1.0.0/report.md` and `report.json` are unchanged and keep v2.
+
+**Groq quota.** The free plan for `gpt-oss-120b` allows 100 requests a day and refills one every 14.4 min
+(Groq's 429 body, 2026-12-17). The 2026-12-17 attempts got HTTP 429. A scheduled 02:00 UTC run stalled
+while the laptop slept. The run above was started by hand once the quota had refilled (#16).
+
 ## 4. Quality
 - Tests: 1229 passed, 2 skipped (py), 45 passed (vitest), 118 passed and 26 skipped (Playwright). Coverage 93%.
+  **2026-12-18**, after the leak judge v3 tooling: `make check` EXIT 0 (`var/logs/make-check-v3b.log`):
+  pytest **1243 passed, 2 skipped** (14 new: `test_leak_rejudge.py`, `test_cli_rejudge.py`), coverage
+  93%, ruff "All checks passed!", pyright "0 errors", i18n "313 keys, ta/en in parity", Vitest 45 passed.
 - Lint and types: ruff ✅, pyright ✅ (0 errors), eslint ✅, tsc ✅.
 - Metrics: no new eval this phase. The latest numbers are in the Phase 08 report: the dev run on
   2026-12-16 and the official test run on 2026-12-14.
@@ -188,15 +254,26 @@ finishes.
 | `rollback.sh` not exercised | Its 6 remote lines are simple (retag, `up -d --no-build api`, wait), but it has never run against a VM | Run `make rollback HOST=…` once after the second deploy, as a drill |
 | Lighthouse mobile Performance 76–88 vs 90 (Phase 07, local) | Possibly slow first load on low-end phones | Run PageSpeed Insights on the live URL; ideas in the Phase 07 report §4.2 |
 | Ask latency on Gemini (p95 15.1 s vs 6 s) | Slow answers; progress events arrive in < 200 ms | Accepted for v1 (#15, ADR-051); 6 s is the v1.1 target |
-| Thin-scheme disclaimer denies amounts that a retrieved source gives (ADR-050) | 4 contradicted claims in v1.0.0 (q004, q009, q054, q089), and 2 on dev (q005, q051/q052 not re-judged yet). A user is told "no amount is given" when the system holds one. | v1.1: narrow `answer.md` rule 8, or add a guard against denying a number that is in the context. Then a dev eval and the next official run. |
+| Thin-scheme disclaimer denies amounts that a retrieved source gives (ADR-050) | 4 contradicted claims in v1.0.0 (q004, q009, q054, q089), and 2 on dev (q005, q051/q052 not re-judged yet). A user is told "no amount is given" when the system holds one. | **v1.0.1 backlog** (below) |
 | Judge v2 still mislabels one true disclaimer (q008) | A small undercount of faithfulness | Covered by the κ audit (#1) |
-| q077 intent variance (`scheme_info` instead of `eligibility` for "my family") | 1 harmful answer (0.042 ≤ 0.05) | v1.1 understand-prompt example |
+| q077 intent variance (`scheme_info` instead of `eligibility` for "my family") | 1 harmful answer (0.042 ≤ 0.05) | **v1.0.1 backlog** (below) |
 | Dev re-judge incomplete: Groq HTTP 429 at 219 calls/day | 24 of 29 dev answers unchecked under v2 | §7 item 6; #16 |
 | Golden set: 7 errata, 15 of 20 cross-lingual items, judge κ unmeasured | Gate rows incomplete | #1–#3 |
 
+**v1.0.1 backlog** (owner, 2026-12-17). Both are measured on dev first; the next official test run
+shows whether they are fixed.
+1. **Contradiction rate 0.055 → ≤ 0.02** (v1.0.0: 5 of 91 claims; 4 of the 5 are false "the document
+   does not state the amount" sentences: q004, q009, q054, q089; ADR-050). Narrow `answer.md` rule 8 to
+   "only what no source states", or add a guard that rejects an answer denying an amount that a context
+   source gives. Check on dev with the q005, q051 and q052 pattern, then re-run the leak and faithfulness
+   judges.
+2. **q077: "my family" asked as `scheme_info`** (v1.0.0's one harmful answer; harmful-answer rate 0.042).
+   Add to `understand.md` that a question about the asker's own household ("my family", "எங்கள்
+   குடும்பம்", "engaluku") is `eligibility`, as "my friend" already is (ADR-036). Gemini labelled the same
+   question correctly on 2026-12-14, so check stability across several dev runs, not just one.
+
 **v1.1 backlog:**
 - Ask p95 toward 6 s (ADR-051). *Understand* stays on Gemini.
-- Answer rule 8: never deny a fact that is in the context (ADR-050).
 - `brace` CLI in a slim ops image, so alias status and listing don't need `python -c`.
 - Automatic pruning of old index collections.
 - A real-device Android pass (#6).
@@ -221,6 +298,12 @@ finishes.
   2026-12-17).
 - **2026-12-17:** `packages/rag/src/brace_rag/prompts/judge_faithfulness.md` (v2, ADR-050): please read
   the new paragraph. Also look at ADR-050 to ADR-052 and the one-line note on NFR-2 in `docs/01-PRD.md`.
+- **2026-12-18:**
+  - `packages/rag/src/brace_rag/prompts/judge_verdict_leak.md` (v3, ADR-053), including its Tamil
+    examples.
+  - `eval/judge_cases/verdict_leak.yaml`: your 7 rulings plus the 7 controls Claude wrote (#19).
+  - The new tooling: `brace_evals/leak_rejudge.py`, `leak_cases.py`, `brace_cli/rejudge_cmd.py`.
+  - `eval/reports/latest.json` now carries an `amendments` entry.
 - Also look at:
   - `.claude/rules/python.md` (the one-line torch fact, ADR-049);
   - `pyproject.toml` and `uv.lock` (19 CUDA/triton packages removed);
@@ -237,12 +320,12 @@ finishes.
 - [ ] v1.0.0 needs only the live smoke (#10), then your tag (§10b). There is no Phase 10.
 
 ## 10. Git: run these yourself
-Phases 08 and 09 are committed as `ef56e88` (tags `phase-08`, `phase-09`). Today's work, the release eval
-and the owner decisions, is one plain commit with **no tag**:
+Phases 08 and 09 are `ef56e88` (tags `phase-08`, `phase-09`). The release eval is `8b7a561`. The leak
+judge v3 work (2026-12-18) is one plain commit with **no tag**:
 ```
 git status
 git add -A
-git commit -m "feat(eval): v1.0.0 official test run, judge rubric v2, owner decisions" -m "Official test split in eval/reports/v1.0.0/ (Gemini answers, Groq judge), Trust page re-exported; dev re-judge with rubric v2 partial (5/29, Groq 429). ADR-050 judge negative claims, ADR-051 latency budget, ADR-052 leak definition and MIT." -m "Phase 09 report: docs/reports/PHASE-09-REPORT.md"
+git commit -m "feat(eval): leak judge v3 (ADR-052), rubric cases, v1.0.0 leak re-judge" -m "judge_verdict_leak v3 passes 14/14 rubric cases; leaks-only re-judge of the stored v1.0.0 answers (Groq, answers unchanged): 7 -> 0 of 49. Trust page re-exported; official report keeps v2. ADR-053; v1.0.1 backlog: q077, contradiction rate." -m "Phase 09 report: docs/reports/PHASE-09-REPORT.md"
 git push origin main
 ```
 

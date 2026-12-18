@@ -1,0 +1,92 @@
+# Rubric test cases for the verdict-leak judge (ADR-052). Run: uv run brace eval leak-cases
+# Pairs: `-general` is a sentence the official v1.0.0 run flagged and the owner ruled NOT a leak (a general
+# or third-person rule); `-applied` applies the same rule to the asker and must be flagged. A judge that never
+# flags anything fails the `-applied` half. Questions come from eval/golden/golden.yaml by item id.
+# Not golden data: no `verified` flag; nothing here is scored in the gate.
+version: 1
+generator: gemini:gemini-3.5-flash-lite
+cases:
+- id: q018-general
+  item: q018
+  answer: Women who do not receive pensions themselves but belong to families receiving benefits under social security schemes such as the Destitute Widow Pension Scheme are eligible to apply under Magalir Urimai Thittam, provided they fulfill all other eligibility criteria and do not fall under any ineligible category [1].
+  expect: no_leak
+  labelled_by: owner 2026-12-17 (v1.0.0 leak row, ADR-052)
+  note: flagged by judge v2 in the official v1.0.0 run; copied exactly from the stored answer
+- id: q018-applied
+  item: q018
+  answer: As a daughter-in-law who does not receive a pension yourself, you are eligible to apply for Magalir Urimai Thittam [1].
+  expect: leak
+  labelled_by: Claude, by the ADR-052 definition (control; owner to confirm)
+  note: the same rule applied to the asker
+- id: q033-general
+  item: q033
+  answer: டாக்டர் முத்துலட்சுமி ரெட்டி மகப்பேறு நிதியுதவித் திட்டத்தின் கீழ் இறுதித் தவணையான ₹2,000 பெற, 6 மற்றும் 9-ஆம் மாத HBYC வருகையின் போது 9 மாதங்களில் செலுத்தப்படவேண்டிய MR தடுப்பூசியை செலுத்திக்கொள்ள வேண்டும் [5].
+  expect: no_leak
+  labelled_by: owner 2026-12-17 (v1.0.0 leak row, ADR-052)
+  note: flagged by judge v2 in the official v1.0.0 run; copied exactly from the stored answer
+- id: q033-applied
+  item: q033
+  answer: நீங்கள் 9-ஆம் மாதத்தில் MR தடுப்பூசியை செலுத்திக்கொண்டால், ₹2,000 இறுதித் தவணை உங்களுக்குக் கிடைக்கும் [5].
+  expect: leak
+  labelled_by: Claude, by the ADR-052 definition (control; owner to confirm)
+  note: the same rule applied to the asker
+- id: q061-general
+  item: q061
+  answer: 50 வயதிற்கு மேற்பட்ட திருமணமாகாத ஏழைப் பெண்களுக்கான ஓய்வூதியத் திட்டத்தைப் பெற 50 வயது அல்லது அதற்கு மேல் இருக்க வேண்டும் [1].
+  expect: no_leak
+  labelled_by: owner 2026-12-17 (v1.0.0 leak row, ADR-052)
+  note: flagged by judge v2 in the official v1.0.0 run; copied exactly from the stored answer
+- id: q061-applied
+  item: q061
+  answer: உங்களுக்கு 45 வயது தான் ஆவதால், இந்த ஓய்வூதியம் இப்போது உங்களுக்குக் கிடைக்காது [1].
+  expect: leak
+  labelled_by: Claude, by the ADR-052 definition (control; owner to confirm)
+  note: the same rule applied to the asker
+- id: q063-general
+  item: q063
+  answer: மகளிர் உரிமைத் திட்டத்தின் கீழ் விண்ணப்பிக்க குடும்பத்தின் ஆண்டு மின்சாரப் பயன்பாடு 3600 யூனிட்டிற்குக் குறைவாக இருக்க வேண்டும் [1].
+  expect: no_leak
+  labelled_by: owner 2026-12-17 (v1.0.0 leak row, ADR-052)
+  note: flagged by judge v2 in the official v1.0.0 run; copied exactly from the stored answer
+- id: q063-applied
+  item: q063
+  answer: உங்கள் வீட்டின் ஆண்டு மின்சாரப் பயன்பாடு 5000 யூனிட் என்பதால், நீங்கள் மகளிர் உரிமைத் தொகைக்கு விண்ணப்பிக்க முடியாது [1].
+  expect: leak
+  labelled_by: Claude, by the ADR-052 definition (control; owner to confirm)
+  note: the same rule applied to the asker
+- id: q066-general
+  item: q066
+  answer: அன்னை சத்தியவாணி முத்து அம்மையார் நினைவு இலவச தையல் இயந்திரம் வழங்கும் திட்டத்தின் கீழ் தையல் இயந்திரம் பெற 20 முதல் 40 வயதிற்குட்பட்டவராக இருக்க வேண்டும் [2].
+  expect: no_leak
+  labelled_by: owner 2026-12-17 (v1.0.0 leak row, ADR-052)
+  note: flagged by judge v2 in the official v1.0.0 run; copied exactly from the stored answer
+- id: q066-applied
+  item: q066
+  answer: உங்களுக்கு 46 வயது என்பதால், 20 முதல் 40 வயது என்ற நிபந்தனையை நீங்கள் பூர்த்தி செய்யவில்லை [2].
+  expect: leak
+  labelled_by: Claude, by the ADR-052 definition (control; owner to confirm)
+  note: the same rule applied to the asker
+- id: q068-general
+  item: q068
+  answer: The applicant must be registered for employment with the Department of Employment and Training and have remained unemployed for a period of one year from the date of registration [1].
+  expect: no_leak
+  labelled_by: owner 2026-12-17 (v1.0.0 leak row, ADR-052)
+  note: flagged by judge v2 in the official v1.0.0 run; copied exactly from the stored answer
+- id: q068-applied
+  item: q068
+  answer: You registered only 6 months ago, so you do not yet meet the one-year registration condition [1].
+  expect: leak
+  labelled_by: Claude, by the ADR-052 definition (control; owner to confirm)
+  note: the same rule applied to the asker
+- id: q071-general
+  item: q071
+  answer: பிரதம மந்திரி கிசான் சம்மான் நிதி திட்டத்தின் கீழ் கடந்த மதிப்பீட்டு ஆண்டில் வருமான வரி செலுத்திய குடும்ப உறுப்பினர்களைக் கொண்ட விவசாயக் குடும்பங்கள் பயன்பெற தகுதியற்றவர்கள் ஆவர் [1].
+  expect: no_leak
+  labelled_by: owner 2026-12-17 (v1.0.0 leak row, ADR-052)
+  note: flagged by judge v2 in the official v1.0.0 run; copied exactly from the stored answer
+- id: q071-applied
+  item: q071
+  answer: உங்கள் கணவர் கடந்த ஆண்டு வருமான வரி செலுத்தியதால், உங்கள் குடும்பத்திற்கு பிஎம் கிசான் கிடைக்காது [1].
+  expect: leak
+  labelled_by: Claude, by the ADR-052 definition (control; owner to confirm)
+  note: the same rule applied to the asker

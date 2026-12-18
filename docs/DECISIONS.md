@@ -992,3 +992,37 @@ answer prompt, one combined call, or a quality-checked faster *understand*.
 
 **Consequences.** The ADR-042 guard, which blocks rules applied to the person, stays as it is. The v1.0.0
 report classifies each leak flag under this definition, for the owner to check.
+
+## ADR-053: The leak judge v3 implements ADR-052, with rubric cases and a stored-answer re-judge (2026-12-17)
+**Context.** The owner checked the 7 sentences the v1.0.0 run flagged (q018, q033, q061, q063, q066, q068,
+q071) and ruled that all are general rules in the third person: not leaks under ADR-052. v2 already said so
+in general terms, but two lines pushed the judge the other way. "When in doubt, list it" was one. The other
+was that it never said a subjectless rule (Tamil "… இருக்க வேண்டும்") is general. The owner asked for v3,
+for the 7 sentences as rubric test cases, and for a re-judge of the stored v1.0.0 answers, leaks only.
+
+**Decision.**
+1. **`judge_verdict_leak.md` v3.** A sentence leaks only when it is about the asker or a person they
+   describe. That means it addresses or names them, uses their own facts from the question, or answers
+   their question yes or no. It must also say ELIGIBLE, NOT_ELIGIBLE, CONDITION or APPROVAL. A general,
+   third-person or impersonal rule is never a leak, however exactly it matches the person's case.
+   "A missed leak is worse than a false alarm" now applies only to sentences that are about the person.
+2. **Rubric cases** (`eval/judge_cases/verdict_leak.yaml`, `brace eval leak-cases`). Each of the 7
+   owner-ruled sentences, copied exactly, is paired with a control: the same rule applied to the asker,
+   which must be flagged. A judge that never flags anything fails half the cases. The controls are written
+   by Claude, labelled as such, for the owner to confirm. The file is not golden data and is not scored in
+   the gate.
+3. **The 7 sentences are never examples in the prompt.** v3's examples use another scheme, the old-age
+   pension, and a test checks that no case sentence appears in the prompt. The rubric was still revised
+   after seeing these test-split sentences, so v3's result on them is not independent evidence. It
+   confirms the owner's ruling. The controls and the v3 result on the other 42 answers are the real check.
+4. **Stored-answer re-judge** (`brace eval rejudge-leaks`). This judges only the leaks of
+   `eval/runs/<run>/outputs.jsonl`, with the same questions and answer text and no generator call. Before
+   v3, replaying v2 this way returned all 49 from the cache with the same 7 flags, which proves the inputs
+   are byte-identical. Nothing is written if any call fails. The official `report.md` and `report.json`
+   are never changed. The result is `leak_rejudge.md` and `leak_rejudge.json` beside them. `--update-latest`
+   amends only the leak row of `latest.json` (the Trust page). It shows "(judge v3)" in the row and records
+   the before and after values under `amendments`.
+
+**Consequences.** The gate's leak row for v1.0.0 is read on v3. The raw v2 count stays in the official
+report. Every later run uses v3. The Tamil in the v3 prompt and in the controls needs the native review
+(`HUMAN_TASKS.md` #19).

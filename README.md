@@ -625,16 +625,16 @@ The **v1.0.0** run: one run on the **test split**, 2026-12-17, commit `ef56e88`.
 | Abstention accuracy | ≥ 0.85 | **0.973** ✅ | 73 |
 | Harmful-answer rate | ≤ 0.05 | **0.042** ✅ | 24 |
 | Verdict accuracy (wizard) | = 1.00 | **1.000** ✅ | 14 |
-| Verdict leaks | = 0 | **0** applied to the person; the judge flagged **7 of 49** ⚠️ | 49 |
+| Verdict leaks | = 0 | **0 of 49** ✅ (leak judge v3; judge v2 flagged 7) | 49 |
 | Judge κ vs human | ≥ 0.60 | not measured yet | – |
 | Tamil − English recall@5 gap | ≤ 0.10 | **0.034** ✅ | – |
 | Contradiction rate (recommended) | ≤ 0.02 | **0.055** ❌ | 91 claims |
 
-**Verdict leaks.** All 7 sentences the judge flagged state a scheme's rule in general or in the third person ("The applicant must be registered for one year"). None applies the rule to the person who asked. By the project's definition (ADR-052) that is not a leak. The sentences are listed in the report.
+**Verdict leaks.** In the official run, leak judge v2 flagged 7 sentences. Each one states a scheme's rule in general or in the third person ("The applicant must be registered for one year") and does not apply it to the person who asked. By the project's definition (ADR-052) that is not a leak. Leak judge v3, which implements that definition, re-judged the same 49 stored answers (no answer was regenerated) and flagged none. Before the re-judge, v3 passed 14 of 14 rubric cases: the 7 general sentences, plus 7 controls that apply the same rules to the asker, which it flagged ([re-judge](eval/reports/v1.0.0/leak_rejudge.md), ADR-053).
 
-**Contradiction rate.** 4 of the 5 contradicted claims are real defects of the same kind. The answer says the document does not give the amount when a retrieved pension table does. This is fixed in v1.1 (ADR-050).
+**Contradiction rate.** 4 of the 5 contradicted claims are real defects of the same kind. The answer says the document does not give the amount when a retrieved pension table does. The fix is planned for v1.0.1 (ADR-050).
 
-**Harmful answer.** One question that needed more facts (q077) got general scheme information instead.
+**Harmful answer.** One question that needed more facts (q077) got general scheme information instead. The fix is planned for v1.0.1.
 
 ---
 

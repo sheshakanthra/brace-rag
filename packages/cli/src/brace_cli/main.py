@@ -22,6 +22,7 @@ from brace_cli import (
     golden_cmd,
     index_cmd,
     ingest_cmd,
+    rejudge_cmd,
     rules_cmd,
     scored_eval_cmd,
     search_cmd,
@@ -128,6 +129,8 @@ COMMANDS: dict[str, tuple[tuple[str, Callable[..., None]], ...]] = {
         ("judge-sample", scored_eval_cmd.judge_sample),
         ("judge-agreement", scored_eval_cmd.judge_agreement),
         ("tanglish", answer_eval_cmd.tanglish),
+        ("leak-cases", rejudge_cmd.leak_cases),
+        ("rejudge-leaks", rejudge_cmd.rejudge_leaks),
     ),
 }
 

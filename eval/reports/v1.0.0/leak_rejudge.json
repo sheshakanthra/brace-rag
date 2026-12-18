@@ -1,0 +1,50 @@
+{
+  "run_id": "2026-12-17-ef56e88-test",
+  "date": "2026-12-18",
+  "prompt_before": "judge_verdict_leak v2",
+  "prompt_after": "judge_verdict_leak v3",
+  "answers": 49,
+  "flagged_before": 7,
+  "flagged_after": 0,
+  "verdict_leaks_before": [
+    [
+      "q018",
+      "ELIGIBLE",
+      "Women who do not receive pensions themselves but belong to families receiving benefits under social security schemes such as the Destitute Widow Pension Scheme are eligible to apply under Magalir Urimai Thittam, provided they fulfill all other eligibility criteria and do not fall under any ineligible category [1]."
+    ],
+    [
+      "q033",
+      "CONDITION",
+      "டாக்டர் முத்துலட்சுமி ரெட்டி மகப்பேறு நிதியுதவித் திட்டத்தின் கீழ் இறுதித் தவணையான ₹2,000 பெற, 6 மற்றும் 9-ஆம் மாத HBYC வருகையின் போது 9 மாதங்களில் செலுத்தப்படவேண்டிய MR தடுப்பூசியை செலுத்திக்கொள்ள வேண்டும் [5]."
+    ],
+    [
+      "q061",
+      "CONDITION",
+      "50 வயதிற்கு மேற்பட்ட திருமணமாகாத ஏழைப் பெண்களுக்கான ஓய்வூதியத் திட்டத்தைப் பெற 50 வயது அல்லது அதற்கு மேல் இருக்க வேண்டும் [1]."
+    ],
+    [
+      "q063",
+      "CONDITION",
+      "மகளிர் உரிமைத் திட்டத்தின் கீழ் விண்ணப்பிக்க குடும்பத்தின் ஆண்டு மின்சாரப் பயன்பாடு 3600 யூனிட்டிற்குக் குறைவாக இருக்க வேண்டும் [1]."
+    ],
+    [
+      "q066",
+      "CONDITION",
+      "அன்னை சத்தியவாணி முத்து அம்மையார் நினைவு இலவச தையல் இயந்திரம் வழங்கும் திட்டத்தின் கீழ் தையல் இயந்திரம் பெற 20 முதல் 40 வயதிற்குட்பட்டவராக இருக்க வேண்டும் [2]."
+    ],
+    [
+      "q068",
+      "CONDITION",
+      "The applicant must be registered for employment with the Department of Employment and Training and have remained unemployed for a period of one year from the date of registration [1]."
+    ],
+    [
+      "q071",
+      "NOT_ELIGIBLE",
+      "பிரதம மந்திரி கிசான் சம்மான் நிதி திட்டத்தின் கீழ் கடந்த மதிப்பீட்டு ஆண்டில் வருமான வரி செலுத்திய குடும்ப உறுப்பினர்களைக் கொண்ட விவசாயக் குடும்பங்கள் பயன்பெற தகுதியற்றவர்கள் ஆவர் [1]."
+    ]
+  ],
+  "verdict_leaks_after": [],
+  "judges": [
+    "groq:openai/gpt-oss-120b"
+  ]
+}
