@@ -4,7 +4,7 @@ version = "0.0.0"
 description = "The `brace` command line: corpus, ingest, index, search, rules, golden, eval, export."
 requires-python = ">=3.12,<3.13"
 dependencies = [
-  "typer>=0.16",
+  "typer>=0.29.4",
   "rich>=14.0",
   "brace-engine",
   "brace-rag[ingest,models]",
